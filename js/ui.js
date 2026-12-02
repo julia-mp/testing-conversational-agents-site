@@ -112,3 +112,26 @@ export function loadFailed(container, err) {
   console.error(err);
   container.append(el("p.load-error", {}, t("common.load_error")));
 }
+
+/** Write "pass^k" / "pass^2" with a real superscript, in every text node under
+ *  root (skips code, SVG and form fields). The copy keeps the plain "pass^k"
+ *  so it stays easy to edit and translate. */
+const PK = /pass\^(\w)/g;
+export function supPass(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.data.includes("pass^") && !n.parentElement.closest("code,pre,svg,textarea,.pk")
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+  });
+  const hits = [];
+  while (walker.nextNode()) hits.push(walker.currentNode);
+  for (const n of hits) {
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    n.data.replace(PK, (m, k, i) => {
+      frag.append(n.data.slice(last, i), el("span.pk", {}, "pass", el("sup", {}, k)));
+      last = i + m.length;
+    });
+    frag.append(n.data.slice(last));
+    n.replaceWith(frag);
+  }
+}

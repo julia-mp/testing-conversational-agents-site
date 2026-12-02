@@ -116,7 +116,7 @@ function axis() {
   return [el("span"), ax];
 }
 const bandWord = (band, a, b) => t(`results.band.${band === "difference" ? `difference_${b < a ? "down" : "up"}` : band}`);
-const numLine = (a, b, band) => el("span.num", {}, el("b", {}, `${pct(a)} → ${pct(b)}`), ` · ${bandWord(band, a, b)}`);
+const numLine = (a, b, band) => el("span.num", {}, el("b", {}, `${pct(a)} → ${pct(b)}`), `: ${bandWord(band, a, b)}`);
 
 function key(which) {
   const [from, to] = t(`results.key_${which}`);
@@ -328,5 +328,5 @@ function lessons() {
     el("h3.sub", {}, t("results.lessons_t")),
     el("div.lessons", {}, ...t("results.lessons").map(l => el("div.lesson", {},
       el("h4", {}, l.h),
-      el("p", {}, `${l.p} `, el("a", { href: l.href }, `${l.see} →`))))));
+      el("p", {}, `${l.p} `, el("a", { href: l.href }, l.see))))));
 }

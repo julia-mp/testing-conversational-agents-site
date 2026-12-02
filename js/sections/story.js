@@ -112,7 +112,7 @@ export function mountSplit(host) {
     }
     out.setAttribute("aria-label", runName(i));
     out.replaceChildren(renderReply(text, { hits }));
-    who.textContent = `${runName(i)} · ${t("common.words", { n: countWords(text) })}`;
+    who.textContent = `${runName(i)}, ${t("common.words", { n: countWords(text) })}`;
     for (const m of out.querySelectorAll("mark.hit")) bind(m);
   };
 

@@ -1,5 +1,5 @@
 import { loadStrings, applyStrings, t } from "./i18n.js";
-import { loadFailed, $, el, tok } from "./ui.js";
+import { loadFailed, $, el, tok, supPass } from "./ui.js";
 
 const SECTIONS = [
   ["runs-app", () => import("./sections/story.js"), "mountRuns"],
@@ -50,12 +50,21 @@ async function boot() {
   t("map").forEach((label, i) => map.append(el("li", {}, el("a", { href: `#${ids[i]}` }, el("span.ch", {}, String(i + 1)), label))));
   // the "error" note in chapter 3 carries the status it describes
   $("#error-note")?.prepend(tok("error", { label: false }));
-  const limits = $("#limits-list");
-  limits.className = "lessons limit-rows";
-  limits.append(...t("limits.items").map(x => el("div.lesson", {}, el("h4", {}, x.h), el("p", {}, x.p))));
+  // limitations: the questions a sceptical reader would ask, each linked to the chapter it weakens
+  $("#limits-list").append(...t("limits.items").map(x => el("div", {},
+    el("h3", {}, x.q), el("p", {}, x.p),
+    el("a.where", { href: x.href }, el("span.ch", { "aria-hidden": "true" }, String(x.ch)),
+      t(`nav.${["problem", "compare", "agents", "evaluators", "results"][x.ch - 1]}`)))));
   document.querySelectorAll("a[data-todo]").forEach(a => {
     const s = document.createElement("small"); s.textContent = t("limits.todo"); a.append(s);
   });
+
+  // pass^k as a superscript, now and in whatever the sections render later
+  const main = $("#main");
+  supPass(main);
+  new MutationObserver(recs => recs.forEach(r => r.addedNodes.forEach(n => {
+    if (n.nodeType === 1) supPass(n); else if (n.nodeType === 3 && n.parentElement) supPass(n.parentElement);
+  }))).observe(main, { childList: true, subtree: true });
 
   // every section mounts on its own: one failing never blocks the others
   for (const [id, loader, fn = "mount"] of SECTIONS) {

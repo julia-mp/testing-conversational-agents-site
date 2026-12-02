@@ -88,14 +88,17 @@ function ledger(d) {
   return card("ledgercore", [
     says("user", el("p.req", {}, el("q", {}, d.input))),
     runLine(r),
-    el("div.agent-grid", {},
-      says("agent", el("pre.code.code-wrap", { tabindex: "0", html: `<code>${highlightPython(r.code)}</code>` })),
-      el("div", {},
-        el("p.listhead", {}, t("agents.ledgercore.tests")),
-        el("ul.checklist", {}, ...r.tests.map(x => el("li", {}, mark(x.passed),
-          el("span", {}, x.description, el("code.sub", {}, x.assertion))))),
-        el("p.listhead", {}, t("agents.ledgercore.static")),
-        el("ul.checklist", {}, ...Object.entries(r.static).map(([id, ok]) => el("li", {}, mark(ok), checkLabel(id))))))],
+    // code first, at full width so its lines don't wrap; the checks sit under it
+    el("div.agent-grid.code-first", {},
+      says("agent", el("pre.code", { tabindex: "0", html: `<code>${highlightPython(r.code)}</code>` })),
+      el("div.ag-checks", {},
+        el("div", {},
+          el("p.listhead", {}, t("agents.ledgercore.tests")),
+          el("ul.checklist", {}, ...r.tests.map(x => el("li", {}, mark(x.passed),
+            el("span", {}, x.description, el("code.sub", {}, x.assertion)))))),
+        el("div", {},
+          el("p.listhead", {}, t("agents.ledgercore.static")),
+          el("ul.checklist", {}, ...Object.entries(r.static).map(([id, ok]) => el("li", {}, mark(ok), checkLabel(id)))))))],
     caseFile("ledgercore"));
 }
 

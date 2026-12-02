@@ -24,7 +24,7 @@ function example(v, key) {
   const status = all.includes("fail") ? "fail" : all.includes("warn") ? "warn" : "pass";
 
   const panel = (label, who, text, marks, st) => el("article.panel.toy", { style: { "--c": "var(--primary)" } },
-    el("header", {}, avatar("agent"), el("span.pwho", {}, el("span.ver", {}, label), el("span.who", {}, `${s.agent} · ${who}`)),
+    el("header", {}, avatar("agent"), el("span.pwho", {}, el("span.ver", {}, label), el("span.who", {}, `${s.agent}, ${who}`)),
       el("span.pstatus", {}, tok(st, { label: false }), t(`common.${st}`))),
     el("div.out", { tabindex: "0", "aria-label": label }, renderReply(text, { marks })),
     el("div.wc", {}, meter(countWords(text), lim)));
@@ -79,7 +79,7 @@ function meter(words, { budget, hard }) {
   const scale = hard * 1.12;
   const pct = v => `${Math.min(100, (v / scale) * 100)}%`;
   const cls = words > hard ? "hard" : words > budget ? "over" : "";
-  const label = `${t("common.words", { n: words })} · ${t("compare.meter", { budget, hard })}`;
+  const label = `${t("common.words", { n: words })}, ${t("compare.meter", { budget, hard })}`;
   return el("div", {},
     el("div.wm-row", {}, el("span", {}, t("common.words", { n: words })),
       el("span.tlabel", { style: { left: pct(budget) } }, t("compare.meter_budget", { budget })),
