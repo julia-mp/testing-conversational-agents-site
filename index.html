@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing conversational agents</title>
+<meta name="description" content="Undergraduate thesis (Computer Engineering, USP): can automated tests tell a functional regression from behavioral drift when an LLM agent's model or prompt changes?">
+<meta name="color-scheme" content="light dark">
+<script>
+  // theme before first paint: saved choice, else system
+  try { const m = localStorage.getItem("theme"); if (m === "light" || m === "dark") document.documentElement.dataset.theme = m; } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="design/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-t="nav.skip">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" data-t="nav.brand">Testing conversational agents</a>
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#problem" data-t="nav.problem"></a></li>
+        <li><a href="#compare" data-t="nav.compare"></a></li>
+        <li><a href="#agents" data-t="nav.agents"></a></li>
+        <li><a href="#evaluators" data-t="nav.evaluators"></a></li>
+        <li><a href="#calibration" data-t="nav.calib"></a></li>
+        <li><a href="#results" data-t="nav.results"></a></li>
+      </ul>
+    </nav>
+    <a class="gh-link" href="https://github.com/julia-mp/testing-conversational-agents" data-t-aria="nav.repo" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-btn" type="button" id="theme-btn"><span aria-hidden="true" class="theme-ico"></span></button>
+  </div>
+</header>
+
+<main id="main">
+<noscript><p class="wrap noscript">This page is interactive and needs JavaScript. The thesis PDF is linked at the bottom.</p></noscript>
+
+<!-- HERO: the question, and a map of the story --------------------------->
+<section class="hero wrap" id="top" aria-labelledby="hero-title">
+  <p class="kicker" data-t="problem.kicker"></p>
+  <h1 id="hero-title" data-t="problem.title"></h1>
+  <p class="lede" data-t-html="problem.lede"></p>
+  <ol class="map" id="map" aria-label="What this page covers"></ol>
+</section>
+
+<!-- 1 · THE PROBLEM, and the fix (made-up example) ---------------------->
+<section class="reading" id="problem" aria-labelledby="problem-title">
+  <div class="wrap">
+    <h2 id="problem-title"><span class="ch">1</span><span data-t="map.0"></span></h2>
+    <p data-t="problem.example_intro"></p>
+    <div id="runs-app"></div>
+
+    <h3 class="sub" data-t="problem.pairs_t"></h3>
+    <p data-t="problem.pairs_lead"></p>
+    <div class="pairs" id="pairs"></div>
+
+    <p class="how" data-t="problem.split_how"></p>
+    <div id="split-app"></div>
+    <p class="bridge" data-t="problem.bridge"></p>
+  </div>
+</section>
+
+<!-- 2 · REGRESSION vs DRIFT: two examples, each followed by its definition -->
+<section class="reading compare" id="compare" aria-labelledby="compare-title">
+  <div class="wrap">
+    <h2 id="compare-title"><span class="ch">2</span><span data-t="compare.title"></span></h2>
+    <p data-t="compare.lede"></p>
+    <div id="compare-app"></div>
+    <p class="bridge" data-t-html="compare.bridge"></p>
+  </div>
+</section>
+
+<!-- 3 · AGENTS: one real case each -------------------------------------->
+<section class="reading" id="agents" aria-labelledby="agents-title">
+  <div class="wrap">
+    <h2 id="agents-title"><span class="ch">3</span><span data-t="agents.title"></span></h2>
+    <p data-t-html="agents.lede"></p>
+    <div id="agents-app" class="agents"></div>
+    <p class="bridge" data-t="agents.bridge"></p>
+  </div>
+</section>
+
+<!-- 4 · EVALUATORS: the oracle, then whether the judges can be trusted -->
+<section class="reading" id="evaluators" aria-labelledby="ev-title">
+  <div class="wrap">
+    <h2 id="ev-title"><span class="ch">4</span><span data-t="evaluators.title"></span></h2>
+    <p data-t-html="evaluators.lede"></p>
+    <div id="evaluators-app"></div>
+    <p class="aside note-error" id="error-note"><span data-t-html="evaluators.error_note"></span></p>
+    <h3 class="sub calib-sub" id="calibration" data-t="calib.title"></h3>
+    <p data-t="calib.lede"></p>
+    <div id="calib-flow"></div>
+    <h4 class="sub2" data-t="calib.game_t"></h4>
+    <p data-t="calib.game_lede"></p>
+    <div id="agree-app"></div>
+    <h4 class="sub2" data-t="calib.status_t"></h4>
+    <p data-t="calib.status_lede"></p>
+    <div id="judges-app"></div>
+    <p class="bridge" data-t="calib.bridge"></p>
+  </div>
+</section>
+
+<!-- 5 · RESULTS --------------------------------------------------------->
+<section class="reading" id="results" aria-labelledby="results-title">
+  <div class="wrap">
+    <h2 id="results-title"><span class="ch">5</span><span data-t="results.title"></span></h2>
+    <p data-t-html="results.lede"></p>
+    <div id="results-app"></div>
+  </div>
+</section>
+
+<!-- LIMITATIONS & LINKS ------------------------------------------------->
+<section class="reading" id="links" aria-labelledby="limits-title">
+  <div class="wrap">
+    <h2 id="limits-title" data-t="limits.title"></h2>
+    <ul id="limits-list" class="limits"></ul>
+    <h3 class="sub" data-t="limits.links_t"></h3>
+    <!-- TODO: real URLs (relative paths work on GitHub Pages, e.g. "assets/thesis.pdf") -->
+    <ul class="links">
+      <li><a class="link-card" href="#" data-todo data-t="limits.pdf"></a></li>
+      <li><a class="link-card" href="assets/Banner_PCS3860_QUADRIMESTRAL_2026_Grupo_C13.pdf" target="_blank" rel="noopener" data-t="limits.banner"></a></li>
+      <li><a class="link-card" href="https://github.com/julia-mp/testing-conversational-agents" data-t="limits.repo"></a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="footer"><div class="wrap"><p data-t="limits.footer"></p></div></footer>
+</body>
+</html>

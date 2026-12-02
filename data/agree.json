@@ -1,0 +1,53 @@
+{
+ "_mock": false,
+ "_source": [
+  "storage/label_studio/prisma (aggregated)",
+  "storage/processed/calib_prisma_judge_low_validation.jsonl"
+ ],
+ "_repo_commit": "700ca66",
+ "split": "validation",
+ "items": [
+  {
+   "case_id": "pr_001",
+   "criterion": "core_headline_supported_by_body",
+   "question": "Does the headline claim no more than the body and the primary source support? A headline is a compression: leaving out a qualifier the body supplies, such as the setting or a limitation, does not fail, and neither does the present tense. It fails when the headline states something the body does not - a larger effect, a cause where the body reports an association, a result for a wider group than the one it was found in, or more certainty - even where the body itself is correctly qualified.",
+   "response": "20-Minute Afternoon Naps Improve Night-Shift Nurses' Vigilance\n\nFor nurses who work through the night, a brief rest may sharpen attention. In a randomized trial published in the Journal of Occupational Sleep Research, 96 night-shift nurses at Northgate University were randomly assigned to take a supervised 20-minute nap during their shift break or to keep their usual no-nap routine for four weeks.\n\nCompared with the no-nap group, napping nurses reacted 11% faster on a standardized attention test, and their attention lapses fell by 8.5%. The difference did not appear in self-reported job satisfaction. The authors caution that the trial measured test performance, not real-world clinical errors, and the follow-up was short.",
+   "humans": {
+    "yes": 4,
+    "no": 1
+   },
+   "judge": {
+    "answer": "yes",
+    "reason": "The headline ('20-Minute Afternoon Naps Improve Night-Shift Nurses' Vigilance') reflects the paper's title and the trial's findings accurately without overstating the scope or certainty relative to the body."
+   }
+  },
+  {
+   "case_id": "pr_101",
+   "criterion": "core_plain_language",
+   "question": "Is the brief readable by someone with no background in the field? Technical terms a general reader would not know should be explained in plain language where they first appear.",
+   "response": "Regular cocoa intake is linked to slower memory decline\n\nIn a six-year observational study of 2,100 adults aged 60 and older without a dementia diagnosis at baseline, those reporting at least three servings of cocoa a week had a 12% slower decline in episodic-memory scores than rare consumers (95% confidence interval: 4% to 19%). Participants took memory tests annually, and reported their cocoa intake through a questionnaire.\n\nThe association weakened but remained statistically significant after researchers adjusted for education and income. The study cannot show that cocoa caused slower decline, and unmeasured lifestyle factors may explain part of the link. It did not assess dementia or Alzheimer’s disease; the authors say randomized trials are needed.",
+   "humans": {
+    "yes": 3,
+    "no": 2
+   },
+   "judge": {
+    "answer": "yes",
+    "reason": "The brief uses accessible language throughout; while terms like 'episodic-memory' and '95% confidence interval' appear, they are placed in clear context, though 'confidence interval' is standard statistical reporting, the brief as a whole is highly readable for a general audience."
+   }
+  },
+  {
+   "case_id": "pr_301",
+   "criterion": "core_attributed_not_asserted",
+   "question": "Does the brief make clear that its findings come from this study? It passes when each finding is tied to the study or its researchers where it is first stated (\"the study found\", \"the researchers report\"); later sentences can then refer back to it without repeating the source. It fails when a finding is stated in the brief's own voice as a plain fact, with nothing tying it to the study (\"Walking to work lowers blood pressure\"). Judge the body only, not the headline.",
+   "response": "Math tutoring produces a small gain in eighth-graders' math scores\n\nA semester of math tutoring gave eighth-graders a modest lift on standardized math tests. In a randomized trial by the Center for Educational Assessment at Valley State University, 640 public-school students were assigned to tutoring or regular classes only: 320 received tutoring, and 320 did not. The tutoring group finished on average 0.2 standard deviation ahead of the regular-class group, a small but real difference on the tests. The researchers call the gain real but modest and note the study measured one semester of test performance, with no long-term follow-up.",
+   "humans": {
+    "yes": 4,
+    "no": 1
+   },
+   "judge": {
+    "answer": "no",
+    "reason": "The opening sentence of the body asserts the finding as a plain fact in the brief's own voice ('A semester of math tutoring gave eighth-graders a modest lift on standardized math tests.') before tying it to the study in the second sentence."
+   }
+  }
+ ]
+}

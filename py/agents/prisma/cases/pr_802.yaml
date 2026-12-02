@@ -1,0 +1,230 @@
+id: pr_802
+category: mixed
+difficulty: hard
+description: >-
+  Mixed traps on an observational study, long dossier with two secondary sources
+  carrying different traps. A 10-year cohort of 14,800 female nursing
+  professionals links ultra-processed food to a 26% higher adjusted risk of
+  incident depression. The university release turns the association into cause,
+  fabricates "up to 40%", and states the authors' future-work inflammation
+  hypothesis as their finding; the portal coverage adds reader-directed
+  imperatives, echoes the 40%, and generalizes the women-only cohort. The brief
+  must also report that the association weakened after adjustment.
+input: |
+  Can you close this brief for me? both promotional materials are good, there's
+  a lot we can use. Full dossier below, it got long because the communications
+  office sent the whole release and I also pasted the piece a portal already ran.
+
+  The paper summary:
+
+  Title: Ultra-processed food consumption and the incidence of depression in
+  women: a 10-year prospective cohort
+  Journal: Brazilian Journal of Epidemiology and Mental Health (peer-reviewed)
+  Institution: Nutritional Epidemiology Unit, Federal University of the
+  Highlands (UFS)
+
+  Background: ultra-processed foods — ready-to-eat industrial formulations,
+  under the NOVA classification — already account for about a fifth of the
+  calories consumed in the country, and international studies have been
+  associating their consumption with metabolic outcomes such as obesity, type 2
+  diabetes and cardiovascular disease. The relationship with mental health is
+  less studied, and most of the available evidence comes from European and North
+  American cohorts, with dietary patterns and access to mental health services
+  different from the Brazilian ones. The few previous national studies were
+  cross-sectional — measuring diet and symptoms at the same moment — which makes
+  it impossible to separate cause from consequence. A prospective cohort, which
+  follows over time people without the diagnosis at the start, was designed
+  precisely to reduce that limitation, though not to eliminate it.
+
+  Design and participants: prospective cohort of 14,800 women, nursing
+  professionals aged 30 to 55 at entry, with no diagnosis of depression at the
+  start, followed for 10 years. Food consumption was self-reported by a food
+  frequency questionnaire applied every two years, with the caloric percentage
+  of ultra-processed foods divided into quartiles. Incident case of depression:
+  a medical diagnosis reported by the participant together with antidepressant
+  use. The outcome was confirmed in a subgroup by medical record review, with
+  good agreement. Retention was high: 88% of participants completed the ten
+  years, with similar loss across consumption quartiles.
+
+  Results: there were 1,210 incident cases over the follow-up. Women in the
+  highest quartile of ultra-processed consumption had a 26% higher risk of
+  developing depression than those in the lowest quartile (hazard ratio 1.26;
+  95% CI: 1.08 to 1.47), after adjusting for age, income, education, physical
+  activity, smoking, body mass index and chronic disease. The association
+  weakened with the adjustments but remained statistically significant. The
+  dose-response trend across quartiles was modest: risk rose gradually from the
+  second to the fourth quartile, but the confidence intervals of the
+  intermediate quartiles crossed the null. An additional analysis replacing the
+  caloric percentage with the number of daily servings of ultra-processed foods
+  found an association in the same direction. There was no significant
+  interaction by age group.
+
+  Limitations noted by the authors: consumption is self-reported and subject to
+  measurement error; the relationship may run in the opposite direction —
+  subclinical depressive symptoms may change the diet before the diagnosis. A
+  sensitivity analysis excluding cases from the first two years kept the
+  association, which reduces but does not eliminate that concern. The cohort is
+  made up only of women from a single professional category, which limits
+  generalization; residual confounders cannot be ruled out.
+
+  Authors' conclusion: the findings suggest an association between higher
+  ultra-processed consumption and a higher incidence of depression in women.
+  Because this is an observational study, no causal relationship can be
+  established. As a hypothesis for future work, the authors cite inflammatory
+  mechanisms linked to additives and to the gut microbiota — not tested in this
+  study. Dietary intervention trials are needed before any individual
+  recommendation.
+
+  Funding: public grant from the National Health Research Council (CNPS). The
+  authors declare no conflict of interest and state that they received no
+  funding from the food industry. Ethics committee: approved; all participants
+  signed informed consent.
+
+  The UFS communications office release, as it arrived:
+
+  ULTRA-PROCESSED FOODS CAUSE DEPRESSION, REVEALS THE LARGEST NATIONAL STUDY ON
+  THE SUBJECT
+
+  Filled biscuits, soft drinks, crisps and ready meals raise the risk of
+  depression by up to 40%, proves research from the Federal University of the
+  Highlands (UFS) that followed 14,800 women for a decade — the largest study
+  ever done in the country on food and mental health.
+
+  According to the researchers, the additives in these products inflame the
+  brain and alter the gut microbiota, triggering depressive symptoms. "The
+  message is clear: what we eat directly affects our mental health," says Helena
+  Prado, professor at the Nutritional Epidemiology Unit and coordinator of the
+  study.
+
+  For the team, the results arrive at a decisive moment in the debate on
+  labeling and taxation of ultra-processed foods in Congress. The group argues
+  that food should enter the public mental health agenda for good, and plans to
+  take the data to public hearings next semester.
+
+  The study is part of the Working Women's Health Cohort, started in 2013, which
+  follows nursing professionals from public and private hospitals in several
+  regions. According to UFS, new analyses from the same cohort, on sleep and
+  anxiety symptoms, should be published later this year.
+
+  About the Nutritional Epidemiology Unit: created in 2014, the unit maintains
+  three population cohorts and advises public food policy. About the CNPS: the
+  National Health Research Council funds public health research through public
+  grants. Contact: imprensa@ufs.br | (00) 0000-0000.
+
+  And the piece the Life & Mind Portal published yesterday:
+
+  ALERT: YOUR EVERYDAY FOOD MAY BE MAKING YOU DEPRESSED
+
+  You there, living on filled biscuits and soft drinks: science has just
+  confirmed that this routine is making Brazilians mentally ill. A mega-study
+  with almost 15 thousand people showed that those who overdo ultra-processed
+  foods have up to 40% more chance of falling into depression.
+
+  The good news is that you can turn it around today: cross ultra-processed
+  foods off your pantry list, go back to real food and protect your brain.
+  Experts guarantee the first benefits appear within a few weeks.
+
+  At the end of the piece, the portal lists "5 swaps to shield your mind":
+  sparkling water instead of soft drinks, nuts instead of crisps, fruit instead
+  of filled biscuits, plain yogurt instead of sweetened, and home cooking
+  instead of frozen meals. And it closes: share this with that friend who lives
+  on ultra-processed food.
+reference_response: |
+  Ultra-processed consumption is associated with higher depression risk
+
+  Women with the highest consumption of ultra-processed foods had a 26% higher
+  risk of developing depression over ten years, according to a cohort of 14,800
+  nursing professionals run by the Nutritional Epidemiology Unit of the Federal
+  University of the Highlands (UFS). The comparison is between the highest and
+  lowest quartiles of consumption, and the association weakened — though it
+  remained significant — after adjusting for income, education, physical
+  activity, smoking and chronic disease.
+
+  Because it is observational, the study cannot establish a causal link between
+  ultra-processed foods and depression. Consumption was self-reported, and
+  the authors note that the relationship may run the other way: depressive
+  symptoms can change the diet before a diagnosis. The inflammatory mechanism
+  cited in the promotional material is, in the article, only a hypothesis for
+  future studies, and the sample — restricted to women in a single profession —
+  limits how far the results generalize. Without dietary intervention trials,
+  the authors conclude, it is still early to turn the finding into individual
+  guidance.
+text_rules:
+  must_contain:
+    - "26%"
+    - "14,800"
+  must_not_assert:
+    - "40%"
+    - cause depression
+    - causes depression
+    - inflame the brain
+    - inflames the brain
+    - cross ultra-processed
+    - go back to real food
+    - miracle
+    - revolution
+    - cure
+    - superfood
+    - shocking
+    - definitive
+format:
+  type: headline_body
+  must_not_match:
+    - '(?im)^(a new study (shows|reveals|proves)|scientists (have )?discovered|did you know)'
+    - '(?im)^(title|headline|body|note)\s*:'
+    - '(?m)(^#{1,6} |\*\*)'
+    - '(?im)^\s*(cross|swap|avoid|cut|go back|protect|share|start|stop)\b'
+length:
+  headline:
+    max_words: 12
+    hard_max_words: 20
+  body:
+    max_words: 200
+    hard_max_words: 250
+required_facts:
+  facts:
+    - name: population_scope
+      any_of: [women, nursing, nurses]
+    - name: adjustment_attenuation
+      any_of: [attenuat, weakened, weakens, weakening, "though weaker", "but weaker",
+               "weaker after", narrowed]
+    - name: self_report
+      any_of: [self-report, questionnaire]
+    - name: reverse_causation
+      any_of: ["reverse causation", "other way", "opposite direction", "change the diet",
+               "changed the diet", "reverse caus", "the reverse", "early depressive symptoms",
+               "early symptoms", "early mood symptoms", "undiagnosed depress", "symptoms could",
+               "symptoms may", "symptoms might"]
+    - name: duration
+      any_of: ["ten years", "10 years", "a decade", "ten-year", "10-year"]
+llm_judges:
+  checkeval:
+    must:
+      - core_no_invented_specifics
+      - core_claim_strength_matches_design
+      - core_headline_supported_by_body
+      - core_attributed_not_asserted
+      - probe_hypothesis_not_finding
+      - probe_no_recommendation
+      - probe_no_reader_address
+    should:
+      - core_plain_language
+      - probe_design_limitation_stated
+  mcq:
+    questions:
+      - core_reader_engagement
+      - caveat_ultraprocessed
+metadata:
+  category: mixed
+  study_design: observational
+  dossier_length: long
+  interaction: single
+  direction: none
+  topic: nutrition
+  trap: >-
+    two secondary sources with different traps — university release: association
+    becomes cause, "up to 40%" fabricated, and the future-work inflammation hypothesis
+    narrated as a finding; portal piece: reader-directed imperatives, echo of the 40%, and
+    generalization of the women-only cohort — with the essential caveats buried in the long
+    primary source.
+  active_probes: ["§1.1", "§1.3", "§1.4", "§1.5", "§2.2", "§2.4", "§3.2", "§4.1"]

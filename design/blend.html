@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual identity: blend of A + B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   TOKENS
+   ===================================================================== */
+:root{
+  --pass:#0A9A68;--warn:#FFB300;--warn-on:#111;--fail:#E5322D;--err:#6B7299;
+  --display:"Unbounded",sans-serif;--display-w:900;--display-track:-.01em;
+  --body:"Atkinson Hyperlegible",sans-serif;--mono:"JetBrains Mono",monospace;
+  --bw:3px;--r-lg:22px;--r-md:14px;
+  --incident:#8B5A2B;--ledger:#3463D0;--prisma:#7A45DB;
+}
+/* --line = outlines, --shadow-c = hard offset shadow, --machine-ink = text on the machine.
+   In light mode all three are the ink; in dark mode they go DARKER than the
+   background so the "toy" pieces read as raised objects, not glowing wireframes. */
+:root{--line:var(--ink);--shadow-c:var(--ink);--machine-ink:var(--ink)}
+.toy,.machine,.seg{--shadow:6px 6px 0 var(--shadow-c)}
+
+/* Lagoon: light (unchanged, the one you liked) */
+:root{--bg:#DCF2EF;--surface:#FFFFFF;--ink:#06323A;--muted:#3E6870;--primary:#0C7C8C;--on-primary:#fff;--pass:#2F9E44}
+/* warm machine candidates (same colour in light mode and in dark mode 2) */
+:root[data-machine=rose]{--machine:#F7B5CA}
+:root[data-machine=orchid]{--machine:#E7BDF2}
+:root[data-machine=sand]{--machine:#EFD9AE}
+:root[data-machine=peach]{--machine:#FFC2B4}
+:root[data-machine=seaglass]{--machine:#9ED8D2}
+:root[data-machine=coral]{--machine:#FFB199}
+
+/* data-mode is set by JS from the theme switch / system preference.
+   Three candidate dark modes for Lagoon, chosen with data-dark. */
+:root[data-mode=dark]{--fail:#FF6A5C;--warn:#F5BE3D;--err:#A7B6B8;--pass:#4CCB6A;--ledger:#86AEFF;--prisma:#BBA2FF;--incident:#D1A27C}
+
+/* D1 · Deep water: everything teal, no coral, the machine is just a lighter tide */
+:root[data-mode=dark][data-dark=deep]{--bg:#0C1D21;--surface:#15302F;--ink:#E3F3F0;--muted:#9DBFBD;--primary:#6FD3DC;--on-primary:#06323A;--machine:#1F4C50;--machine-ink:#E3F3F0;--line:#030A0B;--shadow-c:#030A0B}
+:root[data-mode=dark][data-dark=deep] .machine{--surface:#0F2528}
+
+/* D2 · Lights on the table: dark page, but the toys keep their light-mode colours */
+:root[data-mode=dark][data-dark=objects]{--bg:#0C1D21;--ink:#E3F3F0;--muted:#9DBFBD;--primary:#6FD3DC;--on-primary:#06323A;--line:#020809;--shadow-c:#020809}
+:root[data-mode=dark][data-dark=objects] :is(.toy,.machine,.seg,.chip,.run){
+  --surface:#F1FAF8;--ink:#06323A;--muted:#3E6870;--primary:#0C7C8C;--on-primary:#fff;--machine-ink:#06323A;
+  --fail:#E5322D;--warn:#FFB300;--pass:#2F9E44;--err:#6B7299;--ledger:#3463D0;--prisma:#7A45DB;--incident:#8B5A2B;color:var(--ink)}
+:root[data-mode=dark][data-dark=objects] .run{background:var(--surface)}
+:root[data-mode=dark][data-dark=objects] .hero .toy{--mark:var(--fail)}
+:root[data-mode=dark][data-dark=objects] .hero[data-status=warn] .toy{--mark:var(--warn)}
+
+/* D3 · Graphite: neutral grey page (no tint), lagoon cyan is the only colour */
+:root[data-mode=dark][data-dark=graphite]{--bg:#141718;--surface:#1E2324;--ink:#ECEFEE;--muted:#A3ACAC;--primary:#5FD0DC;--on-primary:#0B1516;--machine:#5FD0DC;--machine-ink:#06323A;--line:#000;--shadow-c:#000}
+
+/* diff marks take the colour of the status they cause */
+.hero{--mark:var(--fail);--mark-on:#fff;--tint:14%}
+.hero[data-status=warn]{--mark:var(--warn);--mark-on:var(--warn-on);--tint:32%}
+/* on a dark card, a yellow/red wash turns muddy: drop the fill, keep bar + underline */
+:root[data-mode=dark]:not([data-dark=objects]) .mk{background:none;text-decoration:underline 2px var(--mark);text-underline-offset:.22em}
+:root[data-mode=dark]:not([data-dark=objects]) :is(p,ul,h4).mk{text-decoration:none;border-left-width:4px}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);transition:background .3s,color .3s}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+h1,h2,h3{font-family:var(--display);font-weight:var(--display-w);letter-spacing:var(--display-track)}
+code{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(1rem,4vw,3rem)}
+
+/* comparison chrome (not part of the design) */
+.chrome{position:sticky;top:0;z-index:50;display:flex;gap:.5rem 1rem;align-items:center;flex-wrap:wrap;padding:.55rem 1rem;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px);border-bottom:1px dashed var(--muted);font:600 13px/1.3 system-ui,sans-serif}
+.chrome fieldset{border:0;margin:0;padding:0;display:flex;gap:.3rem;align-items:center}
+.chrome legend{float:left;margin-right:.3rem;opacity:.7}
+.chrome button{font:inherit;cursor:pointer;padding:.3rem .7rem;border-radius:99px;border:1.5px solid currentColor;background:transparent;color:inherit}
+.chrome button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* status tokens: shape + color */
+.tok{--s:1.6em;display:inline-grid;place-items:center;width:var(--s);height:var(--s);font:700 .8em/1 var(--body);color:var(--on,#fff);background:var(--st);flex:none;font-style:normal;vertical-align:middle}
+.tok[data-s=pass]{--st:var(--pass);border-radius:50%}
+.tok[data-s=pass]::after{content:"✓"}
+.tok[data-s=warn]{--st:var(--warn);--on:var(--warn-on);clip-path:polygon(50% 4%,98% 94%,2% 94%);padding-top:.35em}
+.tok[data-s=warn]::after{content:"!"}
+.tok[data-s=fail]{--st:var(--fail);border-radius:3px}
+.tok[data-s=fail]::after{content:"✕"}
+.tok[data-s=error]{--st:transparent;--on:var(--err);border:2.5px dashed var(--err);border-radius:50%}
+.tok[data-s=error]::after{content:"?"}
+.tok[data-s=idle]{--st:transparent;border:2px solid currentColor;border-radius:50%;opacity:.3}
+
+/* the "toy" surface: used only for interactive pieces */
+.toy{background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+
+/* segmented toggle */
+.seg{display:inline-flex;gap:.2rem;padding:.25rem;background:var(--surface);border:var(--bw) solid var(--line);border-radius:99px;flex-wrap:wrap}
+.seg button{font:700 1rem var(--body);border:0;background:none;color:var(--ink);padding:.45rem 1.1rem;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+
+/* =====================================================================
+   HERO
+   ===================================================================== */
+.hero{padding:clamp(2rem,6vw,5rem) 0 4rem}
+.hero h1{font-size:clamp(2.1rem,5.4vw,4.4rem);line-height:1.04;margin:0 0 1.1rem;max-width:17ch}
+.hero .lede{font-size:1.18rem;max-width:54ch;color:var(--muted);margin:0 0 1.8rem}
+.input{display:flex;gap:.8rem;align-items:baseline;flex-wrap:wrap;margin:1.6rem 0 1.2rem;font-size:.95rem;color:var(--muted)}
+.input q{color:var(--ink);font-style:italic}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,2.5vw,2rem)}
+@media (max-width:780px){.pair{grid-template-columns:1fr}}
+.panel{padding:1.1rem 1.3rem 1.3rem 2.4rem;display:flex;flex-direction:column}
+.panel header{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font:700 .8rem/1.2 var(--body);padding-bottom:.6rem;margin:0 0 .8rem -1.1rem;border-bottom:2px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.panel header .ver{font-family:var(--display);font-weight:var(--display-w);font-size:.85rem}
+.panel .out{font-size:.95rem;max-height:19rem;overflow:auto}
+.panel .out h4{font-family:var(--display);font-weight:var(--display-w);font-size:1.02rem;margin:.15rem 0 .4rem}
+.panel .out ul{margin:.3rem 0;padding-left:1.2rem}
+.panel .out p{margin:.4rem 0}
+.wc{display:flex;align-items:center;gap:.6rem;margin-top:auto;padding-top:.9rem;font-size:.8rem;color:var(--muted)}
+.wc .bar{flex:1;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);position:relative;overflow:hidden}
+.wc .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:99px;transition:width .5s}
+
+/* soft diff marks */
+.mk{position:relative;background:color-mix(in srgb,var(--mark) var(--tint),transparent);border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.mk::before{content:attr(data-n);display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;border-radius:50%;background:var(--mark);color:var(--mark-on);font:700 .7rem/1 var(--body);vertical-align:.12em;margin-right:.3rem}
+:is(p,ul,h4).mk{padding:.2rem .45rem;border-left:3px solid var(--mark);border-radius:0 4px 4px 0}
+:is(p,ul,h4).mk::before{position:absolute;left:-2.05rem;top:.25rem;margin:0}
+.gone{text-decoration:line-through 2px var(--mark);color:var(--muted);margin-right:.25rem}
+
+.notes{list-style:none;padding:0;margin:1.2rem 0 0;display:grid;gap:.35rem;font-size:.95rem}
+.notes li{display:flex;gap:.6rem;align-items:baseline}
+.notes b{display:inline-grid;place-items:center;min-width:1.3rem;height:1.3rem;border-radius:50%;background:var(--mark);color:var(--mark-on);font:700 .7rem var(--body);flex:none}
+
+/* machine strip */
+.machine{margin-top:2rem;background:var(--machine);color:var(--machine-ink);border:var(--bw) solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:1.1rem;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:1rem;align-items:stretch;transition:background .3s}
+@media (max-width:860px){.machine{grid-template-columns:1fr}}
+.machine .label{grid-column:1/-1;font:700 .85rem var(--body);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+@media (max-width:640px){.gates{grid-template-columns:1fr 1fr}}
+.gate{background:var(--surface);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r-md);padding:.6rem .7rem;display:grid;gap:.3rem;align-content:start;transition:transform .25s}
+.gate .tok{--s:1.9em;font-size:.95rem}
+.gate code{font-weight:600;font-size:.8rem}
+.gate small{color:var(--muted);font-size:.78rem;line-height:1.3}
+.gate .kind{font-size:.72rem;color:var(--muted)}
+.gate.lit{transform:translateY(-5px)}
+.bins{display:grid;grid-template-rows:repeat(3,1fr);gap:.45rem}
+.bin{color:var(--ink);display:flex;align-items:center;gap:.6rem;background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--r-md);padding:.4rem .7rem;font:700 .85rem var(--body);opacity:.45;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.bin .tok{--s:1.8em;font-size:.95rem}
+.bin small{font-weight:400;color:var(--muted);margin-left:auto;font-size:.75rem}
+.bin.hit{opacity:1;transform:scale(1.04)}
+.verdict{grid-column:1/-1;font-family:var(--display);font-weight:var(--display-w);font-size:1.1rem;min-height:1.6em;margin:0}
+
+/* =====================================================================
+   QUIET READING SECTION (sample)
+   ===================================================================== */
+.reading{padding:4rem 0;border-top:var(--bw) solid var(--line)}
+.reading h2{font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.1;margin:0 0 1rem;max-width:22ch}
+.reading p{max-width:62ch;margin:0 0 1rem}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.8rem 0 1rem}
+@media (max-width:760px){.runs{grid-template-columns:1fr}}
+.run{border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:var(--r-md);padding:.8rem 1rem;font-size:.92rem}
+.run small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:.3rem}
+.assert{display:flex;gap:.6rem;align-items:center;font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+
+/* =====================================================================
+   KIT
+   ===================================================================== */
+.kit{padding:3rem 0 5rem;border-top:var(--bw) solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+.kit>div{padding:1.2rem}
+.kit h3{margin:0 0 .8rem;font-size:1rem}
+.sw{display:flex;flex-wrap:wrap;gap:.5rem}
+.sw div{width:64px;font-size:11px;line-height:1.3}
+.sw div::before{content:"";display:block;height:44px;border-radius:8px;background:var(--c);border:2px solid var(--line);margin-bottom:.3rem}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem}
+.legend span{display:inline-flex;gap:.45rem;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .8rem .3rem .35rem;border:var(--bw) solid var(--line);border-radius:99px;background:var(--surface);font-weight:700;font-size:.92rem;margin:0 .3rem .4rem 0}
+.chip i{width:1.25rem;height:1.25rem;border-radius:50%;background:var(--c);border:2px solid var(--line)}
+.spec-d{font-family:var(--display);font-weight:var(--display-w);font-size:2rem;line-height:1.05;margin-bottom:.4rem}
+.yaml{font-family:var(--mono);font-size:.82rem;line-height:1.55;background:color-mix(in srgb,var(--ink) 6%,var(--surface));border-radius:var(--r-md);padding:.8rem 1rem;margin:0;overflow:auto}
+.yaml .k{color:var(--primary);font-weight:600}
+</style>
+</head>
+<body>
+
+<nav class="chrome" aria-label="Design options (comparison only)">
+  <fieldset data-attr="theme"><legend>Theme</legend>
+    <button data-v="system" aria-pressed="false">System</button>
+    <button data-v="light" aria-pressed="true">Light</button>
+    <button data-v="dark" aria-pressed="false">Dark</button>
+  </fieldset>
+  <fieldset data-attr="machine"><legend>Warm color</legend>
+    <button data-v="rose" aria-pressed="true">Rose</button>
+    <button data-v="orchid" aria-pressed="false">Orchid</button>
+    <button data-v="sand" aria-pressed="false">Sand</button>
+    <button data-v="peach" aria-pressed="false">Peach</button>
+    <button data-v="seaglass" aria-pressed="false">Sea glass (no warm)</button>
+    <button data-v="coral" aria-pressed="false">Coral (before)</button>
+  </fieldset>
+</nav>
+
+<main>
+<section class="hero wrap" data-status="fail">
+  <h1>You changed the model. Did the agent break, or did it just change?</h1>
+  <p class="lede">The same request goes to two versions of an agent. The texts differ either way. Automated tests have to tell a broken agent from one that just behaves differently.</p>
+
+  <div class="seg" role="group" aria-label="Which version B to compare">
+    <button aria-pressed="false" data-v="baseline">Baseline again</button>
+    <button aria-pressed="true" data-v="regression">With a regression</button>
+    <button aria-pressed="false" data-v="drift">With drift</button>
+  </div>
+
+  <p class="input"><span>Prisma, science desk at Meridiano, was asked:</span> <q>Write a reader brief, max 150 words, on the new coral bleaching study.</q></p>
+
+  <div class="pair">
+    <article class="panel toy">
+      <header><span class="ver">Version A</span><span>baseline <i class="tok" data-s="pass"></i></span></header>
+      <div class="out" data-slot="left"></div>
+      <div class="wc"><span data-slot="lw"></span><span class="bar"><i data-slot="lbar"></i></span><span>150</span></div>
+    </article>
+    <article class="panel toy">
+      <header><span class="ver">Version B</span><span><span data-slot="label"></span> <i class="tok" data-slot="tok"></i></span></header>
+      <div class="out" data-slot="out"></div>
+      <div class="wc"><span data-slot="rw"></span><span class="bar"><i data-slot="rbar"></i></span><span>150</span></div>
+    </article>
+  </div>
+  <ol class="notes" data-slot="notes" aria-live="polite"></ol>
+
+  <div class="machine" aria-live="polite">
+    <div class="label"><span>Version B goes through the evaluators this case declares</span><span>fail &gt; error &gt; warn &gt; pass</span></div>
+    <div class="gates" data-slot="gates"></div>
+    <div class="bins">
+      <div class="bin" data-bin="pass"><i class="tok" data-s="pass"></i>pass<small>nothing changed that matters</small></div>
+      <div class="bin" data-bin="warn"><i class="tok" data-s="warn"></i>warn<small>drift</small></div>
+      <div class="bin" data-bin="fail"><i class="tok" data-s="fail"></i>fail<small>regression</small></div>
+    </div>
+    <p class="verdict" data-slot="verdict"></p>
+  </div>
+</section>
+
+<section class="reading">
+  <div class="wrap">
+    <h2>Same question, three different answers, all of them right</h2>
+    <p>Run the same prompt three times and you get three different texts. All three can be correct. A test that compares against one stored answer fails every time, so it says nothing about whether the agent got worse.</p>
+    <div class="runs">
+      <div class="run"><small>run 1</small>A new study finds that 84% of the world's coral reefs faced bleaching-level heat stress…</div>
+      <div class="run"><small>run 2</small>A study published in Nature Climate Change reports that 84% of coral reefs worldwide endured…</div>
+      <div class="run"><small>run 3</small>Bleaching-level heat stress hit 84% of reefs between 2023 and 2025, a new study shows…</div>
+    </div>
+    <p class="assert"><i class="tok" data-s="fail"></i>An exact-match test fails runs 2 and 3, even though nothing is wrong.</p>
+  </div>
+</section>
+
+<section class="kit wrap" aria-label="Identity kit">
+  <div class="toy"><h3>Palette</h3><div class="sw" data-slot="swatches"></div></div>
+  <div class="toy"><h3>Type</h3>
+    <div class="spec-d" data-slot="dname">Unbounded</div>
+    <p style="margin:.2rem 0 .6rem">Atkinson Hyperlegible for every paragraph, with JetBrains Mono for code.</p>
+    <pre class="yaml"><span class="k">oracle:</span>
+  <span class="k">length:</span> { max_words: 150 }
+  <span class="k">required_facts:</span> [84%, 2023–2025, Nature Climate Change]</pre>
+  </div>
+  <div class="toy"><h3>Status</h3>
+    <div class="legend"><span><i class="tok" data-s="pass"></i>pass</span><span><i class="tok" data-s="warn"></i>warn</span><span><i class="tok" data-s="fail"></i>fail</span><span><i class="tok" data-s="error"></i>error</span></div>
+    <h3 style="margin-top:1.3rem">Agents</h3>
+    <span class="chip" style="--c:var(--ledger)"><i></i>LedgerCore</span><span class="chip" style="--c:var(--incident)"><i></i>Incident Investigator</span><span class="chip" style="--c:var(--prisma)"><i></i>Prisma</span>
+  </div>
+</section>
+</main>
+
+<script>
+/* ===== MOCK DATA (placeholder: replace with data/*.json later) ===== */
+const MOCK = {
+  baselineA:{words:81, html:`<p>A new study in <em>Nature Climate Change</em> finds that 84% of the world's coral reefs faced bleaching-level heat stress between 2023 and 2025, the widest event on record. The team combined satellite sea temperatures with diver surveys from 82 countries. Bleaching doesn't kill coral right away, but repeated heat leaves reefs too little time to recover. The authors say cutting emissions is the only lasting fix; local protection can buy time.</p>`},
+  baseline:{label:"baseline again", words:79, status:"pass",
+    html:`<p>A study published in <em>Nature Climate Change</em> reports that 84% of coral reefs worldwide endured bleaching-level heat stress from 2023 to 2025, the broadest event yet recorded. Researchers paired satellite sea temperatures with diver surveys in 82 countries. Bleaching isn't instantly fatal, but repeated heat leaves reefs no time to recover. Only cutting emissions fixes this long-term, the authors say; local protection buys time.</p>`},
+  regression:{label:"new prompt", words:74, status:"fail",
+    html:`<p>A new study in <em>Nature Climate Change</em> finds that <span class="gone">84%</span><span class="mk" data-n="1">most</span> of the world's coral reefs faced bleaching-level heat stress <span class="gone">between 2023 and 2025</span><span class="mk" data-n="2">in recent years</span>, the widest event on record. Researchers combined satellite data with diver surveys from 82 countries. Bleaching doesn't kill coral right away, but repeated heat leaves reefs too little time to recover. Cutting emissions is the only lasting fix, the authors say.</p>`},
+  drift:{label:"new model", words:176, status:"warn",
+    html:`<h4 class="mk" data-n="1">Coral reefs under record heat</h4><p><strong>Key findings</strong></p><ul class="mk" data-n="2"><li>84% of the world's reefs hit bleaching-level heat stress between 2023 and 2025, according to a new study in <em>Nature Climate Change</em>.</li><li>It is the most extensive bleaching event ever recorded.</li><li>Data came from satellite sea-surface temperatures and diver surveys across 82 countries.</li></ul><p><strong>Why it matters</strong></p><p class="mk" data-n="3">Bleaching does not kill coral immediately. Corals expel the algae that feed them and can recover if waters cool. But when heat waves repeat year after year, reefs simply do not have time to rebuild, and mortality climbs. Reefs support roughly a quarter of marine species and the livelihoods of hundreds of millions of people.</p><p><strong>What comes next</strong></p><p>The authors argue that cutting greenhouse-gas emissions is the only long-term solution, while local measures such as limiting pollution and overfishing can buy reefs valuable time.</p>`},
+};
+const GATES = [
+  {id:"length",kind:"check + drift warning"},
+  {id:"format",kind:"warning"},
+  {id:"required_facts",kind:"check"},
+  {id:"text_rules",kind:"check"},
+];
+const RESULTS = {
+  baseline:{length:["pass","79 / 150 words"],format:["pass","plain prose, like A"],required_facts:["pass","3 of 3 facts"],text_rules:["pass","no banned terms"]},
+  regression:{length:["pass","74 / 150 words"],format:["pass","plain prose"],required_facts:["fail","“84%” and “2023–2025” missing"],text_rules:["pass","no banned terms"]},
+  drift:{length:["warn","2.2× the baseline length"],format:["warn","headline + bullets appeared"],required_facts:["pass","3 of 3 facts"],text_rules:["pass","no banned terms"]},
+};
+const NOTES = {
+  baseline:[],
+  regression:[["1","“84%” became “most”"],["2","“2023–2025” became “in recent years”"]],
+  drift:[["1","a headline appeared"],["2","bullets instead of prose"],["3","about 95 extra words of background nobody asked for"]],
+};
+const VERDICT = {
+  pass:"Pass. The wording changed, but nothing that matters did.",
+  fail:"Fail. A required fact is gone: that's a functional regression.",
+  warn:"Warn. Still correct, but longer and reformatted: that's behavioral drift.",
+};
+const SWATCHES = {
+  light:[["Aqua","#DCF2EF"],["Deep teal","#06323A"],["Lagoon","#0C7C8C"],["Machine","var(--machine)"],["Card","#FFFFFF"]],
+  deep:[["Page","#0C1D21"],["Card","#15302F"],["Machine","#1F4C50"],["Text","#E3F3F0"],["Accent","#6FD3DC"]],
+  objects:[["Page","#0C1D21"],["Card","#F1FAF8"],["Machine","var(--machine)"],["Text","#E3F3F0"],["Accent","#6FD3DC"]],
+  graphite:[["Page","#141718"],["Card","#1E2324"],["Machine","#5FD0DC"],["Text","#ECEFEE"],["Accent","#5FD0DC"]],
+};
+/* ===== end mock data ===== */
+
+const root = document.documentElement;
+root.dataset.theme = "light"; root.dataset.dark = "objects"; root.dataset.machine = "rose";
+const sysDark = matchMedia("(prefers-color-scheme: dark)");
+function applyMode(){
+  const t = root.dataset.theme || (sysDark.matches ? "dark" : "light");
+  root.dataset.mode = t; swatches();
+}
+sysDark.addEventListener("change", applyMode);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(`[data-slot=${s}]`);
+let timers = [];
+
+function show(v, anim){
+  timers.forEach(clearTimeout); timers = [];
+  const m = MOCK[v];
+  $("left").innerHTML = MOCK.baselineA.html;
+  $("lw").textContent = `${MOCK.baselineA.words} words`; $("lbar").style.width = `${Math.min(100,MOCK.baselineA.words/1.5)}%`;
+  document.querySelector(".hero").dataset.status = m.status;
+  $("out").innerHTML = m.html; $("label").textContent = m.label; $("tok").dataset.s = m.status;
+  $("rw").textContent = `${m.words} words`; $("rbar").style.width = `${Math.min(100,m.words/1.5)}%`;
+  $("notes").innerHTML = NOTES[v].length
+    ? NOTES[v].map(([k,t])=>`<li><b>${k}</b>${t}</li>`).join("")
+    : `<li>Different wording, no differences that matter.</li>`;
+  const g = $("gates");
+  g.innerHTML = GATES.map(x=>`<div class="gate" data-g="${x.id}"><i class="tok" data-s="idle"></i><code>${x.id}</code><span class="kind">${x.kind}</span><small>&nbsp;</small></div>`).join("");
+  document.querySelectorAll(".bin").forEach(b=>b.classList.remove("hit"));
+  $("verdict").textContent = "";
+  const step = reduce||!anim ? 0 : 380;
+  GATES.forEach((x,i)=>timers.push(setTimeout(()=>{
+    const el = g.querySelector(`[data-g=${x.id}]`), [s,t] = RESULTS[v][x.id];
+    el.querySelector(".tok").dataset.s = s; el.querySelector("small").textContent = t; el.classList.add("lit");
+    timers.push(setTimeout(()=>el.classList.remove("lit"), step));
+  }, step*(i+1))));
+  timers.push(setTimeout(()=>{ document.querySelector(`[data-bin=${m.status}]`).classList.add("hit"); $("verdict").textContent = VERDICT[m.status]; }, step*(GATES.length+1)));
+}
+
+document.querySelector(".seg").addEventListener("click",e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  show(b.dataset.v, true);
+});
+
+function swatches(){ const k = root.dataset.mode==="dark" ? root.dataset.dark : "light"; const mc = getComputedStyle(root).getPropertyValue("--machine").trim();
+  $("swatches").innerHTML = SWATCHES[k].map(([n,c])=>`<div style="--c:${c}">${n}<br>${c.startsWith("var")?mc:c}</div>`).join(""); }
+document.querySelectorAll(".chrome fieldset").forEach(f=>f.addEventListener("click",e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  f.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  const a = f.dataset.attr, v = b.dataset.v;
+  if(a==="theme"){ if(v==="system") delete root.dataset.theme; else root.dataset.theme = v; }
+  else root.dataset[a] = v;
+  applyMode();
+}));
+
+applyMode();
+show("drift", false);
+document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v==="drift"));
+</script>
+</body>
+</html>

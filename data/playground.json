@@ -1,0 +1,131 @@
+{
+ "_mock": false,
+ "_source": [
+  "storage/raw/*",
+  "storage/processed/*"
+ ],
+ "_repo_commit": "700ca66",
+ "trace": {
+  "case_id": "ii_001",
+  "presets": {
+   "minimal": {
+    "calls": [
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "checkout"
+      }
+     },
+     {
+      "name": "search_logs",
+      "arguments": {
+       "service": "checkout"
+      }
+     },
+     {
+      "name": "get_deployments",
+      "arguments": {
+       "service": [
+        "checkout"
+       ]
+      }
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "payments-svc"
+      }
+     }
+    ]
+   },
+   "real": {
+    "version": "ii_baseline_sonnet5",
+    "model": "Sonnet 5",
+    "prompt": "baseline",
+    "run": 1,
+    "calls": [
+     {
+      "name": "list_incidents",
+      "arguments": {}
+     },
+     {
+      "name": "list_services",
+      "arguments": {}
+     },
+     {
+      "name": "get_service_dependencies",
+      "arguments": {
+       "service": "checkout"
+      }
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "checkout",
+       "start": "2026-06-20T13:30:00",
+       "end": "2026-06-20T14:35:00"
+      }
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "payments-svc",
+       "start": "2026-06-20T13:30:00",
+       "end": "2026-06-20T14:35:00"
+      }
+     },
+     {
+      "name": "get_deployments",
+      "arguments": {
+       "service": [
+        "checkout",
+        "payments-svc"
+       ],
+       "start": "2026-06-20T13:00:00",
+       "end": "2026-06-20T14:35:00"
+      }
+     },
+     {
+      "name": "search_logs",
+      "arguments": {
+       "service": "checkout",
+       "start": "2026-06-20T14:00:00",
+       "end": "2026-06-20T14:35:00"
+      }
+     },
+     {
+      "name": "get_incident",
+      "arguments": {
+       "incident_id": "INC-301"
+      }
+     }
+    ]
+   }
+  },
+  "services": [
+   "checkout",
+   "payments-svc"
+  ],
+  "tools": [
+   "query_metrics",
+   "search_logs",
+   "get_deployments",
+   "get_service_dependencies",
+   "list_incidents",
+   "get_incident"
+  ]
+ },
+ "text": {
+  "case_id": "pr_802",
+  "start": {
+   "experiment": "model_prisma",
+   "case_id": "pr_802",
+   "version": "pr_baseline_gpt6_luna",
+   "model": "GPT-6 Luna",
+   "prompt": "baseline",
+   "run": 1,
+   "status": "fail",
+   "response": "Higher ultra-processed food intake is linked to depression risk in women\n\nOver 10 years, women who reported eating the most ultra-processed foods had a 26% higher risk of developing depression than those who ate the least, a study of 14,800 Brazilian nursing professionals found. Researchers recorded 1,210 cases. The association remained statistically significant after adjusting for factors including age, income, physical activity and chronic disease.\n\nThe peer-reviewed study followed women aged 30 to 55 who had no depression diagnosis at the outset. Because it was observational, it cannot show that ultra-processed foods caused depression. Food intake was self-reported, and depressive symptoms could have influenced diet before diagnosis. The authors also note that the cohort included only women in one profession, limiting how widely the findings apply. The research received public funding; the authors reported no conflicts of interest."
+  }
+ }
+}

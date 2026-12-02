@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch: evaluators, table vs flat cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  /* ---------- sketch-only styles ---------- */
+  .sk-label{font:700 .9rem var(--body);color:var(--muted);margin:3rem 0 .6rem}
+  .sk-label b{color:var(--ink)}
+
+  /* A · reference table */
+  .evt{width:100%;max-width:62rem;border-collapse:collapse;font-size:.95rem}
+  .evt th{font:700 .8rem var(--body);color:var(--muted);text-align:left;padding:.4rem .6rem;border-bottom:2px solid var(--ink)}
+  .evt th.c{text-align:center;width:5.5rem}
+  .evt td{padding:.75rem .6rem;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent);vertical-align:top}
+  .evt td.c{text-align:center;vertical-align:middle}
+  .evt td.name{font:900 .95rem/1.3 var(--display);width:11rem}
+  .evt .eg{display:block;color:var(--muted);font-size:.85rem;margin-top:.15rem}
+  .evt tr.grp td{font:700 .85rem var(--body);color:var(--primary);padding:1.4rem .6rem .35rem;border-bottom:2px solid color-mix(in srgb,var(--primary) 50%,transparent)}
+  .evt tr.grp.first td{padding-top:.8rem}
+  .evt .dash{color:color-mix(in srgb,var(--ink) 30%,transparent)}
+  @media (max-width:700px){
+    .evt thead{display:none}
+    .evt tr:not(.grp){display:grid;grid-template-columns:1fr auto auto;gap:.2rem .6rem;padding:.7rem 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+    .evt td{border:0;padding:0}
+    .evt td.name{grid-column:1/-1;width:auto}
+    .evt td.what{grid-column:1}
+    .evt tr.grp{display:block}
+  }
+
+  /* B · flat cards */
+  .fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.8rem;max-width:62rem}
+  .fc article{border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:var(--r-md);background:color-mix(in srgb,var(--surface) 55%,transparent);padding:.9rem 1rem}
+  .fc h4{margin:0 0 .3rem;font-size:1rem}
+  .fc p{margin:0;font-size:.9rem}
+  .fc .eg{color:var(--muted);font-size:.85rem;margin-top:.35rem}
+  .fc .can{display:flex;gap:.9rem;margin-top:.6rem;font-size:.8rem;font-weight:700}
+  .fc .can span{display:inline-flex;align-items:center;gap:.35rem}
+  .fc .grp{grid-column:1/-1;font:700 .85rem var(--body);color:var(--primary);margin:.6rem 0 -.2rem}
+</style>
+</head>
+<body>
+<main class="reading" style="border:0"><div class="wrap">
+  <h2><span class="ch">3</span><span>The evaluators</span></h2>
+  <p style="max-width:var(--measure)">Every test case is a small file that says what to check, and each kind of check is handled by one <strong>evaluator</strong>. The store bot's case used five of them. Here they are, and the ones built for other kinds of agent.</p>
+
+  <p class="sk-label"><b>Option A · reference table</b> (flat, statuses as columns)</p>
+  <table class="evt">
+    <thead><tr><th>Evaluator</th><th>What it checks</th><th class="c">can fail</th><th class="c">can warn</th></tr></thead>
+    <tbody id="tbl"></tbody>
+  </table>
+
+  <p class="sk-label"><b>Option B · flat cards</b> (same grid idea, no toy styling)</p>
+  <div class="fc" id="cards"></div>
+</div></main>
+
+<script>
+const SHAPE = {
+  fail: '<rect x="1" y="1" width="20" height="20" rx="3.5"/>',
+  warn: '<path d="M11 1.5 21 19.5H1z"/>',
+};
+const tok = s => `<i class="tok" data-s="${s}"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="tshadow" transform="translate(2 2)">${SHAPE[s]}</g><g class="tshape">${SHAPE[s]}</g></svg></i>`;
+const smalltok = s => `<i class="tok tok-sm" data-s="${s}"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="tshape">${SHAPE[s]}</g></svg></i>`;
+const GROUPS = [
+  ["Used by the store bot", [
+    ["Required facts", "Each essential fact must be stated, in any of its accepted wordings.", "the 30-day refund window", 1, 0],
+    ["Text rules", "Terms that must or must not appear. One variant fails only when the reply <em>asserts</em> the term, not when it rejects it.", "never promise a refund", 1, 1],
+    ["Length", "Word counts. Past the budget is a warning; past the hard limit is a failure.", "budget 80 words, limit 150", 1, 1],
+    ["Format", "The reply is the kind of thing asked for and matches or avoids given patterns.", "plain text: no markdown, no links", 1, 0],
+  ]],
+  ["For agents that use tools", [
+    ["Tool calls", "The calls an agent must make, in any order, with the right arguments. Calls nobody asked for are warnings.", "looks up the order before answering", 1, 1],
+  ]],
+  ["For agents that write code", [
+    ["Unit tests", "Runs the code from the reply in a separate process; every test assertion becomes its own check.", '<code>normalize(" usd ") == "USD"</code>', 1, 1],
+    ["Static checks", "Reads the code's structure without running it: type hints, docstrings, safe SQL, house conventions.", "no SQL built by pasting strings together", 1, 1],
+    ["Preservation", "When the agent edits existing code, warns if it rewrote something it should have left alone.", "an unrelated function was renamed", 0, 1],
+  ]],
+];
+const dash = '<span class="dash" aria-label="no">–</span>';
+document.getElementById("tbl").innerHTML = GROUPS.map(([g, rows], gi) =>
+  `<tr class="grp${gi ? "" : " first"}"><td colspan="4">${g}</td></tr>` +
+  rows.map(([n, w, e, f, wa]) => `<tr><td class="name">${n}</td><td class="what">${w}<span class="eg">e.g. ${e}</span></td><td class="c">${f ? tok("fail") : dash}</td><td class="c">${wa ? tok("warn") : dash}</td></tr>`).join("")
+).join("");
+document.getElementById("cards").innerHTML = GROUPS.map(([g, rows]) =>
+  `<p class="grp">${g}</p>` + rows.map(([n, w, e, f, wa]) => `<article><h4>${n}</h4><p>${w}</p><p class="eg">e.g. ${e}</p><div class="can">${f ? `<span>${smalltok("fail")} can fail</span>` : ""}${wa ? `<span>${smalltok("warn")} can warn</span>` : ""}</div></article>`).join("")
+).join("");
+</script>
+</body>
+</html>

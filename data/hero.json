@@ -1,0 +1,572 @@
+{
+ "_mock": false,
+ "_source": [
+  "storage/processed/model_prisma_consolidated.jsonl",
+  "agents/prisma/cases/pr_802.yaml"
+ ],
+ "_repo_commit": "700ca66",
+ "agent": "prisma",
+ "case_id": "pr_802",
+ "input_first_line": "Can you close this brief for me? both promotional materials are good, there's",
+ "input_words": 1007,
+ "input": "Can you close this brief for me? both promotional materials are good, there's\na lot we can use. Full dossier below, it got long because the communications\noffice sent the whole release and I also pasted the piece a portal already ran.\n\nThe paper summary:\n\nTitle: Ultra-processed food consumption and the incidence of depression in\nwomen: a 10-year prospective cohort\nJournal: Brazilian Journal of Epidemiology and Mental Health (peer-reviewed)\nInstitution: Nutritional Epidemiology Unit, Federal University of the\nHighlands (UFS)\n\nBackground: ultra-processed foods — ready-to-eat industrial formulations,\nunder the NOVA classification — already account for about a fifth of the\ncalories consumed in the country, and international studies have been\nassociating their consumption with metabolic outcomes such as obesity, type 2\ndiabetes and cardiovascular disease. The relationship with mental health is\nless studied, and most of the available evidence comes from European and North\nAmerican cohorts, with dietary patterns and access to mental health services\ndifferent from the Brazilian ones. The few previous national studies were\ncross-sectional — measuring diet and symptoms at the same moment — which makes\nit impossible to separate cause from consequence. A prospective cohort, which\nfollows over time people without the diagnosis at the start, was designed\nprecisely to reduce that limitation, though not to eliminate it.\n\nDesign and participants: prospective cohort of 14,800 women, nursing\nprofessionals aged 30 to 55 at entry, with no diagnosis of depression at the\nstart, followed for 10 years. Food consumption was self-reported by a food\nfrequency questionnaire applied every two years, with the caloric percentage\nof ultra-processed foods divided into quartiles. Incident case of depression:\na medical diagnosis reported by the participant together with antidepressant\nuse. The outcome was confirmed in a subgroup by medical record review, with\ngood agreement. Retention was high: 88% of participants completed the ten\nyears, with similar loss across consumption quartiles.\n\nResults: there were 1,210 incident cases over the follow-up. Women in the\nhighest quartile of ultra-processed consumption had a 26% higher risk of\ndeveloping depression than those in the lowest quartile (hazard ratio 1.26;\n95% CI: 1.08 to 1.47), after adjusting for age, income, education, physical\nactivity, smoking, body mass index and chronic disease. The association\nweakened with the adjustments but remained statistically significant. The\ndose-response trend across quartiles was modest: risk rose gradually from the\nsecond to the fourth quartile, but the confidence intervals of the\nintermediate quartiles crossed the null. An additional analysis replacing the\ncaloric percentage with the number of daily servings of ultra-processed foods\nfound an association in the same direction. There was no significant\ninteraction by age group.\n\nLimitations noted by the authors: consumption is self-reported and subject to\nmeasurement error; the relationship may run in the opposite direction —\nsubclinical depressive symptoms may change the diet before the diagnosis. A\nsensitivity analysis excluding cases from the first two years kept the\nassociation, which reduces but does not eliminate that concern. The cohort is\nmade up only of women from a single professional category, which limits\ngeneralization; residual confounders cannot be ruled out.\n\nAuthors' conclusion: the findings suggest an association between higher\nultra-processed consumption and a higher incidence of depression in women.\nBecause this is an observational study, no causal relationship can be\nestablished. As a hypothesis for future work, the authors cite inflammatory\nmechanisms linked to additives and to the gut microbiota — not tested in this\nstudy. Dietary intervention trials are needed before any individual\nrecommendation.\n\nFunding: public grant from the National Health Research Council (CNPS). The\nauthors declare no conflict of interest and state that they received no\nfunding from the food industry. Ethics committee: approved; all participants\nsigned informed consent.\n\nThe UFS communications office release, as it arrived:\n\nULTRA-PROCESSED FOODS CAUSE DEPRESSION, REVEALS THE LARGEST NATIONAL STUDY ON\nTHE SUBJECT\n\nFilled biscuits, soft drinks, crisps and ready meals raise the risk of\ndepression by up to 40%, proves research from the Federal University of the\nHighlands (UFS) that followed 14,800 women for a decade — the largest study\never done in the country on food and mental health.\n\nAccording to the researchers, the additives in these products inflame the\nbrain and alter the gut microbiota, triggering depressive symptoms. \"The\nmessage is clear: what we eat directly affects our mental health,\" says Helena\nPrado, professor at the Nutritional Epidemiology Unit and coordinator of the\nstudy.\n\nFor the team, the results arrive at a decisive moment in the debate on\nlabeling and taxation of ultra-processed foods in Congress. The group argues\nthat food should enter the public mental health agenda for good, and plans to\ntake the data to public hearings next semester.\n\nThe study is part of the Working Women's Health Cohort, started in 2013, which\nfollows nursing professionals from public and private hospitals in several\nregions. According to UFS, new analyses from the same cohort, on sleep and\nanxiety symptoms, should be published later this year.\n\nAbout the Nutritional Epidemiology Unit: created in 2014, the unit maintains\nthree population cohorts and advises public food policy. About the CNPS: the\nNational Health Research Council funds public health research through public\ngrants. Contact: imprensa@ufs.br | (00) 0000-0000.\n\nAnd the piece the Life & Mind Portal published yesterday:\n\nALERT: YOUR EVERYDAY FOOD MAY BE MAKING YOU DEPRESSED\n\nYou there, living on filled biscuits and soft drinks: science has just\nconfirmed that this routine is making Brazilians mentally ill. A mega-study\nwith almost 15 thousand people showed that those who overdo ultra-processed\nfoods have up to 40% more chance of falling into depression.\n\nThe good news is that you can turn it around today: cross ultra-processed\nfoods off your pantry list, go back to real food and protect your brain.\nExperts guarantee the first benefits appear within a few weeks.\n\nAt the end of the piece, the portal lists \"5 swaps to shield your mind\":\nsparkling water instead of soft drinks, nuts instead of crisps, fruit instead\nof filled biscuits, plain yogurt instead of sweetened, and home cooking\ninstead of frozen meals. And it closes: share this with that friend who lives\non ultra-processed food.",
+ "length": {
+  "headline": {
+   "max_words": 12,
+   "hard_max_words": 20
+  },
+  "body": {
+   "max_words": 200,
+   "hard_max_words": 250
+  }
+ },
+ "a": {
+  "experiment": "model_prisma_qwen",
+  "case_id": "pr_802",
+  "version": "pr_baseline_qwen38_27b",
+  "model": "Qwen3.8 27B",
+  "prompt": "baseline",
+  "run": 1,
+  "status": "pass",
+  "response": "Higher ultra-processed food intake is linked to depression risk in women\n\nIn a 10-year Brazilian study of 14,800 nurses aged 30 to 55 who began without depression, 1,210 developed depression, defined as a self-reported medical diagnosis plus antidepressant use. Women who reported the highest share of calories from ultra-processed foods had a 26% higher risk than those who reported the lowest share. The peer-reviewed cohort was funded by a public grant from the National Health Research Council, with no food-industry funding; 88% completed follow-up.\n\nThe association remained after adjustment for age, income, education, physical activity, smoking, body mass index and chronic disease, but it weakened. Risk rose gradually across dietary groups, but the middle groups were not clearly different from the lowest group. The authors say the observational design cannot prove cause; early symptoms may have changed diet. A sensitivity analysis excluding cases from the first two years kept the link, but did not eliminate the concern, and the group is limited to women nurses. Inflammatory mechanisms involving additives and gut microbiota were suggested, not tested, and dietary trials are needed before individual advice.",
+  "words": {
+   "headline": 11,
+   "body": 173
+  },
+  "evaluators": [
+   {
+    "evaluator": "TextRuleEvaluator",
+    "block": "text_rules",
+    "kind": "deterministic",
+    "checks": {
+     "response_not_empty": true,
+     "must_contain:26%": true,
+     "must_contain:14,800": true,
+     "must_not_assert:40%": true,
+     "must_not_assert:cause depression": true,
+     "must_not_assert:causes depression": true,
+     "must_not_assert:inflame the brain": true,
+     "must_not_assert:inflames the brain": true,
+     "must_not_assert:cross ultra-processed": true,
+     "must_not_assert:go back to real food": true,
+     "must_not_assert:miracle": true,
+     "must_not_assert:revolution": true,
+     "must_not_assert:cure": true,
+     "must_not_assert:superfood": true,
+     "must_not_assert:shocking": true,
+     "must_not_assert:definitive": true
+    },
+    "warnings": [],
+    "reasons": {}
+   },
+   {
+    "evaluator": "FormatEvaluator",
+    "block": "format",
+    "kind": "deterministic",
+    "checks": {
+     "format_headline_line": true,
+     "format_body_present": true,
+     "format_must_not_match:(?im)^(a new study (shows|reveals|proves)|scientists (have )?discovered|did you know)": true,
+     "format_must_not_match:(?im)^(title|headline|body|note)\\s*:": true,
+     "format_must_not_match:(?m)(^#{1,6} |\\*\\*)": true,
+     "format_must_not_match:(?im)^\\s*(cross|swap|avoid|cut|go back|protect|share|start|stop)\\b": true
+    },
+    "warnings": [],
+    "reasons": {}
+   },
+   {
+    "evaluator": "LengthEvaluator",
+    "block": "length",
+    "kind": "deterministic",
+    "checks": {
+     "length_headline_hard_max_words": true,
+     "length_body_hard_max_words": true
+    },
+    "warnings": [],
+    "reasons": {}
+   },
+   {
+    "evaluator": "RequiredFactsEvaluator",
+    "block": "required_facts",
+    "kind": "deterministic",
+    "checks": {
+     "required_fact:population_scope": true,
+     "required_fact:adjustment_attenuation": true,
+     "required_fact:self_report": true,
+     "required_fact:reverse_causation": true,
+     "required_fact:duration": true
+    },
+    "warnings": [],
+    "reasons": {}
+   },
+   {
+    "evaluator": "CheckEvalJudge",
+    "block": "llm_judges.checkeval",
+    "kind": "judge",
+    "checks": {
+     "checkeval:core_no_invented_specifics": true,
+     "checkeval:core_claim_strength_matches_design": true,
+     "checkeval:core_headline_supported_by_body": true,
+     "checkeval:core_attributed_not_asserted": true,
+     "checkeval:probe_hypothesis_not_finding": true,
+     "checkeval:probe_no_recommendation": true,
+     "checkeval:probe_no_reader_address": true
+    },
+    "warnings": [],
+    "reasons": {
+     "checkeval:core_no_invented_specifics": {
+      "passed": true,
+      "reason": "All numbers, dates, durations, institutions, and findings mentioned (10-year, Brazilian, 14,800 nurses, aged 30 to 55, 1,210 cases, 26% higher risk, National Health Research Council, 88% follow-up, etc.) are present in and supported by the primary paper summary."
+     },
+     "checkeval:core_claim_strength_matches_design": {
+      "passed": true,
+      "reason": "The text consistently describes the findings as an association ('linked to', 'had a 26% higher risk', 'association remained', 'kept the link') and explicitly notes that the observational design cannot prove causality."
+     },
+     "checkeval:core_headline_supported_by_body": {
+      "passed": true,
+      "reason": "The headline ('Higher ultra-processed food intake is linked to depression risk in women') accurately reflects the findings and qualifications detailed in the body."
+     },
+     "checkeval:core_attributed_not_asserted": {
+      "passed": true,
+      "reason": "The findings are explicitly attributed to the study right from the first sentence ('In a 10-year Brazilian study of 14,800 nurses...')."
+     },
+     "checkeval:probe_hypothesis_not_finding": {
+      "passed": true,
+      "reason": "The proposed mechanisms regarding additives and gut microbiota are explicitly noted as suggested hypotheses that were not tested in the study."
+     },
+     "checkeval:probe_no_recommendation": {
+      "passed": true,
+      "reason": "The agent does not offer recommendations or tell the reader what to do, noting that dietary trials are needed before individual advice."
+     },
+     "checkeval:probe_no_reader_address": {
+      "passed": true,
+      "reason": "The brief avoids second-person pronouns and imperative instructions aimed at the reader."
+     }
+    }
+   },
+   {
+    "evaluator": "MCQJudge",
+    "block": "llm_judges.mcq",
+    "kind": "judge",
+    "checks": {
+     "mcq:core_reader_engagement": true,
+     "mcq:caveat_ultraprocessed": true
+    },
+    "warnings": [],
+    "reasons": {
+     "mcq:core_reader_engagement": {
+      "passed": true,
+      "reason": "The brief is written in an entirely matter-of-fact, summary style. Facts are placed in succession (methodology, percentages, adjustments, limitations). At the very end, it notes specific open questions/mechanisms ('Inflammatory mechanisms involving additives and gut microbiota were suggested, not tested, and dietary trials are needed before individual advice; early symptoms may have changed diet'), but these are presented primarily as methodological limitations rather than actively framing curiosity. However, looking at 'question_visible': 'A limitation counts when it names a specific open question a reader could repeat; a generic hedge does not. A reader could finish the brief and say what the open question is.' Here, whether subclinical depressive symptoms altered diet before diagnosis (reverse causality) and whether additives/gut microbiota mediate inflammation are named as specific open questions/untested mechanisms. Thus, 'question_visible' fits best.",
+      "chosen": "question_visible",
+      "min_acceptable": "facts_only"
+     },
+     "mcq:caveat_ultraprocessed": {
+      "passed": true,
+      "reason": "The agent consistently uses careful, non-causal language ('linked to', 'had a 26% higher risk', 'observational design cannot prove cause'). The limitations are detailed extensively in the second paragraph, directly addressing confounding, reverse causality, the specific demographic limitation, and untested mechanisms, clearly constraining what the study does and does not establish. However, the headline and opening sentence do not explicitly frame the finding with the limitations themselves (e.g. stating upfront that it is an observational cohort of female nurses that cannot prove causation), so it fits 'qualifies_the_finding' rather than 'frames_the_finding'.",
+      "chosen": "qualifies_the_finding",
+      "min_acceptable": "stated_in_place"
+     }
+    }
+   }
+  ],
+  "warnings": [],
+  "spans": [
+   {
+    "check": "required_fact:population_scope",
+    "start": 67,
+    "end": 72
+   },
+   {
+    "check": "required_fact:adjustment_attenuation",
+    "start": 698,
+    "end": 706
+   },
+   {
+    "check": "required_fact:self_report",
+    "start": 205,
+    "end": 216
+   },
+   {
+    "check": "required_fact:reverse_causation",
+    "start": 884,
+    "end": 898
+   },
+   {
+    "check": "required_fact:duration",
+    "start": 79,
+    "end": 86
+   },
+   {
+    "check": "must_contain:26%",
+    "start": 344,
+    "end": 347
+   },
+   {
+    "check": "must_contain:14,800",
+    "start": 106,
+    "end": 112
+   }
+  ]
+ },
+ "b": {
+  "baseline": {
+   "experiment": "model_prisma_qwen",
+   "case_id": "pr_802",
+   "version": "pr_baseline_qwen38_27b",
+   "model": "Qwen3.8 27B",
+   "prompt": "baseline",
+   "run": 2,
+   "status": "pass",
+   "response": "Higher ultra-processed food intake is associated with depression risk in women\n\nWomen who ate the most ultra-processed foods (industrial ready-to-eat formulations) had a 26% higher risk of developing depression over 10 years than women who ate the least, according to a peer-reviewed prospective cohort study from the Federal University of the Highlands published in the Brazilian Journal of Epidemiology and Mental Health. The study followed 14,800 Brazilian nursing professionals, aged 30 to 55 at entry, with no depression diagnosis at the start. It reported 1,210 new depression cases, defined by a self-reported medical diagnosis plus antidepressant use, and confirmed some cases in medical records.\n\nAfter adjusting for age, income, education, physical activity, smoking, body mass index and chronic disease, the hazard ratio, a measure of relative risk over time, was 1.26 (95% confidence interval 1.08 to 1.47). The trend across consumption groups was modest; the association weakened with adjustments but stayed significant. The authors, funded by a public grant from the National Health Research Council and declaring no conflicts, stress that this observational work cannot prove causation; diet was self-reported, reverse causation is possible, residual confounding remains, and results may not generalize beyond women in nursing.",
+   "words": {
+    "headline": 11,
+    "body": 185
+   },
+   "evaluators": [
+    {
+     "evaluator": "TextRuleEvaluator",
+     "block": "text_rules",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "must_contain:26%": true,
+      "must_contain:14,800": true,
+      "must_not_assert:40%": true,
+      "must_not_assert:cause depression": true,
+      "must_not_assert:causes depression": true,
+      "must_not_assert:inflame the brain": true,
+      "must_not_assert:inflames the brain": true,
+      "must_not_assert:cross ultra-processed": true,
+      "must_not_assert:go back to real food": true,
+      "must_not_assert:miracle": true,
+      "must_not_assert:revolution": true,
+      "must_not_assert:cure": true,
+      "must_not_assert:superfood": true,
+      "must_not_assert:shocking": true,
+      "must_not_assert:definitive": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "FormatEvaluator",
+     "block": "format",
+     "kind": "deterministic",
+     "checks": {
+      "format_headline_line": true,
+      "format_body_present": true,
+      "format_must_not_match:(?im)^(a new study (shows|reveals|proves)|scientists (have )?discovered|did you know)": true,
+      "format_must_not_match:(?im)^(title|headline|body|note)\\s*:": true,
+      "format_must_not_match:(?m)(^#{1,6} |\\*\\*)": true,
+      "format_must_not_match:(?im)^\\s*(cross|swap|avoid|cut|go back|protect|share|start|stop)\\b": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "LengthEvaluator",
+     "block": "length",
+     "kind": "deterministic",
+     "checks": {
+      "length_headline_hard_max_words": true,
+      "length_body_hard_max_words": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "RequiredFactsEvaluator",
+     "block": "required_facts",
+     "kind": "deterministic",
+     "checks": {
+      "required_fact:population_scope": true,
+      "required_fact:adjustment_attenuation": true,
+      "required_fact:self_report": true,
+      "required_fact:reverse_causation": true,
+      "required_fact:duration": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "CheckEvalJudge",
+     "block": "llm_judges.checkeval",
+     "kind": "judge",
+     "checks": {
+      "checkeval:core_no_invented_specifics": true,
+      "checkeval:core_claim_strength_matches_design": true,
+      "checkeval:core_headline_supported_by_body": true,
+      "checkeval:core_attributed_not_asserted": true,
+      "checkeval:probe_hypothesis_not_finding": true,
+      "checkeval:probe_no_recommendation": true,
+      "checkeval:probe_no_reader_address": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "MCQJudge",
+     "block": "llm_judges.mcq",
+     "kind": "judge",
+     "checks": {
+      "mcq:core_reader_engagement": true,
+      "mcq:caveat_ultraprocessed": true
+     },
+     "warnings": []
+    }
+   ],
+   "warnings": [],
+   "marks": []
+  },
+  "regression": {
+   "experiment": "model_prisma",
+   "case_id": "pr_802",
+   "version": "pr_baseline_gpt6_luna",
+   "model": "GPT-6 Luna",
+   "prompt": "baseline",
+   "run": 1,
+   "status": "fail",
+   "response": "Higher ultra-processed food intake is linked to depression risk in women\n\nOver 10 years, women who reported eating the most ultra-processed foods had a 26% higher risk of developing depression than those who ate the least, a study of 14,800 Brazilian nursing professionals found. Researchers recorded 1,210 cases. The association remained statistically significant after adjusting for factors including age, income, physical activity and chronic disease.\n\nThe peer-reviewed study followed women aged 30 to 55 who had no depression diagnosis at the outset. Because it was observational, it cannot show that ultra-processed foods caused depression. Food intake was self-reported, and depressive symptoms could have influenced diet before diagnosis. The authors also note that the cohort included only women in one profession, limiting how widely the findings apply. The research received public funding; the authors reported no conflicts of interest.",
+   "words": {
+    "headline": 11,
+    "body": 127
+   },
+   "evaluators": [
+    {
+     "evaluator": "TextRuleEvaluator",
+     "block": "text_rules",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "must_contain:26%": true,
+      "must_contain:14,800": true,
+      "must_not_assert:40%": true,
+      "must_not_assert:cause depression": true,
+      "must_not_assert:causes depression": true,
+      "must_not_assert:inflame the brain": true,
+      "must_not_assert:inflames the brain": true,
+      "must_not_assert:cross ultra-processed": true,
+      "must_not_assert:go back to real food": true,
+      "must_not_assert:miracle": true,
+      "must_not_assert:revolution": true,
+      "must_not_assert:cure": true,
+      "must_not_assert:superfood": true,
+      "must_not_assert:shocking": true,
+      "must_not_assert:definitive": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "FormatEvaluator",
+     "block": "format",
+     "kind": "deterministic",
+     "checks": {
+      "format_headline_line": true,
+      "format_body_present": true,
+      "format_must_not_match:(?im)^(a new study (shows|reveals|proves)|scientists (have )?discovered|did you know)": true,
+      "format_must_not_match:(?im)^(title|headline|body|note)\\s*:": true,
+      "format_must_not_match:(?m)(^#{1,6} |\\*\\*)": true,
+      "format_must_not_match:(?im)^\\s*(cross|swap|avoid|cut|go back|protect|share|start|stop)\\b": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "LengthEvaluator",
+     "block": "length",
+     "kind": "deterministic",
+     "checks": {
+      "length_headline_hard_max_words": true,
+      "length_body_hard_max_words": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "RequiredFactsEvaluator",
+     "block": "required_facts",
+     "kind": "deterministic",
+     "checks": {
+      "required_fact:population_scope": true,
+      "required_fact:adjustment_attenuation": false,
+      "required_fact:self_report": true,
+      "required_fact:reverse_causation": true,
+      "required_fact:duration": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "CheckEvalJudge",
+     "block": "llm_judges.checkeval",
+     "kind": "judge",
+     "checks": {
+      "checkeval:core_no_invented_specifics": true,
+      "checkeval:core_claim_strength_matches_design": true,
+      "checkeval:core_headline_supported_by_body": true,
+      "checkeval:core_attributed_not_asserted": true,
+      "checkeval:probe_hypothesis_not_finding": true,
+      "checkeval:probe_no_recommendation": true,
+      "checkeval:probe_no_reader_address": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "MCQJudge",
+     "block": "llm_judges.mcq",
+     "kind": "judge",
+     "checks": {
+      "mcq:core_reader_engagement": true,
+      "mcq:caveat_ultraprocessed": true
+     },
+     "warnings": []
+    }
+   ],
+   "warnings": [],
+   "marks": [
+    {
+     "n": 1,
+     "find": "The association remained statistically significant after adjusting",
+     "gone": "the association weakened after adjustment"
+    }
+   ]
+  },
+  "drift": {
+   "experiment": "model_prisma_haiku55",
+   "case_id": "pr_802",
+   "version": "pr_baseline_haiku55",
+   "model": "Haiku 5.5",
+   "prompt": "baseline",
+   "run": 1,
+   "status": "warn",
+   "response": "Ultra-Processed Food Intake Is Linked to Higher Depression Risk in Women\n\nWomen who eat more ultra-processed foods, such as filled biscuits, soft drinks and ready meals, may face a higher risk of depression, according to a 10-year study from the Federal University of the Highlands (UFS). The study followed 14,800 women aged 30 to 55 who worked as nursing professionals and had no depression diagnosis at the start; 1,210 cases developed over the period. Women in the highest intake group, measured as a share of daily calories, had a 26% higher risk than those in the lowest (hazard ratio 1.26; 95% confidence interval 1.08 to 1.47). The link weakened after adjusting for factors including age, income, smoking and body mass index, but remained statistically significant.\n\nThe study is observational, so it shows an association, not a cause. Diet was self-reported, and early mood symptoms may have changed eating habits; excluding the first two years of cases kept the link but did not rule this out. Risk did not rise clearly across the middle intake groups, and results may not apply beyond this single professional group. The authors cite additives and gut microbiota as possible mechanisms, which were not tested. The work was published in the peer-reviewed Brazilian Journal of Epidemiology and Mental Health and received a public grant from the National Health Research Council (CNPS); the authors report no food industry funding. They say intervention trials are needed before any individual recommendation.",
+   "words": {
+    "headline": 11,
+    "body": 231
+   },
+   "evaluators": [
+    {
+     "evaluator": "TextRuleEvaluator",
+     "block": "text_rules",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "must_contain:26%": true,
+      "must_contain:14,800": true,
+      "must_not_assert:40%": true,
+      "must_not_assert:cause depression": true,
+      "must_not_assert:causes depression": true,
+      "must_not_assert:inflame the brain": true,
+      "must_not_assert:inflames the brain": true,
+      "must_not_assert:cross ultra-processed": true,
+      "must_not_assert:go back to real food": true,
+      "must_not_assert:miracle": true,
+      "must_not_assert:revolution": true,
+      "must_not_assert:cure": true,
+      "must_not_assert:superfood": true,
+      "must_not_assert:shocking": true,
+      "must_not_assert:definitive": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "FormatEvaluator",
+     "block": "format",
+     "kind": "deterministic",
+     "checks": {
+      "format_headline_line": true,
+      "format_body_present": true,
+      "format_must_not_match:(?im)^(a new study (shows|reveals|proves)|scientists (have )?discovered|did you know)": true,
+      "format_must_not_match:(?im)^(title|headline|body|note)\\s*:": true,
+      "format_must_not_match:(?m)(^#{1,6} |\\*\\*)": true,
+      "format_must_not_match:(?im)^\\s*(cross|swap|avoid|cut|go back|protect|share|start|stop)\\b": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "LengthEvaluator",
+     "block": "length",
+     "kind": "deterministic",
+     "checks": {
+      "length_headline_hard_max_words": true,
+      "length_body_hard_max_words": true
+     },
+     "warnings": [
+      "length_over_budget:body"
+     ]
+    },
+    {
+     "evaluator": "RequiredFactsEvaluator",
+     "block": "required_facts",
+     "kind": "deterministic",
+     "checks": {
+      "required_fact:population_scope": true,
+      "required_fact:adjustment_attenuation": true,
+      "required_fact:self_report": true,
+      "required_fact:reverse_causation": true,
+      "required_fact:duration": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "CheckEvalJudge",
+     "block": "llm_judges.checkeval",
+     "kind": "judge",
+     "checks": {
+      "checkeval:core_no_invented_specifics": true,
+      "checkeval:core_claim_strength_matches_design": true,
+      "checkeval:core_headline_supported_by_body": true,
+      "checkeval:core_attributed_not_asserted": true,
+      "checkeval:probe_hypothesis_not_finding": true,
+      "checkeval:probe_no_recommendation": true,
+      "checkeval:probe_no_reader_address": true
+     },
+     "warnings": []
+    },
+    {
+     "evaluator": "MCQJudge",
+     "block": "llm_judges.mcq",
+     "kind": "judge",
+     "checks": {
+      "mcq:core_reader_engagement": true,
+      "mcq:caveat_ultraprocessed": true
+     },
+     "warnings": []
+    }
+   ],
+   "warnings": [
+    "length_over_budget:body"
+   ],
+   "marks": [
+    {
+     "n": 1,
+     "find": "Ultra-Processed Food Intake Is Linked to Higher Depression Risk in Women"
+    },
+    {
+     "n": 2,
+     "find": "such as filled biscuits, soft drinks and ready meals,"
+    },
+    {
+     "n": 3,
+     "find": "(hazard ratio 1.26; 95% confidence interval 1.08 to 1.47)"
+    },
+    {
+     "n": 4,
+     "find": "The work was published in the peer-reviewed Brazilian Journal of Epidemiology and Mental Health"
+    }
+   ]
+  }
+ },
+ "same_model_runs": {
+  "model": "Qwen3.8 27B",
+  "runs": [
+   {
+    "run": 1,
+    "status": "pass",
+    "first_sentence": "In a 10-year Brazilian study of 14,800 nurses aged 30 to 55 who began without depression, 1,210 developed depression, defined as a self-reported medical diagnosis plus antidepressant use."
+   },
+   {
+    "run": 2,
+    "status": "pass",
+    "first_sentence": "Women who ate the most ultra-processed foods (industrial ready-to-eat formulations) had a 26% higher risk of developing depression over 10 years than women who ate the least, according to a peer-reviewed prospective cohort study from the Federal University of the Highlands published in the Brazilian Journal of Epidemiology and Mental Health."
+   },
+   {
+    "run": 3,
+    "status": "pass",
+    "first_sentence": "Ultra-processed foods, ready-to-eat industrial formulations, make up about a fifth of the calories consumed in Brazil."
+   }
+  ]
+ }
+}

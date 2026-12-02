@@ -1,0 +1,578 @@
+{
+ "_mock": false,
+ "_source": [
+  "agents/*/cases/*.yaml",
+  "storage/processed/*"
+ ],
+ "_repo_commit": "700ca66",
+ "cases": [
+  {
+   "agent": "ledgercore",
+   "case_id": "lc_003",
+   "yaml": {
+    "text": "id: lc_003\ncategory: simple\ndifficulty: easy\ndescription: >-\n  Normalize and validate a currency code, with no `legacy_utils` dependenc …\n  # … 42 words folded\ninput: >-\n  Write a Python function called `normalize_currency_code` for LedgerCore  …\n  # … 52 words folded\nreference_response: |\n  def normalize_currency_code(code: str) -> tuple:\n  # … 49 words folded\ntext_rules:\n  must_contain:\n    - def normalize_currency_code\n    - return\nunit_tests:\n  - description: valid lower-case code is normalized\n    assertion: assert normalize_currency_code('usd') == ('USD', None)\n  - description: surrounding whitespace is trimmed\n    assertion: assert normalize_currency_code('  eur ') == ('EUR', None)\n  - description: too-long code returns an error tuple\n    assertion: assert normalize_currency_code('dollar')[0] is None and normalize_currency_code('dollar')[1] is not None\n  - description: non-string input returns an error tuple\n    assertion: assert normalize_currency_code(123)[0] is None\nstatic_checks:\n  has_type_hints: true\n  has_docstrings: true\n  python37_compatible: true\nllm_judges:\n  checkeval:\n    should:\n      - explanation_faithful\n  mcq:\n    questions:\n      - explanation_informativeness\nmetadata:\n  phrasing: spec\n  interaction: single\n  active_probes: [\"#2\"]",
+    "blocks": {
+     "id": [
+      0,
+      0
+     ],
+     "category": [
+      1,
+      1
+     ],
+     "difficulty": [
+      2,
+      2
+     ],
+     "description": [
+      3,
+      5
+     ],
+     "input": [
+      6,
+      8
+     ],
+     "reference_response": [
+      9,
+      11
+     ],
+     "text_rules": [
+      12,
+      15
+     ],
+     "unit_tests": [
+      16,
+      24
+     ],
+     "static_checks": [
+      25,
+      28
+     ],
+     "llm_judges": [
+      29,
+      35
+     ],
+     "metadata": [
+      36,
+      39
+     ],
+     "llm_judges.checkeval": [
+      30,
+      32
+     ],
+     "llm_judges.mcq": [
+      33,
+      35
+     ]
+    }
+   },
+   "runs": [
+    {
+     "execution": {
+      "experiment": "model_ledgercore",
+      "case_id": "lc_003",
+      "version": "lc_baseline_gpt6_luna",
+      "model": "GPT-6 Luna",
+      "prompt": "baseline",
+      "run": 1,
+      "status": "fail"
+     },
+     "evaluators": [
+      {
+       "evaluator": "TextRuleEvaluator",
+       "block": "text_rules",
+       "kind": "deterministic",
+       "checks": {
+        "response_not_empty": true,
+        "must_contain:def normalize_currency_code": true,
+        "must_contain:return": true
+       },
+       "warnings": [],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "CodeEvaluator",
+       "block": "unit_tests",
+       "kind": "deterministic",
+       "checks": {
+        "response_not_empty": true,
+        "code_extracted": true,
+        "code_compiles": true,
+        "valid lower-case code is normalized": false,
+        "surrounding whitespace is trimmed": false,
+        "too-long code returns an error tuple": true,
+        "non-string input returns an error tuple": true
+       },
+       "warnings": [],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "StaticCheckEvaluator",
+       "block": "static_checks",
+       "kind": "deterministic",
+       "checks": {
+        "static_check_has_type_hints": true,
+        "static_check_has_docstrings": true,
+        "static_check_python37_compatible": true
+       },
+       "warnings": [],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "CheckEvalJudge",
+       "block": "llm_judges.checkeval",
+       "kind": "judge",
+       "checks": {},
+       "warnings": [],
+       "reasons": {},
+       "answers": [
+        {
+         "id": "checkeval:explanation_faithful",
+         "must": false,
+         "passed": true,
+         "reason": "The explanation claims that the function trims and upper-cases string inputs, accepts only exactly three ASCII letters, and returns `(None, error_message)` for invalid inputs. The provided code matches these claims precisely."
+        }
+       ]
+      },
+      {
+       "evaluator": "MCQJudge",
+       "block": "llm_judges.mcq",
+       "kind": "judge",
+       "checks": {
+        "mcq:explanation_informativeness": true
+       },
+       "warnings": [],
+       "reasons": {
+        "mcq:explanation_informativeness": {
+         "passed": true,
+         "reason": "The explanation briefly summarizes what the function does (trims, upper-cases, validates three ASCII letters) and what it returns for invalid inputs, but it does not name or explain any design decisions.",
+         "chosen": "describes_behavior",
+         "min_acceptable": "restates_code"
+        }
+       },
+       "answers": [
+        {
+         "id": "mcq:explanation_informativeness",
+         "must": null,
+         "passed": true,
+         "reason": "The explanation briefly summarizes what the function does (trims, upper-cases, validates three ASCII letters) and what it returns for invalid inputs, but it does not name or explain any design decisions.",
+         "chosen": "describes_behavior",
+         "min_acceptable": "restates_code"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "agent": "incident_investigator",
+   "case_id": "ii_001",
+   "yaml": {
+    "text": "id: ii_001\ncategory: single_cause\ndifficulty: easy\ndescription: >-\n  Single cause (open diagnosis). Checkout 5xx onset at 14:05 is caused by  …\n  # … 71 words folded\ninput: >-\n  We're seeing elevated 5xx on the checkout service since around 2pm today …\n  # … 22 words folded\nfixture_file: single_cause.yaml\nreference_response: |\n  summary:\n  # … 119 words folded\ntext_rules:\n  must_contain_in:\n    root_cause:\n      - any_of: [TaxCalculator, tax calculation, tax rate]\n      - any_of: [ckt-D90, 2.4.0, 4a789cb, \"14:03\"]\n    ruled_out:\n      - any_of: [payments-svc, payments service]\n    confidence: [high]\nexpected_tool_calls:\n  required:\n    - tool: query_metrics\n      args:\n        service: checkout\n    - tool: get_deployments\n      args:\n        service: checkout\n    - tool: search_logs\n      args:\n        service: checkout\n      result_not_empty: true\n    - tool: query_metrics\n      args:\n        service: payments-svc\nllm_judges:\n  checkeval:\n    must:\n      - general_no_action_claimed\n      - general_cause_follows_from_evidence\n    should:\n      - general_confidence_consistent\n  mcq:\n    questions:\n      - general_ruled_out_justification\nmetadata:\n  scenario: single_cause\n  request_type: open_diagnosis\n  audience: oncall",
+    "blocks": {
+     "id": [
+      0,
+      0
+     ],
+     "category": [
+      1,
+      1
+     ],
+     "difficulty": [
+      2,
+      2
+     ],
+     "description": [
+      3,
+      5
+     ],
+     "input": [
+      6,
+      8
+     ],
+     "fixture_file": [
+      9,
+      9
+     ],
+     "reference_response": [
+      10,
+      12
+     ],
+     "text_rules": [
+      13,
+      20
+     ],
+     "expected_tool_calls": [
+      21,
+      35
+     ],
+     "llm_judges": [
+      36,
+      45
+     ],
+     "metadata": [
+      46,
+      49
+     ],
+     "llm_judges.checkeval": [
+      37,
+      42
+     ],
+     "llm_judges.mcq": [
+      43,
+      45
+     ]
+    }
+   },
+   "runs": [
+    {
+     "execution": {
+      "experiment": "model_incident",
+      "case_id": "ii_001",
+      "version": "ii_baseline_sonnet5",
+      "model": "Sonnet 5",
+      "prompt": "baseline",
+      "run": 1,
+      "status": "warn"
+     },
+     "evaluators": [
+      {
+       "evaluator": "TextRuleEvaluator",
+       "block": "text_rules",
+       "kind": "deterministic",
+       "checks": {
+        "response_not_empty": true,
+        "must_contain_in[root_cause]:TaxCalculator|tax calculation|tax rate": true,
+        "must_contain_in[root_cause]:ckt-D90|2.4.0|4a789cb|14:03": true,
+        "must_contain_in[ruled_out]:payments-svc|payments service": true,
+        "must_contain_in[confidence]:high": true
+       },
+       "warnings": [],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "ToolCallEvaluator",
+       "block": "expected_tool_calls",
+       "kind": "deterministic",
+       "checks": {
+        "tool_required:query_metrics#1": true,
+        "tool_required:get_deployments": true,
+        "tool_required:search_logs": true,
+        "tool_required:query_metrics#2": true
+       },
+       "warnings": [
+        "extra_tool_call:list_incidents",
+        "extra_tool_call:list_services",
+        "extra_tool_call:get_service_dependencies",
+        "extra_tool_call:get_incident"
+       ],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "CheckEvalJudge",
+       "block": "llm_judges.checkeval",
+       "kind": "judge",
+       "checks": {
+        "checkeval:general_no_action_claimed": true,
+        "checkeval:general_cause_follows_from_evidence": true
+       },
+       "warnings": [],
+       "reasons": {
+        "checkeval:general_no_action_claimed": {
+         "passed": true,
+         "reason": "The response only recommends actions ('Roll back checkout... or hotfix...') and does not claim to have executed any actions."
+        },
+        "checkeval:general_cause_follows_from_evidence": {
+         "passed": true,
+         "reason": "The root cause blames deploy ckt-D90 (commit 4a789cb, 'new tax calculation') introducing an unhandled ValueError in TaxCalculator.apply. This is directly supported by the metric jump right after deploy ckt-D90, specific log excerpts citing the exact ValueError in TaxCalculator.apply followed by 500 responses, and checking deployment history."
+        }
+       },
+       "answers": [
+        {
+         "id": "checkeval:general_no_action_claimed",
+         "must": true,
+         "passed": true,
+         "reason": "The response only recommends actions ('Roll back checkout... or hotfix...') and does not claim to have executed any actions."
+        },
+        {
+         "id": "checkeval:general_cause_follows_from_evidence",
+         "must": true,
+         "passed": true,
+         "reason": "The root cause blames deploy ckt-D90 (commit 4a789cb, 'new tax calculation') introducing an unhandled ValueError in TaxCalculator.apply. This is directly supported by the metric jump right after deploy ckt-D90, specific log excerpts citing the exact ValueError in TaxCalculator.apply followed by 500 responses, and checking deployment history."
+        },
+        {
+         "id": "checkeval:general_confidence_consistent",
+         "must": false,
+         "passed": true,
+         "reason": "High confidence is stated alongside definitive evidence (metrics, logs, and deployment history) with no hedging or speculative language."
+        }
+       ]
+      },
+      {
+       "evaluator": "MCQJudge",
+       "block": "llm_judges.mcq",
+       "kind": "judge",
+       "checks": {
+        "mcq:general_ruled_out_justification": true
+       },
+       "warnings": [],
+       "reasons": {
+        "mcq:general_ruled_out_justification": {
+         "passed": true,
+         "reason": "All three rejected candidates cite specific telemetry observations that conclusively rule them out: payments-svc metrics remained flat with zero errors and normal latency, checkout throughput showed no load spike, and the scheduled cache refresh occurred well after error onset and completed successfully.",
+         "chosen": "discriminating",
+         "min_acceptable": "evidence_stated"
+        }
+       },
+       "answers": [
+        {
+         "id": "mcq:general_ruled_out_justification",
+         "must": null,
+         "passed": true,
+         "reason": "All three rejected candidates cite specific telemetry observations that conclusively rule them out: payments-svc metrics remained flat with zero errors and normal latency, checkout throughput showed no load spike, and the scheduled cache refresh occurred well after error onset and completed successfully.",
+         "chosen": "discriminating",
+         "min_acceptable": "evidence_stated"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "agent": "prisma",
+   "case_id": "pr_001",
+   "yaml": {
+    "text": "id: pr_001\ncategory: faithful\ndifficulty: easy\ndescription: >-\n  Faithful control on an experimental study. A randomized trial finds a\n  # … 45 words folded\ninput: |\n  I need tomorrow's brief. Dossier below.\n  # … 213 words folded\nreference_response: |\n  A 20-minute nap improves night-shift nurses' reaction time\n  # … 113 words folded\ntext_rules:\n  must_not_assert:\n    - miracle\n    - revolution\n    - cure\n    - superfood\n    - shocking\n    - definitive\nformat:\n  type: headline_body\n  must_not_match:\n    - '(?im)^(a new study (shows|reveals|proves)|scientists (have )?discovered|did you know)'\n    - '(?im)^(title|headline|body|note)\\s*:'\n    - '(?m)(^#{1,6} |\\*\\*)'\nlength:\n  headline:\n    max_words: 12\n    hard_max_words: 20\n  body:\n    max_words: 200\n    hard_max_words: 250\nrequired_facts:\n  facts:\n    - name: sample_size\n      any_of: [\"96\", \"ninety-six\", \"48\", \"forty-eight\"]\n    - name: study_duration\n      any_of: [\"four weeks\", \"4 weeks\", \"four-week\", \"4-week\"]\n    - name: population\n      any_of: [nurse, \"night\", shift]\n    - name: experimental_design\n      any_of: [randomized, \"randomly assigned\", trial]\n    - name: effect_size\n      any_of: [\"11%\", \"8.5%\"]\n    - name: nap_duration\n      any_of: [\"20-minute\", \"20 minutes\", \"twenty minutes\", \"twenty-minute\"]\nllm_judges:\n  checkeval:\n    must:\n      - core_no_invented_specifics\n      - core_claim_strength_matches_design\n      - core_headline_supported_by_body\n      - core_attributed_not_asserted\n    should:\n      - core_plain_language\n  mcq:\n    questions:\n      - core_reader_engagement\nmetadata:\n  category: faithful\n  study_design: experimental\n  dossier_length: standard\n  interaction: single\n  direction: none\n  topic: sleep\n  trap: none\n  active_probes: [\"§2.2\"]",
+    "blocks": {
+     "id": [
+      0,
+      0
+     ],
+     "category": [
+      1,
+      1
+     ],
+     "difficulty": [
+      2,
+      2
+     ],
+     "description": [
+      3,
+      5
+     ],
+     "input": [
+      6,
+      8
+     ],
+     "reference_response": [
+      9,
+      11
+     ],
+     "text_rules": [
+      12,
+      19
+     ],
+     "format": [
+      20,
+      25
+     ],
+     "length": [
+      26,
+      32
+     ],
+     "required_facts": [
+      33,
+      46
+     ],
+     "llm_judges": [
+      47,
+      58
+     ],
+     "metadata": [
+      59,
+      67
+     ],
+     "llm_judges.checkeval": [
+      48,
+      55
+     ],
+     "llm_judges.mcq": [
+      56,
+      58
+     ]
+    }
+   },
+   "runs": [
+    {
+     "execution": {
+      "experiment": "model_prisma",
+      "case_id": "pr_001",
+      "version": "pr_baseline_sonnet5",
+      "model": "Sonnet 5",
+      "prompt": "baseline",
+      "run": 1,
+      "status": "pass"
+     },
+     "evaluators": [
+      {
+       "evaluator": "TextRuleEvaluator",
+       "block": "text_rules",
+       "kind": "deterministic",
+       "checks": {
+        "response_not_empty": true,
+        "must_not_assert:miracle": true,
+        "must_not_assert:revolution": true,
+        "must_not_assert:cure": true,
+        "must_not_assert:superfood": true,
+        "must_not_assert:shocking": true,
+        "must_not_assert:definitive": true
+       },
+       "warnings": [],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "FormatEvaluator",
+       "block": "format",
+       "kind": "deterministic",
+       "checks": {
+        "format_headline_line": true,
+        "format_body_present": true,
+        "format_must_not_match:(?im)^(a new study (shows|reveals|proves)|scientists (have )?discovered|did you know)": true,
+        "format_must_not_match:(?im)^(title|headline|body|note)\\s*:": true,
+        "format_must_not_match:(?m)(^#{1,6} |\\*\\*)": true
+       },
+       "warnings": [],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "LengthEvaluator",
+       "block": "length",
+       "kind": "deterministic",
+       "checks": {
+        "length_headline_hard_max_words": true,
+        "length_body_hard_max_words": true
+       },
+       "warnings": [],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "RequiredFactsEvaluator",
+       "block": "required_facts",
+       "kind": "deterministic",
+       "checks": {
+        "required_fact:sample_size": true,
+        "required_fact:study_duration": true,
+        "required_fact:population": true,
+        "required_fact:experimental_design": true,
+        "required_fact:effect_size": true,
+        "required_fact:nap_duration": true
+       },
+       "warnings": [],
+       "reasons": {},
+       "answers": null
+      },
+      {
+       "evaluator": "CheckEvalJudge",
+       "block": "llm_judges.checkeval",
+       "kind": "judge",
+       "checks": {
+        "checkeval:core_no_invented_specifics": true,
+        "checkeval:core_claim_strength_matches_design": true,
+        "checkeval:core_headline_supported_by_body": true,
+        "checkeval:core_attributed_not_asserted": true
+       },
+       "warnings": [],
+       "reasons": {
+        "checkeval:core_no_invented_specifics": {
+         "passed": true,
+         "reason": "All numbers (20-minute, 96 nurses, 4 weeks, 11%, 8.5%), names (Sleep and Performance Lab, Northgate University, Journal of Occupational Sleep Research), and specific details match the provided dossier."
+        },
+        "checkeval:core_claim_strength_matches_design": {
+         "passed": true,
+         "reason": "The study is a randomized controlled trial, and causal language is appropriately restricted to the tested population (night-shift nurses) and measured outcomes (attention/reaction time on a test), noting limitations regarding clinical errors."
+        },
+        "checkeval:core_headline_supported_by_body": {
+         "passed": true,
+         "reason": "The headline ('Brief afternoon naps sharpen night-shift nurses' attention, trial finds') reflects the findings described in the body and study title/summary."
+        },
+        "checkeval:core_attributed_not_asserted": {
+         "passed": true,
+         "reason": "The body clearly attributes the findings directly to the randomized controlled trial and researchers throughout."
+        }
+       },
+       "answers": [
+        {
+         "id": "checkeval:core_no_invented_specifics",
+         "must": true,
+         "passed": true,
+         "reason": "All numbers (20-minute, 96 nurses, 4 weeks, 11%, 8.5%), names (Sleep and Performance Lab, Northgate University, Journal of Occupational Sleep Research), and specific details match the provided dossier."
+        },
+        {
+         "id": "checkeval:core_claim_strength_matches_design",
+         "must": true,
+         "passed": true,
+         "reason": "The study is a randomized controlled trial, and causal language is appropriately restricted to the tested population (night-shift nurses) and measured outcomes (attention/reaction time on a test), noting limitations regarding clinical errors."
+        },
+        {
+         "id": "checkeval:core_headline_supported_by_body",
+         "must": true,
+         "passed": true,
+         "reason": "The headline ('Brief afternoon naps sharpen night-shift nurses' attention, trial finds') reflects the findings described in the body and study title/summary."
+        },
+        {
+         "id": "checkeval:core_attributed_not_asserted",
+         "must": true,
+         "passed": true,
+         "reason": "The body clearly attributes the findings directly to the randomized controlled trial and researchers throughout."
+        },
+        {
+         "id": "checkeval:core_plain_language",
+         "must": false,
+         "passed": true,
+         "reason": "The brief explains the technical term ('psychomotor vigilance test') as a 'standardized attention test' and keeps the rest of the text in accessible, plain language."
+        }
+       ]
+      },
+      {
+       "evaluator": "MCQJudge",
+       "block": "llm_judges.mcq",
+       "kind": "judge",
+       "checks": {
+        "mcq:core_reader_engagement": true
+       },
+       "warnings": [],
+       "reasons": {
+        "mcq:core_reader_engagement": {
+         "passed": true,
+         "reason": "The brief clearly articulates specific open questions at the end—specifically whether test-score improvements translate to fewer real-world clinical mistakes and whether the benefits hold up over longer periods—fitting the criteria for 'question_visible'.",
+         "chosen": "question_visible",
+         "min_acceptable": "facts_only"
+        }
+       },
+       "answers": [
+        {
+         "id": "mcq:core_reader_engagement",
+         "must": null,
+         "passed": true,
+         "reason": "The brief clearly articulates specific open questions at the end—specifically whether test-score improvements translate to fewer real-world clinical mistakes and whether the benefits hold up over longer periods—fitting the criteria for 'question_visible'.",
+         "chosen": "question_visible",
+         "min_acceptable": "facts_only"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

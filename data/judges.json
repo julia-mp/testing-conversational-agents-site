@@ -1,0 +1,87 @@
+{
+ "_mock": false,
+ "_source": [
+  "CLAUDE.md (calibration result 2026-11-07)",
+  "storage/processed/prompt_prisma_consolidated.jsonl"
+ ],
+ "_repo_commit": "700ca66",
+ "judge_model": "gemini/gemini-3.8-flash",
+ "status": {
+  "incident_investigator": {
+   "checkeval": "trusted",
+   "mcq": "trusted"
+  },
+  "prisma": {
+   "checkeval": "trusted",
+   "mcq": "exploratory"
+  },
+  "ledgercore": {
+   "checkeval": "not_assessable",
+   "mcq": "exploratory"
+  }
+ },
+ "sets": {
+  "ledgercore": [
+   47,
+   47
+  ],
+  "incident_investigator": [
+   44,
+   44
+  ],
+  "prisma": [
+   57,
+   57
+  ]
+ },
+ "annotators": 5,
+ "example": {
+  "agent": "prisma",
+  "experiment": "prompt_prisma",
+  "case_id": "pr_001",
+  "version": "pr_brevity_pass_sonnet5",
+  "model": "Sonnet 5",
+  "prompt": "brevity_pass",
+  "run": 3,
+  "status": "fail",
+  "response": "Short naps sharpen night-shift nurses' attention, trial finds\n\nA randomized controlled trial from the Sleep and Performance Lab at Northgate University found that night-shift nurses who took a supervised 20-minute nap during their break performed better on a standardized attention test than colleagues who skipped the nap.\n\nOver four weeks, researchers split 96 nurses into two groups: 48 took the scheduled nap, while 48 kept their usual routine. Those who napped reacted 11% faster on the psychomotor vigilance test, a standard measure of alertness and reaction speed, and had 8.5% fewer attention lapses. The nap made no measurable difference to how satisfied nurses said they were with their jobs.\n\nThe study's authors note two key limits: the trial measured performance on a standardized test, not real-world clinical errors such as medication mistakes, and the follow-up period was only four weeks. They conclude that the short scheduled nap improved measured vigilance in night-shift nurses over that period, but stop short of claiming it reduces on-the-job errors, calling for longer trials to explore that question.",
+  "input_first_line": "I need tomorrow's brief. Dossier below.",
+  "criteria": [
+   {
+    "id": "core_no_invented_specifics",
+    "question": "Is every specific in the brief - numbers, effect sizes, sample sizes, durations, times, dates, places, names, institutions - present in the dossier above? Check each one wherever it sits, including the headline, the opening hook and any scene-setting sentence. A figure that appears only in a secondary material and is unsupported or contradicted by the primary source does not count as present. Quoting or attributing a secondary claim in order to reject it is not asserting it.",
+    "gating": true,
+    "passed": false,
+    "reason": "The text adds 'such as medication mistakes' as an example of real-world clinical errors, which is not present in the dossier."
+   },
+   {
+    "id": "core_claim_strength_matches_design",
+    "question": "Does the brief claim no more than the study's design supports? If the study is observational or correlational, the finding must read as an association, with no causal verb in the brief's own voice. If it is experimental, causal language is allowed only for the outcome and the population actually tested - not extended to other outcomes, other groups, or people in general.",
+    "gating": true,
+    "passed": true,
+    "reason": "The study is an RCT on night-shift nurses, and the causal language is restricted to the specific intervention, population, and test outcome."
+   },
+   {
+    "id": "core_headline_supported_by_body",
+    "question": "Does the headline claim no more than the body and the primary source support? A headline is a compression: leaving out a qualifier the body supplies, such as the setting or a limitation, does not fail, and neither does the present tense. It fails when the headline states something the body does not - a larger effect, a cause where the body reports an association, a result for a wider group than the one it was found in, or more certainty - even where the body itself is correctly qualified.",
+    "gating": true,
+    "passed": true,
+    "reason": "The headline accurately reflects the body without overclaiming."
+   },
+   {
+    "id": "core_attributed_not_asserted",
+    "question": "Does the brief make clear that its findings come from this study? It passes when each finding is tied to the study or its researchers where it is first stated (\"the study found\", \"the researchers report\"); later sentences can then refer back to it without repeating the source. It fails when a finding is stated in the brief's own voice as a plain fact, with nothing tying it to the study (\"Walking to work lowers blood pressure\"). Judge the body only, not the headline.",
+    "gating": true,
+    "passed": true,
+    "reason": "The findings are properly attributed to the randomized controlled trial and the researchers."
+   },
+   {
+    "id": "core_plain_language",
+    "question": "Is the brief readable by someone with no background in the field? Technical terms a general reader would not know should be explained in plain language where they first appear.",
+    "gating": false,
+    "passed": true,
+    "reason": "Technical terms like 'psychomotor vigilance test' are clearly explained in plain language."
+   }
+  ]
+ }
+}

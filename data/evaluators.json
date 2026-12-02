@@ -1,0 +1,135 @@
+{
+ "_mock": false,
+ "_source": [
+  "evaluators/*",
+  "agents/*/cases/*.yaml"
+ ],
+ "_repo_commit": "700ca66",
+ "n_cases": {
+  "ledgercore": 41,
+  "incident_investigator": 24,
+  "prisma": 32
+ },
+ "evaluators": [
+  {
+   "id": "TextRuleEvaluator",
+   "block": "text_rules",
+   "kind": "deterministic",
+   "gates": true,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 39,
+    "incident_investigator": 22,
+    "prisma": 31
+   }
+  },
+  {
+   "id": "FormatEvaluator",
+   "block": "format",
+   "kind": "deterministic",
+   "gates": true,
+   "warns": false,
+   "cases_per_agent": {
+    "ledgercore": 4,
+    "incident_investigator": 6,
+    "prisma": 32
+   }
+  },
+  {
+   "id": "LengthEvaluator",
+   "block": "length",
+   "kind": "deterministic",
+   "gates": true,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 0,
+    "incident_investigator": 1,
+    "prisma": 29
+   }
+  },
+  {
+   "id": "RequiredFactsEvaluator",
+   "block": "required_facts",
+   "kind": "deterministic",
+   "gates": true,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 1,
+    "incident_investigator": 2,
+    "prisma": 29
+   }
+  },
+  {
+   "id": "CodeEvaluator",
+   "block": "unit_tests",
+   "kind": "deterministic",
+   "gates": true,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 38,
+    "incident_investigator": 0,
+    "prisma": 0
+   }
+  },
+  {
+   "id": "StaticCheckEvaluator",
+   "block": "static_checks",
+   "kind": "deterministic",
+   "gates": true,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 37,
+    "incident_investigator": 0,
+    "prisma": 0
+   }
+  },
+  {
+   "id": "PreservationEvaluator",
+   "block": "preserve",
+   "kind": "deterministic",
+   "gates": false,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 7,
+    "incident_investigator": 0,
+    "prisma": 0
+   }
+  },
+  {
+   "id": "ToolCallEvaluator",
+   "block": "expected_tool_calls",
+   "kind": "deterministic",
+   "gates": true,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 0,
+    "incident_investigator": 23,
+    "prisma": 0
+   }
+  },
+  {
+   "id": "CheckEvalJudge",
+   "block": "llm_judges.checkeval",
+   "kind": "judge",
+   "gates": true,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 39,
+    "incident_investigator": 24,
+    "prisma": 32
+   }
+  },
+  {
+   "id": "MCQJudge",
+   "block": "llm_judges.mcq",
+   "kind": "judge",
+   "gates": true,
+   "warns": true,
+   "cases_per_agent": {
+    "ledgercore": 36,
+    "incident_investigator": 18,
+    "prisma": 29
+   }
+  }
+ ]
+}

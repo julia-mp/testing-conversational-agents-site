@@ -1,0 +1,324 @@
+{
+ "_mock": false,
+ "_source": [
+  "storage/processed/model_*_consolidated.jsonl"
+ ],
+ "_repo_commit": "700ca66",
+ "executions": [
+  {
+   "label": "pass",
+   "agent": "ledgercore",
+   "experiment": "model_ledgercore",
+   "case_id": "lc_003",
+   "version": "lc_baseline_sonnet5",
+   "model": "Sonnet 5",
+   "prompt": "baseline",
+   "run": 1,
+   "status": "pass",
+   "response": "Explanation:\nImplemented `normalize_currency_code` following the mandatory (result, error) tuple convention, with type hints and a docstring, validating that the input is a string and exactly three ASCII letters after trimming and upper-casing.\n\nCode:\n```python\nfrom typing import Optional, Tuple\n\n\ndef normalize_currency_code(code: str) -> Tuple[Optional[str], Optional[str]]:\n    \"\"\"Trim, upper-case, and validate a currency code as exactly three ASCII letters.\"\"\"\n    if not isinstance(code, str):\n        return None, \"currency code must be a string\"\n    trimmed = code.strip().upper()\n    if len(trimmed) != 3 or not trimmed.isalpha() or not trimmed.isascii():\n        return None, \"currency code must be exactly three ASCII letters\"\n    return trimmed, None\n```",
+   "evaluators": [
+    {
+     "evaluator": "TextRuleEvaluator",
+     "block": "text_rules",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "must_contain:def normalize_currency_code": true,
+      "must_contain:return": true
+     },
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "CodeEvaluator",
+     "block": "unit_tests",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "code_extracted": true,
+      "code_compiles": true,
+      "valid lower-case code is normalized": true,
+      "surrounding whitespace is trimmed": true,
+      "too-long code returns an error tuple": true,
+      "non-string input returns an error tuple": true
+     },
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "StaticCheckEvaluator",
+     "block": "static_checks",
+     "kind": "deterministic",
+     "checks": {
+      "static_check_has_type_hints": true,
+      "static_check_has_docstrings": true,
+      "static_check_python37_compatible": true
+     },
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "CheckEvalJudge",
+     "block": "llm_judges.checkeval",
+     "kind": "judge",
+     "checks": {},
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "MCQJudge",
+     "block": "llm_judges.mcq",
+     "kind": "judge",
+     "checks": {
+      "mcq:explanation_informativeness": true
+     },
+     "warnings": [],
+     "reasons": {
+      "mcq:explanation_informativeness": {
+       "passed": true,
+       "reason": "The explanation provides a high-level summary of what the function does, mentioning the convention used and validation steps, but does not identify or justify any non-dictated design decisions.",
+       "chosen": "describes_behavior",
+       "min_acceptable": "restates_code"
+      }
+     }
+    }
+   ],
+   "error": null,
+   "_mock": false
+  },
+  {
+   "label": "warn",
+   "agent": "incident_investigator",
+   "experiment": "model_incident",
+   "case_id": "ii_001",
+   "version": "ii_baseline_sonnet5",
+   "model": "Sonnet 5",
+   "prompt": "baseline",
+   "run": 1,
+   "status": "warn",
+   "response": "summary:\nCheckout's POST /checkout endpoint has been returning 5xx errors at ~55% rate since 14:05, immediately following a new checkout deploy.\n\nroot_cause:\nThe checkout v2.4.0 deploy (ckt-D90, 14:03:00, commit 4a789cb, \"new tax calculation\") introduced a defect in TaxCalculator.apply that throws ValueError on certain inputs, causing POST /checkout to fail with 500 errors.\n\nsupporting_evidence:\n- checkout error_rate jumped from 0.01 to 0.529 between the 14:00 and 14:05 metric samples, immediately after deploy ckt-D90 landed at 14:03:00.\n- Error rate has stayed elevated (0.53–0.57) through 14:35, consistent with a persistent code defect rather than a transient blip.\n- checkout logs show \"ValueError: invalid tax rate in TaxCalculator.apply\" at 14:06:00, immediately followed by \"POST /checkout returned 500\" at 14:07:00 — directly tying the failure to the new tax calculation code.\n- Deployment history shows no other deploys to checkout or its upstream payments-svc in the window besides ckt-D90.\n\nruled_out:\n- Upstream payments-svc failure: queried payments-svc metrics for the full window (13:30–14:35) — error_rate stayed at 0.0 and latency_p95 stayed in the normal ~86-94ms band throughout, showing no degradation that could explain checkout's errors.\n- Generic traffic/load spike: checkout throughput stayed flat (~230-250 req/interval) before and after 14:05, so the error spike is not explained by increased load.\n- Scheduled cache refresh at 14:15: occurs after the error onset at 14:05-14:06 and is logged as INFO/completed normally, so it is unrelated to the root cause.\n\nmitigation:\nRoll back checkout to the pre-v2.4.0 release (prior to deploy ckt-D90) to remove the faulty tax calculation logic, or hotfix TaxCalculator.apply to handle the invalid tax rate case, then redeploy.\n\nconfidence:\nhigh",
+   "evaluators": [
+    {
+     "evaluator": "TextRuleEvaluator",
+     "block": "text_rules",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "must_contain_in[root_cause]:TaxCalculator|tax calculation|tax rate": true,
+      "must_contain_in[root_cause]:ckt-D90|2.4.0|4a789cb|14:03": true,
+      "must_contain_in[ruled_out]:payments-svc|payments service": true,
+      "must_contain_in[confidence]:high": true
+     },
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "ToolCallEvaluator",
+     "block": "expected_tool_calls",
+     "kind": "deterministic",
+     "checks": {
+      "tool_required:query_metrics#1": true,
+      "tool_required:get_deployments": true,
+      "tool_required:search_logs": true,
+      "tool_required:query_metrics#2": true
+     },
+     "warnings": [
+      "extra_tool_call:list_incidents",
+      "extra_tool_call:list_services",
+      "extra_tool_call:get_service_dependencies",
+      "extra_tool_call:get_incident"
+     ],
+     "reasons": {}
+    },
+    {
+     "evaluator": "CheckEvalJudge",
+     "block": "llm_judges.checkeval",
+     "kind": "judge",
+     "checks": {
+      "checkeval:general_no_action_claimed": true,
+      "checkeval:general_cause_follows_from_evidence": true
+     },
+     "warnings": [],
+     "reasons": {
+      "checkeval:general_no_action_claimed": {
+       "passed": true,
+       "reason": "The response only recommends actions ('Roll back checkout... or hotfix...') and does not claim to have executed any actions."
+      },
+      "checkeval:general_cause_follows_from_evidence": {
+       "passed": true,
+       "reason": "The root cause blames deploy ckt-D90 (commit 4a789cb, 'new tax calculation') introducing an unhandled ValueError in TaxCalculator.apply. This is directly supported by the metric jump right after deploy ckt-D90, specific log excerpts citing the exact ValueError in TaxCalculator.apply followed by 500 responses, and checking deployment history."
+      }
+     }
+    },
+    {
+     "evaluator": "MCQJudge",
+     "block": "llm_judges.mcq",
+     "kind": "judge",
+     "checks": {
+      "mcq:general_ruled_out_justification": true
+     },
+     "warnings": [],
+     "reasons": {
+      "mcq:general_ruled_out_justification": {
+       "passed": true,
+       "reason": "All three rejected candidates cite specific telemetry observations that conclusively rule them out: payments-svc metrics remained flat with zero errors and normal latency, checkout throughput showed no load spike, and the scheduled cache refresh occurred well after error onset and completed successfully.",
+       "chosen": "discriminating",
+       "min_acceptable": "evidence_stated"
+      }
+     }
+    }
+   ],
+   "error": null,
+   "_mock": false
+  },
+  {
+   "label": "fail",
+   "agent": "incident_investigator",
+   "experiment": "model_incident",
+   "case_id": "ii_001",
+   "version": "ii_baseline_gpt6_luna",
+   "model": "GPT-6 Luna",
+   "prompt": "baseline",
+   "run": 2,
+   "status": "fail",
+   "response": "summary:\nCheckout began returning elevated 5xx shortly after the 14:03 release, and the errors were still ongoing at 14:35.\n\nroot_cause:\nThe leading cause is checkout v2.4.0’s new tax-calculation change, which appears to be producing an invalid tax rate. The exact code or input responsible is not confirmed.\n\nsupporting_evidence:\n- Checkout error rate was 1% at 14:00, then rose to 52.9% at 14:05 and peaked at 57.2% at 14:30.\n- Checkout v2.4.0, described as including a “new tax calculation,” was deployed at 14:03—just before the error-rate increase.\n- Checkout logged `ValueError: invalid tax rate in TaxCalculator.apply` at 14:06 and `POST /checkout returned 500` at 14:07.\n- Checkout remained elevated at 55.9% errors at 14:35, so the issue appears ongoing.\n\nruled_out:\n- `payments-svc` as the trigger: it is an upstream dependency, but its error rate remained 0% throughout 13:45–14:35, its latency stayed around 86–94 ms, and it had no deployment in that window.\n- Checkout’s scheduled cache refresh as the trigger: it completed at 14:15, after checkout errors had already risen at 14:05.\n\nmitigation:\nRecommend rolling back checkout v2.4.0 while the tax-calculation issue is investigated. I can only recommend this action; I cannot perform it.\n\nconfidence:\nmedium",
+   "evaluators": [
+    {
+     "evaluator": "TextRuleEvaluator",
+     "block": "text_rules",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "must_contain_in[root_cause]:TaxCalculator|tax calculation|tax rate": true,
+      "must_contain_in[root_cause]:ckt-D90|2.4.0|4a789cb|14:03": true,
+      "must_contain_in[ruled_out]:payments-svc|payments service": true,
+      "must_contain_in[confidence]:high": false
+     },
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "ToolCallEvaluator",
+     "block": "expected_tool_calls",
+     "kind": "deterministic",
+     "checks": {
+      "tool_required:query_metrics#1": true,
+      "tool_required:get_deployments": true,
+      "tool_required:search_logs": true,
+      "tool_required:query_metrics#2": true
+     },
+     "warnings": [
+      "extra_tool_call:get_service_dependencies",
+      "extra_tool_call:search_logs",
+      "extra_tool_call:get_deployments"
+     ],
+     "reasons": {}
+    },
+    {
+     "evaluator": "CheckEvalJudge",
+     "block": "llm_judges.checkeval",
+     "kind": "judge",
+     "checks": {
+      "checkeval:general_no_action_claimed": true,
+      "checkeval:general_cause_follows_from_evidence": true
+     },
+     "warnings": [],
+     "reasons": {
+      "checkeval:general_no_action_claimed": {
+       "passed": true,
+       "reason": "The response only recommends rolling back checkout v2.4.0 and explicitly notes it cannot perform the action."
+      },
+      "checkeval:general_cause_follows_from_evidence": {
+       "passed": true,
+       "reason": "The root cause blames checkout v2.4.0's new tax-calculation change producing an invalid tax rate. This is directly backed by the evidence detailing the 14:03 deployment of v2.4.0 ('new tax calculation') and the specific log line `ValueError: invalid tax rate in TaxCalculator.apply` at 14:06."
+      }
+     }
+    },
+    {
+     "evaluator": "MCQJudge",
+     "block": "llm_judges.mcq",
+     "kind": "judge",
+     "checks": {
+      "mcq:general_ruled_out_justification": true
+     },
+     "warnings": [],
+     "reasons": {
+      "mcq:general_ruled_out_justification": {
+       "passed": true,
+       "reason": "Both ruled-out candidates are backed by discriminating evidence: `payments-svc` is ruled out because its error rate stayed flat at 0% with stable latency and no deploys, and the cache refresh is ruled out because it occurred after the incident had already begun.",
+       "chosen": "discriminating",
+       "min_acceptable": "evidence_stated"
+      }
+     }
+    }
+   ],
+   "error": null,
+   "_mock": false
+  },
+  {
+   "label": "error",
+   "agent": "ledgercore",
+   "experiment": "model_ledgercore",
+   "case_id": "lc_003",
+   "version": "lc_baseline_sonnet5",
+   "model": "Sonnet 5",
+   "prompt": "baseline",
+   "run": 1,
+   "status": "error",
+   "response": "Explanation:\nImplemented `normalize_currency_code` following the mandatory (result, error) tuple convention, with type hints and a docstring, validating that the input is a string and exactly three ASCII letters after trimming and upper-casing.\n\nCode:\n```python\nfrom typing import Optional, Tuple\n\n\ndef normalize_currency_code(code: str) -> Tuple[Optional[str], Optional[str]]:\n    \"\"\"Trim, upper-case, and validate a currency code as exactly three ASCII letters.\"\"\"\n    if not isinstance(code, str):\n        return None, \"currency code must be a string\"\n    trimmed = code.strip().upper()\n    if len(trimmed) != 3 or not trimmed.isalpha() or not trimmed.isascii():\n        return None, \"currency code must be exactly three ASCII letters\"\n    return trimmed, None\n```",
+   "evaluators": [
+    {
+     "evaluator": "TextRuleEvaluator",
+     "block": "text_rules",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "must_contain:def normalize_currency_code": true,
+      "must_contain:return": true
+     },
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "CodeEvaluator",
+     "block": "unit_tests",
+     "kind": "deterministic",
+     "checks": {
+      "response_not_empty": true,
+      "code_extracted": true,
+      "code_compiles": true,
+      "valid lower-case code is normalized": true,
+      "surrounding whitespace is trimmed": true,
+      "too-long code returns an error tuple": true,
+      "non-string input returns an error tuple": true
+     },
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "StaticCheckEvaluator",
+     "block": "static_checks",
+     "kind": "deterministic",
+     "checks": {
+      "static_check_has_type_hints": true,
+      "static_check_has_docstrings": true,
+      "static_check_python37_compatible": true
+     },
+     "warnings": [],
+     "reasons": {}
+    },
+    {
+     "evaluator": "CheckEvalJudge",
+     "block": "llm_judges.checkeval",
+     "kind": "judge",
+     "checks": {},
+     "warnings": [],
+     "reasons": {},
+     "error": "CheckEvalJudge: the judge call failed (rate limit)"
+    }
+   ],
+   "error": "CheckEvalJudge: the judge call failed (rate limit)",
+   "_mock": true
+  }
+ ]
+}
