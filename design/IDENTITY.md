@@ -51,7 +51,10 @@ general public).
    page, and not plain buttons.
    **Balance by scale:** rose and teal both work at every size. Big rose is for
    the apparatus (machine, oracle, check panel); soft rose for reading surfaces
-   about testing; deep rose for small marks (pins, highlights, the judge's bar).
+   about testing; deep rose for small marks (pins, the judge's bar).
+   Exception: where a passing check points at the reply text (chapter 1's
+   split), the highlight and its pin are pass green (`--pass-ink`), because
+   deep rose on the bot's words read as "this part is wrong".
    Teal stays on the agent and the reader's path: avatars, section numbers,
    toggles, links, arrows, the selected tile. In a pair (judge vs people,
    check vs reply) the testing half is rose and the other half is not.

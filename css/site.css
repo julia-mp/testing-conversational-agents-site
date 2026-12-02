@@ -7,12 +7,12 @@
 /* ---- dark mode: every object class keeps its light colours ("lights on
    the table"). tokens.css does this for .toy; the other object classes are
    listed here (add any new object class to BOTH lists). ---- */
-:root[data-theme=dark] :is(.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card){
+:root[data-theme=dark] :is(.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card,.exp-card,.passk){
   --surface:#F1FAF8;--ink:#06323A;--muted:#3E6870;--primary:#0C7C8C;--on-primary:#FFFFFF;
   --pass:#2F9E44;--warn:#FFB300;--fail:#E5322D;--err:#6B7299;
   --ledger:#24489E;--prisma:#7A45DB;--incident:#8B5A2B;--rose-deep:#B3305F;color:var(--ink)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]) :is(.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card){
+  :root:not([data-theme=light]) :is(.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card,.exp-card,.passk){
     --surface:#F1FAF8;--ink:#06323A;--muted:#3E6870;--primary:#0C7C8C;--on-primary:#FFFFFF;
     --pass:#2F9E44;--warn:#FFB300;--fail:#E5322D;--err:#6B7299;
     --ledger:#24489E;--prisma:#7A45DB;--incident:#8B5A2B;--rose-deep:#B3305F;color:var(--ink)}
@@ -137,7 +137,7 @@ mark.hit.on{background:color-mix(in srgb,var(--c,var(--primary)) 42%,transparent
 .sgroup li[tabindex]{cursor:default;border-radius:4px;padding:.05rem .2rem;margin:0 -.2rem}
 .sgroup li.on,.sgroup li[tabindex]:hover{background:color-mix(in srgb,var(--machine) 45%,transparent)}
 .sgroup .pin[hidden]{display:none}
-.sgroup .pin{display:inline-grid;place-items:center;min-width:1.15rem;height:1.15rem;border-radius:50%;background:var(--rose-deep);color:#fff;font:700 .65rem/1 var(--body);flex:none;margin-top:.1em}
+.sgroup .pin{display:inline-grid;place-items:center;min-width:1.15rem;height:1.15rem;border-radius:50%;background:var(--pass-ink);color:#fff;font:700 .65rem/1 var(--body);flex:none;margin-top:.1em}
 .sgroup details summary{cursor:pointer}
 .sgroup .reason{margin:.3rem 0 .2rem;font-size:.875rem;color:var(--muted)}
 .gnote{font-size:.875rem;color:var(--muted);margin:.5rem 0 0}
@@ -809,3 +809,60 @@ a.ev-chip:hover,a.ev-chip:focus-visible{text-decoration:underline;text-underline
 
 /* pass^k written as a superscript (ui.js supPass) */
 .pk sup{font-size:.72em;line-height:0;vertical-align:.5em;margin-left:.04em}
+
+/* =====================================================================
+   REVISION 2026-12-02: shorter hero, toys only where you click, one
+   chapter-2 comparison, the short answer first, larger secondary text
+   ===================================================================== */
+
+/* hero: the question, one sentence, the request with its three verdicts, two actions */
+.hero{padding-top:clamp(2rem,5vw,3.5rem);padding-bottom:3rem}
+.hero h1{font-size:clamp(2rem,4.2vw,3.5rem);line-height:1.06;max-width:22ch;margin:0 0 1rem}
+.hero .lede{font-size:1.2rem;max-width:52ch;color:var(--ink);margin:0 0 1.6rem}
+.hv{max-width:44rem;padding:1rem 1.2rem 1.1rem;display:grid;gap:.7rem}
+.hv-label{margin:0;font-weight:700;font-size:.95rem;color:var(--muted)}
+.hv-req{display:flex;gap:.6rem;align-items:flex-start;margin:0;font-size:1.02rem}
+.hv-rows{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.hv-rows a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7rem;align-items:center;padding:.45rem .6rem;border-radius:var(--r-md);color:var(--ink);text-decoration:none;border:2px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.hv-rows a:hover{border-color:var(--ink)}
+.hv-rows .tok{--s:1.6em}
+.hv-name{font-weight:700}
+.hv-verdict{color:var(--muted);font-size:.95rem;text-align:right}
+@media (max-width:560px){.hv-rows a{grid-template-columns:auto minmax(0,1fr)}.hv-verdict{grid-column:2;text-align:left}}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.5rem 0 0}
+.hero-actions .btn{display:inline-block;text-decoration:none;font-size:1rem;padding:.6rem 1.3rem}
+.footer p{margin:0 0 .4rem}
+
+/* chapter 2: one row per version, the reply on the left and its checks beside it */
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1rem,2.5vw,2rem);align-items:start;margin-top:2rem}
+.vrow + .vrow{margin-top:3rem}
+.vreply .notes{margin-top:1rem}
+.machine.side{margin-top:0;position:sticky;top:5rem}
+.machine.side .gates{grid-template-columns:minmax(0,1fr)}
+.machine.side .gate{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.1rem .8rem;padding:.45rem .7rem}
+.machine.side .gate .gtop{display:contents}
+.machine.side .gate .gname{grid-column:1;grid-row:1}
+.machine.side .gate small{grid-column:1;grid-row:2}
+.machine.side .gate .tok{grid-column:2;grid-row:1/span 2}
+.machine.side .gate.lit{transform:translateX(5px)}
+.machine.side .bins{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:860px){.vrow{grid-template-columns:1fr}.machine.side{position:static}}
+.kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;max-width:70rem;margin-top:3rem}
+@media (max-width:760px){.kinds{grid-template-columns:1fr}}
+.kinds .kind-card{margin:0;max-width:none}
+
+/* static cards: a soft outline and no shadow (the outline + hard shadow is for controls) */
+.exp-card{background:var(--surface);color:var(--ink);border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:var(--r-lg)}
+.passk{border:2px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:var(--r-lg)}
+.pair-fix{border:2px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+
+/* chapter 5 opens with the short answer: three findings on a rule, not three boxes */
+.reading h3.sub.answer-t{margin-top:1.4rem}
+.headlines{gap:1.4rem 2rem;margin:1.4rem 0 1.6rem}
+.headline-card{padding:1rem 0 0;border-top:var(--bw) solid var(--ink)}
+.headline-card h4{font:900 1.2rem/1.25 var(--display);margin:0 0 .5rem}
+.headline-card p{font-size:1rem}
+
+/* secondary text: 15px or more and closer to the ink, so the lower half doesn't read as small print */
+:is(.caption,.note,.aside,.gnote,.vcard .foot,.vcard .qsub,.res-panel .plede,.privacy,.cal-key,.ran-on,.mock-banner,.reason,.cf-note,.cf-reason,.agree .qmeta,.yaml-note,.ev-detail .eg,.exp-card .intro p,.vcard .built,.cal-step p,.cal-judge p,.db .num,.run small,.link-card small,.ogroup > p.ogroup-note){font-size:.95rem;color:color-mix(in srgb,var(--muted) 45%,var(--ink))}
+.footer{font-size:.95rem}

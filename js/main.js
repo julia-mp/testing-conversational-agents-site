@@ -1,5 +1,5 @@
 import { loadStrings, applyStrings, t } from "./i18n.js";
-import { loadFailed, $, el, tok, supPass } from "./ui.js";
+import { loadFailed, $, el, tok, avatar, supPass } from "./ui.js";
 
 const SECTIONS = [
   ["runs-app", () => import("./sections/story.js"), "mountRuns"],
@@ -45,6 +45,13 @@ async function boot() {
   document.title = t("meta.title");
   applyStrings();
   setupTheme();
+  // hero: the store bot's request and the verdict on three versions of it (chapter 2 has the detail)
+  $("#hero-verdicts").append(
+    el("p.hv-label", {}, t("intro.versions_label")),
+    el("p.hv-req", {}, avatar("user", { small: true }), el("q", {}, t("story.request"))),
+    el("ul.hv-rows", {}, ...t("intro.rows").map(r => el("li", {},
+      el("a", { href: "#compare" }, tok(r.s, { label: false }),
+        el("span.hv-name", {}, r.name), el("span.hv-verdict", {}, t(`status_meaning.${r.s}`)))))));
   const map = $("#map");
   const ids = ["problem", "compare", "agents", "evaluators", "results"];
   t("map").forEach((label, i) => map.append(el("li", {}, el("a", { href: `#${ids[i]}` }, el("span.ch", {}, String(i + 1)), label))));

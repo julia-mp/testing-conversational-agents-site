@@ -59,7 +59,7 @@ export function mountRuns(host) {
   const test = el("div.assert-row", {},
     el("span.assert-label", {}, t("problem.assert_label")),
     ...s.runs.map((_, i) => el("span.assert-cell", {}, tok("fail"), t("common.run", { n: i + 1 }))));
-  host.append(requestBlock(), runs, test, el("p.caption", {}, t("problem.runs_caption")),
+  host.append(requestBlock(), runs, test,
     el("p.why-differ", { html: t("problem.why_differ") }));
 }
 
@@ -79,7 +79,7 @@ export function mountSplit(host) {
   const runName = i => t("common.run", { n: i + 1 });
   const checks = s.checks.map((c, i) => ({ ...c, id: `c${i}` }));
 
-  const out = el("div.out", { tabindex: "0", dataset: { target: "*" }, style: { "--c": "var(--rose-deep)" } });
+  const out = el("div.out", { tabindex: "0", dataset: { target: "*" }, style: { "--c": "var(--pass-ink)" } });
   const who = el("span.who");
   const response = el("article.panel.toy.split-resp", { style: { "--c": "var(--primary)" } },
     el("header", {}, avatar("agent"), el("span.pwho", {}, el("span.ver", {}, s.agent), who)),

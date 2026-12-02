@@ -44,9 +44,13 @@
 
 <!-- HERO: the question, and a map of the story --------------------------->
 <section class="hero wrap" id="top" aria-labelledby="hero-title">
-  <p class="kicker" data-t="problem.kicker"></p>
   <h1 id="hero-title" data-t="problem.title"></h1>
   <p class="lede" data-t-html="problem.lede"></p>
+  <div class="hv toy" id="hero-verdicts"></div>
+  <p class="hero-actions">
+    <a class="btn primary" href="#short-answer" data-t="intro.cta_findings"></a>
+    <a class="btn" href="#problem" data-t="intro.cta_start"></a>
+  </p>
   <ol class="map" id="map" aria-label="What this page covers"></ol>
 </section>
 
@@ -54,6 +58,7 @@
 <section class="reading" id="problem" aria-labelledby="problem-title">
   <div class="wrap">
     <h2 id="problem-title"><span class="ch">1</span><span data-t="map.0"></span></h2>
+    <p data-t-html="problem.context"></p>
     <p data-t="problem.example_intro"></p>
     <div id="runs-app"></div>
 
@@ -106,7 +111,6 @@
 <section class="reading" id="results" aria-labelledby="results-title">
   <div class="wrap">
     <h2 id="results-title"><span class="ch">5</span><span data-t="results.title"></span></h2>
-    <p data-t-html="results.lede"></p>
     <div id="results-app"></div>
   </div>
 </section>
@@ -127,6 +131,6 @@
 </section>
 </main>
 
-<footer class="footer"><div class="wrap"><p data-t="limits.footer"></p></div></footer>
+<footer class="footer"><div class="wrap"><p data-t="limits.footer"></p><p lang="pt" data-t="limits.pt_title"></p></div></footer>
 </body>
 </html>

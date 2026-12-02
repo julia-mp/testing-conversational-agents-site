@@ -24,6 +24,7 @@
 
   /* ---- status: always paired with a shape, never colour alone ---- */
   --pass:#2F9E44;  /* circle ✓        */
+  --pass-ink:#1E7A32; /* darker green for small text and numbers on light cards (5.4:1 on white): chapter 1 highlights and pins */
   --warn:#FFB300;  /* triangle !      */
   --warn-on:#111111;
   --fail:#E5322D;  /* square ✕        */

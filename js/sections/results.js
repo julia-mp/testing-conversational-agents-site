@@ -28,9 +28,10 @@ export async function mount(host) {
   const r = await load("results");
   M = Object.fromEntries(r.design.models.map(m => [m.id, m]));
   if (isMock(r)) host.append(el("p.mock-banner", {}, mockBadge(), t("common.placeholder_title")));
+  // the short answer leads; the set-up, the per-agent cards and the charts are the detail behind it
   host.append(
-    experiment(r),
     answer(r),
+    experiment(r),
     eachAgent(r),
     confirmed(r),
     passk(r.passk),
@@ -45,7 +46,7 @@ function experiment(r) {
     grid.append(el("span.rh", {}, t(`results.exp.${tier === "strong" ? "stronger" : "smaller"}`)));
     for (const [f] of FAMILIES) grid.append(el("div.mcell", {}, short(r.design.models.find(x => x.family === f && x.tier === tier).id)));
   }
-  const modelCard = el("article.exp-card.models.toy", {},
+  const modelCard = el("article.exp-card.models", {},
     el("div.intro", {}, el("h4", {}, t("results.exp.model_t")), el("p", { html: t("results.exp.model_p") })),
     el("div.body", {}, grid,
       el("ul.swaps", {}, ...t("results.exp.swaps").map(x => el("li", {}, el("b", {}, "3"), el("span", {}, x))))));
@@ -62,7 +63,7 @@ function experiment(r) {
             el("span.intent", { dataset: { d } }, `${t("results.built_to").toLowerCase()} ${t(`results.design.${d}`)}`));
         })));
   });
-  const promptCard = el("article.exp-card.prompts.toy", {},
+  const promptCard = el("article.exp-card.prompts", {},
     el("div.intro", {}, el("h4", {}, t("results.exp.prompt_t")), el("p", {}, t("results.exp.prompt_p")),
       el("div.ran-on", {}, t("results.exp.ran_on"), ...r.design.anchors.map(an => el("span.mcell", {}, short(an))))),
     el("div.body", {}, lists));
@@ -70,10 +71,12 @@ function experiment(r) {
   const n = Object.fromEntries(AGENTS.map(a => [a, r.agents[a].n_cases]));
   const runs = AGENTS.reduce((acc, a) => acc + (r.design.models.length + r.agents[a].prompt_versions.length) * n[a] * r.design.runs_per_case, 0);
   return el("div", {},
+    el("h3.sub", {}, t("results.exp_t")),
+    el("p", {}, t("results.lede")),
     el("div.exp", {}, modelCard, promptCard),
     el("p.scale", { html: t("results.exp.scale", { r: r.design.runs_per_case, lc: n.ledgercore, ii: n.incident_investigator, pr: n.prisma,
       n: (Math.round(runs / 100) * 100).toLocaleString(document.documentElement.lang || "en") }) }),
-    el("p", { html: t("results.passhat_def") }));
+  );
 }
 
 /* ---------- 2. the short answer ---------- */
@@ -85,12 +88,13 @@ function answer(r) {
     ["regression", { h: h.designed_regressions_lost_pass_hat_2.hits, o: h.designed_regressions_lost_pass_hat_2.of,
       po: h.pass_rate_significant_prompt_rows.of }],
     ["separation", {}],
-  ].map(([k, vars]) => el("article.headline-card.toy", { dataset: { k } },
+  ].map(([k, vars]) => el("article.headline-card", { dataset: { k } },
     el("h4", {}, t(`results.headline.${k}.title`)),
     el("p", { html: t(`results.headline.${k}.body`, vars) })));
   return el("div", { id: "short-answer" },
-    el("h3.sub", {}, t("results.answer_t")),
+    el("h3.sub.answer-t", {}, t("results.answer_t")),
     el("div.headlines", {}, cards),
+    el("p", { html: t("results.passhat_def") }),
     el("p", {}, t("results.why_not_confirmed")),
     el("p.caption", { html: t("results.sig_note") }));
 }
@@ -122,7 +126,6 @@ function key(which) {
   const [from, to] = t(`results.key_${which}`);
   const dot = cls => el(`i.dot.key.${cls}`, { "aria-hidden": "true" });
   return el("div", {}, el("p.q", {}, t("results.q_works")),
-    el("p.qsub", {}, t("results.q_works_sub")),
     el("p.qsub.keyline", {}, dot("from"), from, " → ", dot("to"), to, el("span", {}, t("results.key_colors"))));
 }
 
@@ -286,7 +289,7 @@ function passk(d) {
     el("h3.sub", {}, t("results.passk_t")),
     el("p", { html: t("results.passk_def") }),
     el("p", {}, t("results.passk_lede")),
-    el("div.passk.toy", {},
+    el("div.passk", {},
       el("div.kcharts", {}, panel("at"), panel("hat")),
       el("p.note", {}, t("results.passk_story", { q: qwen.label, s: sol.label })),
       el("p.note", {}, t("results.passk_caveat")),

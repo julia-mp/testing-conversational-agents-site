@@ -63,6 +63,18 @@ export default {
     error: "couldn't be scored",
   },
 
+  // ---- hero: the store bot's request and what happened to three versions of it
+  intro: {
+    versions_label: "A customer writes to a store's support bot:",
+    rows: [
+      { s: "pass", name: "Version A, the bot today" },
+      { s: "fail", name: "A first new version" },
+      { s: "warn", name: "A second new version" },
+    ],
+    cta_findings: "Read the findings",
+    cta_start: "Start from the problem",
+  },
+
   // ---- chapter map in the hero
   map: [
     "Why agents are hard to test",
@@ -139,13 +151,12 @@ export default {
      1 · The problem
      =================================================================== */
   problem: {
-    kicker: "Uso de Testes Automatizados para Avaliação de Regressões Funcionais e Comportamentais em Agentes Conversacionais Baseados em LLMs",
     title: "How do you test an AI agent that never answers the same way twice?",
-    lede: "Companies build products on top of large language models (LLMs): support bots, coding assistants, writing tools. These products are called <em>agents</em>. Whenever a team swaps the model behind an agent or edits its instructions (its <em>prompt</em>), it has to check that the agent still works.",
+    lede: "This thesis asks whether automated tests can tell an AI agent that broke from one that only changed, after its model or prompt is swapped.",
+    context: "Companies build products on top of large language models (LLMs): support bots, coding assistants, writing tools. These products are called <em>agents</em>. Whenever a team swaps the model behind an agent or edits its instructions (its <em>prompt</em>), it has to check that the agent still works.",
     example_intro: "Take a store's support bot. A customer asks about a return. Someone on the team writes down the answer they expect, and then we run the same request two times:",
     reference_t: "Reference answer",
     reference_who: "written by the team",
-    runs_caption: "Made-up example. Both runs are worded differently from the reference, and both are right.",
     why_differ: "<strong>Why do the runs differ?</strong> LLMs are <em>non-deterministic</em>: they write a reply one word at a time, and each word is picked with a bit of randomness. Send the same request twice and you get two different wordings, even when nothing about the bot changed.",
     assert_label: "Checking each run with an exact-match test against the reference:",
     pairs_t: "Why an ordinary test doesn't work, and what we do instead",
@@ -159,11 +170,11 @@ export default {
         fix: "<strong>An LLM acting as judge.</strong> What code can't check goes to another LLM, which is asked one narrow question per call.",
       },
       {
-        problem: "<strong>Every run is different.</strong> The model is non-deterministic, so one good reply doesn't mean the next one will be good.",
-        fix: "<strong>Several runs per case.</strong> Every case runs more than once, because a single run can pass or fail by chance.",
+        problem: "<strong>Every run is different.</strong> One good reply doesn't mean the next one will be good.",
+        fix: "<strong>Several runs per case.</strong> Every case runs more than once.",
       },
     ],
-    split_how: "Here are both runs going through the checks their test case declares. Switch runs, and point at a check to see which part of the reply it looks at.",
+    split_how: "Switch runs, and point at a check to see which part of the reply it looks at.",
     split_pick: "Which run to check",
   },
 
@@ -173,18 +184,14 @@ export default {
   compare: {
     title: "Did it break, or did it just change?",
     lede: "Say the team moves the bot to a cheaper model. The same request goes through the same checks. A reply that is only worded differently passes, as in section 1. Here are two new versions where more than the wording changed.",
-    ex_lead: {
-      regression: "A first new version answers like this:",
-      drift: "A second new version answers the same request like this:",
-    },
+    names: { regression: "First new version", drift: "Second new version" },
     reg_t: "Functional regression",
     reg: "The agent now gets something <strong>wrong</strong>: a check fails. This should block the release.",
     drift_t: "Behavioral drift",
     drift: "The agent <strong>still answers correctly</strong>, but its answers have changed. Only warnings fire, so the release isn't blocked. Users still notice, and depending on the agent, drift can lead to behavior nobody wanted, such as a formal tone that puts customers off or extra tool calls that raise the cost.",
     version_a: "Version A",
-    version_b: "Version B",
     a_who: "current model",
-    machine_label: "Version B goes through the same checks",
+    machine_label: "Its checks",
     precedence: "a failed check outranks a warning",
     meter: "budget {budget}, limit {hard}",
     meter_budget: "budget {budget}",
@@ -197,6 +204,13 @@ export default {
       judge: "LLM judge",
     },
     gate_summary: {
+      reference: {
+        say: "both facts present",
+        notsay: "no refund promised",
+        length: "{words} words",
+        format: "plain text",
+        judge: "acknowledges it; polite; to the point",
+      },
       regression: {
         say: "both facts missing",
         notsay: "promises a full refund",
@@ -213,12 +227,14 @@ export default {
       },
     },
     gate_status: {
+      reference: { say: "pass", notsay: "pass", length: "pass", format: "pass", judge: "pass" },
       regression: { say: "fail", notsay: "fail", length: "pass", format: "pass", judge: "pass" },
       drift: { say: "pass", notsay: "pass", length: "warn", format: "pass", judge: "warn" },
     },
     verdict: {
-      fail: "Fail. The bot now gives wrong information, which is a functional regression.",
-      warn: "Warn. The answer is still correct but longer and more formal, which is behavioral drift.",
+      pass: "Pass. Every check passes.",
+      fail: "Fail. The bot now gives wrong information.",
+      warn: "Warn. The facts are right, and the reply is longer and more formal.",
     },
   },
 
@@ -236,7 +252,7 @@ export default {
       judges: "LLM judges",
     },
     judge_pill: "LLM judge",
-    judges_note: "LLM judges follow the LLM-as-a-judge approach (survey: <a href=\"https://arxiv.org/abs/2411.15594\" target=\"_blank\" rel=\"noopener\">Gu et al., 2025</a>). The judge model is fixed (Gemini 3.8 Flash), so a change in its verdict reflects a change in the agent. Whether the judges can be trusted is tested below.",
+    judges_note: "LLM judges follow the LLM-as-a-judge approach (survey: <a href=\"https://arxiv.org/abs/2411.15594\" target=\"_blank\" rel=\"noopener\">Gu et al., 2025</a>). The judge model is fixed (Gemini 3.8 Flash), so a change in its verdict reflects a change in the agent.",
     eg: "e.g.",
     yaml_note: "In the test case:",
     judge_ids: "The case names each question by id; the agent's judge file holds its wording.",
@@ -304,7 +320,7 @@ export default {
      =================================================================== */
   agents: {
     title: "Three agents to test it on",
-    lede: "Each agent does a different kind of work, so each needs different checks. All three live in fictional worlds built so that the right answer is always known. Pick an agent to see the rules its prompt sets and one of its test cases, with a real response. Each check is run by an <em>evaluator</em>; the next section explains them all.",
+    lede: "Each agent does a different kind of work, so each needs different checks. All three live in fictional worlds built so that the right answer is always known. Pick an agent to see the rules its prompt sets and one of its test cases, with a real response.",
     tabs_label: "The three agents",
     tab_sub: "{kind}, {n} test cases",
     oracle: "Checked by",
@@ -341,7 +357,7 @@ export default {
         { text: "<code>ruled_out</code> must list every candidate cause you investigated and rejected … each with the evidence that eliminated it." },
         { text: "Telemetry queries are costly: prefer targeted services and time windows over broad sweeps, and do not repeat calls you have already made." },
       ],
-      case_intro: "The case lists the calls a sound investigation must make, in any order, and what the answer must name. Here is every call the agent made.",
+      case_intro: "The case lists the calls a sound investigation must make, in any order, and what the answer must name.",
       required: "required",
       extra: "extra",
       answer: "Root cause it reported",
@@ -367,7 +383,7 @@ export default {
   },
 
   casefile: {
-    left_out: "The request and reference answer are shown above; the case's ID, description and notes are left out. Each part of the file switches on one evaluator.",
+    left_out: "The case's ID, description and notes are left out. Each part of the file switches on one evaluator.",
     on: "Results for {model}, run {n}",
     checks: "{p} of {n} checks pass",
     checks_one: "{p} of {n} check passes",
@@ -416,7 +432,7 @@ export default {
     privacy: "Your answer stays in your browser. The annotators are anonymous, and only totals are shown.",
     split: "from the half held back to measure the judges",
     status_t: "How the six judges did",
-    status_lede: "Each agent has a yes/no judge and a categorical judge. Results from judges that didn't make it are still reported, but always marked exploratory.",
+    status_lede: "Each agent has a yes/no judge and a categorical judge.",
     style: { checkeval: "Yes/no judge", mcq: "Categorical judge" },
     status: {
       trusted: "trusted",
@@ -443,7 +459,7 @@ export default {
       exploratory: "Didn't meet the rule; still reported, always marked.",
       not_assessable: "No disagreement to measure.",
     },
-    pairwise_note: "The pairwise judge wasn't calibrated against people, so everything it says is exploratory.",
+    pairwise_note: "The pairwise judge wasn't calibrated against people, so it is exploratory.",
   },
 
   /* ===================================================================
@@ -452,6 +468,7 @@ export default {
   results: {
     title: "What the experiment found",
     lede: "Each agent was changed in two ways, and every change went through the same test cases as the original.",
+    exp_t: "How the experiment was set up",
 
     exp: {
       model_t: "Change the model",
@@ -536,7 +553,6 @@ export default {
     though: "{s}, though {j}",
 
     q_works: "Does it still work?",
-    q_works_sub: "pass^2: the chance that two runs of a case both pass.",
     key_prompt: ["original prompt", "edited prompt"],
     key_model: ["stronger model", "smaller model"],
     key_colors: "(red: lower, green: higher, grey: too close to call)",
@@ -594,12 +610,12 @@ export default {
     na: "n/a",
 
     passk_t: "Capable or reliable?",
-    passk_def: "Both measures run each test case k times. <strong>pass@k</strong>, from the Codex paper (<a href=\"https://arxiv.org/abs/2107.03374\" target=\"_blank\" rel=\"noopener\">Chen et al., 2021</a>), asks whether <em>at least one</em> of the k tries passes: how capable the agent is. <strong>pass^k</strong>, from τ-bench (<a href=\"https://arxiv.org/abs/2406.12045\" target=\"_blank\" rel=\"noopener\">Yao et al., 2024</a>), asks whether <em>all</em> k tries pass: how reliable it is. The pass^2 used throughout this page is pass^k with k = 2, chosen because users of a deployed agent usually ask once and keep the answer they get.",
+    passk_def: "<strong>pass@k</strong> (<a href=\"https://arxiv.org/abs/2107.03374\" target=\"_blank\" rel=\"noopener\">Chen et al., 2021</a>) asks whether <em>at least one</em> of k tries passes, which measures how capable the agent is. <strong>pass^k</strong> (<a href=\"https://arxiv.org/abs/2406.12045\" target=\"_blank\" rel=\"noopener\">Yao et al., 2024</a>) asks whether <em>all</em> k tries pass, which measures how reliable it is.",
     passk_lede: "Two models on Incident Investigator have the same pass rate (89%) but different pass@k and pass^k.",
     passk_at: "pass@k: at least one of k passes",
     passk_hat: "pass^k: all k pass",
     passk_story: "{q} solves every case at least once (pass@3 = 100%), so it is the more capable. {s} keeps the higher pass^k: when it fails, it fails the same case every time, so it is the more predictable.",
-    passk_caveat: "The gaps here are 5 to 8 points, inside the band the thesis treats as too close to call. It illustrates what the two measures show and doesn't rank the two models. With three runs, k = 2 is the informative point.",
+    passk_caveat: "The gaps are 5 to 8 points, which the thesis treats as too close to call, so this chart doesn't rank the two models.",
     passk_note: "Each case ran three times. Estimators: the unbiased pass@k of Chen et al., and C(c,k)/C(n,k) for pass^k as in Yao et al.",
 
     lessons_t: "Lessons learned",
@@ -647,6 +663,7 @@ export default {
     banner: "Banner",
     repo: "Code repository",
     todo: "link coming soon",
+    pt_title: "Original title: Uso de Testes Automatizados para Avaliação de Regressões Funcionais e Comportamentais em Agentes Conversacionais Baseados em LLMs",
     footer: "Undergraduate thesis, Computer Engineering, Escola Politécnica, Universidade de São Paulo, 2026.",
   },
 };
