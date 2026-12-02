@@ -13,8 +13,10 @@
   --muted:#3E6870;       /* secondary text */
   --primary:#0C7C8C;     /* selected toggles, links, focus ring */
   --on-primary:#FFFFFF;
-  --machine:#F7B5CA;     /* rose: the ONE warm non-status colour, used for the sorting machine */
+  --machine:#F7B5CA;     /* rose: the ONE warm non-status colour = "the testing side" (machine, oracle, checks, evaluator chips) */
   --machine-ink:#06323A;
+  --rose-deep:#B3305F;   /* rose ramp, dark end: pins, bars, lines and small text of the testing side (6:1 on white, 5:1 on aqua) */
+  --rose-soft:#FDE9EF; /* rose ramp, light end: reading surfaces of the testing side */
 
   /* outlines & shadows (light mode: the ink itself) */
   --line:var(--ink);
@@ -28,7 +30,7 @@
   --err:#6B7299;   /* dashed circle ? */
 
   /* ---- agents (each ≥ 4.5:1 on cards) ---- */
-  --ledger:#3463D0;    /* LedgerCore: blue        */
+  --ledger:#24489E;    /* LedgerCore: ink blue (dark, to stay clear of teal, error and Prisma) */
   --prisma:#7A45DB;    /* Prisma: violet          */
   --incident:#8B5A2B;  /* Incident Investigator: umber */
 
@@ -66,7 +68,8 @@
   --line:#020809; --shadow-c:#020809;
   /* colours used directly on the dark page (outside objects) */
   --pass:#4CCB6A; --warn:#F5BE3D; --fail:#FF6A5C; --err:#A7B6B8;
-  --ledger:#86AEFF; --prisma:#BBA2FF; --incident:#D1A27C;
+  --ledger:#7B93E8; --prisma:#BBA2FF; --incident:#D1A27C;
+  --rose-deep:#FF8FB5;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]){
@@ -74,21 +77,22 @@
     --primary:#6FD3DC; --on-primary:#06323A;
     --line:#020809; --shadow-c:#020809;
     --pass:#4CCB6A; --warn:#F5BE3D; --fail:#FF6A5C; --err:#A7B6B8;
-    --ledger:#86AEFF; --prisma:#BBA2FF; --incident:#D1A27C;
+    --ledger:#7B93E8; --prisma:#BBA2FF; --incident:#D1A27C;
+    --rose-deep:#FF8FB5;
   }
 }
 /* objects re-declare the light palette locally (add any new object class here) */
 :root[data-theme=dark] .toy{
   --surface:#F1FAF8; --ink:#06323A; --muted:#3E6870; --primary:#0C7C8C; --on-primary:#FFFFFF;
   --pass:#2F9E44; --warn:#FFB300; --fail:#E5322D; --err:#6B7299;
-  --ledger:#3463D0; --prisma:#7A45DB; --incident:#8B5A2B;
+  --ledger:#24489E; --prisma:#7A45DB; --incident:#8B5A2B; --rose-deep:#B3305F;
   color:var(--ink);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]) .toy{
     --surface:#F1FAF8; --ink:#06323A; --muted:#3E6870; --primary:#0C7C8C; --on-primary:#FFFFFF;
     --pass:#2F9E44; --warn:#FFB300; --fail:#E5322D; --err:#6B7299;
-    --ledger:#3463D0; --prisma:#7A45DB; --incident:#8B5A2B;
+    --ledger:#24489E; --prisma:#7A45DB; --incident:#8B5A2B; --rose-deep:#B3305F;
     color:var(--ink);
   }
 }

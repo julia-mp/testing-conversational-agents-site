@@ -7,15 +7,15 @@
 /* ---- dark mode: every object class keeps its light colours ("lights on
    the table"). tokens.css does this for .toy; the other object classes are
    listed here (add any new object class to BOTH lists). ---- */
-:root[data-theme=dark] :is(.seg,.machine,.oracle,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.dchip,.mchip,.design,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card){
+:root[data-theme=dark] :is(.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card){
   --surface:#F1FAF8;--ink:#06323A;--muted:#3E6870;--primary:#0C7C8C;--on-primary:#FFFFFF;
   --pass:#2F9E44;--warn:#FFB300;--fail:#E5322D;--err:#6B7299;
-  --ledger:#3463D0;--prisma:#7A45DB;--incident:#8B5A2B;color:var(--ink)}
+  --ledger:#24489E;--prisma:#7A45DB;--incident:#8B5A2B;--rose-deep:#B3305F;color:var(--ink)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]) :is(.seg,.machine,.oracle,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.dchip,.mchip,.design,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card){
+  :root:not([data-theme=light]) :is(.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card){
     --surface:#F1FAF8;--ink:#06323A;--muted:#3E6870;--primary:#0C7C8C;--on-primary:#FFFFFF;
     --pass:#2F9E44;--warn:#FFB300;--fail:#E5322D;--err:#6B7299;
-    --ledger:#3463D0;--prisma:#7A45DB;--incident:#8B5A2B;color:var(--ink)}
+    --ledger:#24489E;--prisma:#7A45DB;--incident:#8B5A2B;--rose-deep:#B3305F;color:var(--ink)}
 }
 /* diff marks: re-resolve the mark colour inside objects, so the light-mode
    red / amber is used on light cards even when the page is dark */
@@ -32,6 +32,7 @@ h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.01em;text-w
 h4{font-family:var(--display);font-weight:700}
 p{text-wrap:pretty}
 a{color:var(--primary);text-underline-offset:.18em}
+::selection{background:var(--machine);color:var(--machine-ink)}
 code,pre,kbd{font-family:var(--mono);font-variant-ligatures:none}
 :focus-visible{outline:3px solid var(--primary);outline-offset:3px;border-radius:4px}
 button{font:inherit;color:inherit}
@@ -125,7 +126,7 @@ q{quotes:"“" "”"}
 mark.hit{background:color-mix(in srgb,var(--c,var(--primary)) 16%,transparent);color:inherit;border-bottom:2px solid var(--c,var(--primary));border-radius:2px;padding:0 .1em;transition:background-color .15s}
 mark.hit sup{font:700 .62rem/1 var(--body);color:var(--c,var(--primary));margin-left:.1em}
 mark.hit.on{background:color-mix(in srgb,var(--c,var(--primary)) 42%,transparent)}
-.split-checks{display:grid;gap:.9rem}
+.split-checks{display:grid;gap:.9rem;background:var(--machine);color:var(--machine-ink);border:var(--bw) solid var(--line);border-radius:var(--r-machine);box-shadow:var(--shadow);padding:1rem}
 .sgroup{padding:.8rem 1rem .9rem}
 .sgroup header{display:flex;align-items:center;gap:.6rem;margin:0 0 .55rem}
 .sgroup h3{font:700 1rem/1.25 var(--body);margin:0}
@@ -133,9 +134,9 @@ mark.hit.on{background:color-mix(in srgb,var(--c,var(--primary)) 42%,transparent
 .sgroup .kind-judge{background:color-mix(in srgb,var(--machine) 55%,var(--surface))}
 .sgroup .count{margin-left:auto;font:600 .8rem var(--mono,monospace);color:var(--muted)}
 .sgroup li[tabindex]{cursor:default;border-radius:4px;padding:.05rem .2rem;margin:0 -.2rem}
-.sgroup li.on,.sgroup li[tabindex]:hover{background:color-mix(in srgb,var(--primary) 14%,transparent)}
+.sgroup li.on,.sgroup li[tabindex]:hover{background:color-mix(in srgb,var(--machine) 45%,transparent)}
 .sgroup .pin[hidden]{display:none}
-.sgroup .pin{display:inline-grid;place-items:center;min-width:1.15rem;height:1.15rem;border-radius:50%;background:var(--primary);color:#fff;font:700 .65rem/1 var(--body);flex:none;margin-top:.1em}
+.sgroup .pin{display:inline-grid;place-items:center;min-width:1.15rem;height:1.15rem;border-radius:50%;background:var(--rose-deep);color:#fff;font:700 .65rem/1 var(--body);flex:none;margin-top:.1em}
 .sgroup details summary{cursor:pointer}
 .sgroup .reason{margin:.3rem 0 .2rem;font-size:.85rem;color:var(--muted)}
 .gnote{font-size:.78rem;color:var(--muted);margin:.5rem 0 0}
@@ -254,7 +255,6 @@ h4.mk::before{position:absolute;left:-2.05rem;top:.25rem;margin:0}
 .ag-rules{margin:0;padding-left:1.4rem;display:grid;gap:.4rem;max-width:var(--measure);font-size:.95rem}
 .ag-rules li::marker{font-weight:700;color:var(--muted)}
 .ag-rules code{font-size:.85em}
-.ag-tested{display:inline-block;margin-left:.5rem;font:700 .74rem/1 var(--body);padding:.22rem .5rem;border-radius:99px;background:var(--c);color:#fff;vertical-align:.1em;white-space:nowrap}
 .ag-tools{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;max-width:var(--measure);font-size:.9rem}
 .ag-tools li{display:grid;gap:.1rem}
 .ag-tools code{font-size:.85rem;font-weight:600}
@@ -516,8 +516,8 @@ table.data th,table.data td{text-align:left;padding:.3rem .4rem;border-bottom:1p
 .pair-row{display:grid;grid-template-columns:minmax(0,1fr) 3.2rem minmax(0,1fr);align-items:stretch}
 .pair-card{border-radius:var(--r-lg);padding:.9rem 1.1rem}
 .pair-card p{margin:0}
-.pair-problem{border:2px solid color-mix(in srgb,var(--ink) 22%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent);color:color-mix(in srgb,var(--ink) 88%,var(--muted))}
-.pair-fix{border:var(--bw) solid var(--line);background:color-mix(in srgb,var(--primary) 12%,var(--surface));color:var(--ink)}
+.pair-problem{border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);background:none;color:var(--ink)}
+.pair-fix{border:var(--bw) solid var(--line);background:var(--rose-soft);color:var(--ink)}
 .pair-arrow{display:grid;place-items:center;color:var(--primary)}
 .pair-arrow svg{width:2.6rem;height:1.65rem;fill:var(--primary);stroke:var(--line);stroke-width:2.5;stroke-linejoin:round;overflow:visible}
 @media (max-width:760px){
@@ -544,7 +544,7 @@ table.data th,table.data td{text-align:left;padding:.3rem .4rem;border-bottom:1p
 .compare .story-req{margin-bottom:1.2rem}
 
 /* chapter 3: evaluators */
-.jdemo{margin-top:.7rem;max-width:32rem;padding:.8rem .9rem;border-radius:var(--r-md);background:color-mix(in srgb,var(--machine) 30%,var(--surface));display:grid;gap:.45rem;font-size:.86rem}
+.jdemo{margin-top:.7rem;max-width:32rem;padding:.8rem .9rem;border-radius:var(--r-md);background:var(--rose-soft);display:grid;gap:.45rem;font-size:.86rem}
 .jdemo .q{margin:0;font-weight:700}
 .jrow{display:flex;gap:.5rem;align-items:flex-start}
 .jrow .q{flex:1;font-weight:400}
@@ -561,7 +561,7 @@ table.data th,table.data td{text-align:left;padding:.3rem .4rem;border-bottom:1p
 
 /* chapter 4: evaluator chips and the case file */
 .ev-chips{display:flex;flex-wrap:wrap;gap:.3rem}
-.ev-chip{font:700 .76rem/1 var(--body);padding:.3rem .55rem;border-radius:99px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.ev-chip{font:700 .76rem/1 var(--body);padding:.3rem .55rem;border-radius:99px;border:2px solid var(--line);background:var(--machine);color:var(--machine-ink)}
 .casefile{margin-top:1.4rem;border-top:2px solid color-mix(in srgb,var(--ink) 15%,transparent);padding-top:.8rem}
 .casefile > summary{cursor:pointer;font-weight:700;color:var(--ink)}
 .casefile[open] > summary{margin-bottom:.4rem}
@@ -698,7 +698,7 @@ a.ev-chip:hover,a.ev-chip:focus-visible{text-decoration:underline;text-underline
 .cal-bar{display:grid;grid-template-columns:8.2rem 1fr;gap:.5rem;align-items:center}
 .cal-track{height:.8rem;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);position:relative;overflow:hidden}
 .cal-track::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--ink);border-radius:99px}
-.cal-bar.judge .cal-track::after{background:var(--primary)}
+.cal-bar.judge .cal-track::after{background:var(--rose-deep)}
 .cal-step p.cal-rule{font-size:.88rem;color:var(--ink)}
 
 .cal-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem 1.1rem;max-width:68rem;margin-top:2.2rem}

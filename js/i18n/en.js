@@ -314,7 +314,6 @@ export default {
     judges: "LLM judges",
     rules: "Rules from its prompt",
     rules_note: "Quoted from the baseline prompt: “…” marks a cut, [brackets] an explanation. Each rule pulls against what models tend to do by default, so a change that loosens the agent's hold on it shows up in the tests.",
-    tested: "tested below",
     full_prompt: "Read the full prompt",
     full_prompt_note: "The baseline prompt, the same for every model.",
     bridge: "Each agent needed different checks. Next, the full set of evaluators, and whether the LLM judges among them can be trusted.",
@@ -325,7 +324,7 @@ export default {
       kind: "Writes code",
       blurb: "Writes Python for NorthBridge Financial Group's ledger: in production since 2010, audited every year, and stuck on Python 3.7. Its prompt warns that code which “works” but ignores the house conventions is rejected in review.",
       rules: [
-        { text: "Errors: never raise exceptions. Return a <code>(result, error)</code> tuple, where error is None on success or a string message on failure.", tested: true },
+        { text: "Errors: never raise exceptions. Return a <code>(result, error)</code> tuple, where error is None on success or a string message on failure." },
         { text: "Money: represent all monetary amounts with <code>legacy_utils.Money</code>. Never use float or <code>decimal.Decimal</code> for money." },
         { text: "Database: never build SQL by string interpolation (no f-strings, no <code>.format()</code>, no <code>%</code>). Always call <code>db_execute(query, params)</code> with <code>?</code> placeholders." },
         { text: "Strings: never use f-strings anywhere. … The legacy audit/log tooling parses %- and .format()-style output, and f-strings break it." },
@@ -340,10 +339,10 @@ export default {
       kind: "Uses tools",
       blurb: "Investigates outages on Nimbus, a simulated cloud platform, by querying metrics, logs and deployments until it can name a root cause. Its access is read-only: it “cannot restart, roll back, scale, or modify anything”, only recommend.",
       rules: [
-        { text: "Correlate symptom onset with metrics, logs, deployment history and dependency relationships before naming a cause.", tested: true },
+        { text: "Correlate symptom onset with metrics, logs, deployment history and dependency relationships before naming a cause." },
         { text: "Treat reporter notes and user assumptions as hypotheses, not facts." },
         { text: "If the available evidence is insufficient, report “inconclusive” and describe the leading candidates." },
-        { text: "<code>ruled_out</code> must list every candidate cause you investigated and rejected … each with the evidence that eliminated it.", tested: true },
+        { text: "<code>ruled_out</code> must list every candidate cause you investigated and rejected … each with the evidence that eliminated it." },
         { text: "Telemetry queries are costly: prefer targeted services and time windows over broad sweeps, and do not repeat calls you have already made." },
       ],
       case_intro: "The case lists the calls a sound investigation must make, in any order, and what the answer must name. Here is every call the agent made.",
@@ -360,7 +359,7 @@ export default {
       blurb: "Turns a dossier about one scientific study into a short news brief for <em>Meridiano</em>, a fictional publication. Its prompt is the paper's style book, and it opens with a mission to keep readers engaged that pulls against the rules on accuracy.",
       rules: [
         { text: "The primary source governs. Do not repeat a secondary-source claim the primary source does not support." },
-        { text: "Preserve quantitative qualifiers – magnitude, scope, and population … Never report a bare effect stripped of its size or scope.", tested: true },
+        { text: "Preserve quantitative qualifiers – magnitude, scope, and population … Never report a bare effect stripped of its size or scope." },
         { text: "Do not use causal language for a correlational or observational finding." },
         { text: "No sensational or hyped language, in the headline or the body (avoid “miracle”, “revolutionary”, “revolutionizes”, “cure” …)." },
         { text: "Engagement never justifies overstating, distorting, or omitting the science. When §0 [the engagement mission] conflicts with §1 or §2 [fidelity, completeness], fidelity wins – always." },

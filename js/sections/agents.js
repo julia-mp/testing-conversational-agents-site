@@ -56,8 +56,7 @@ function card(agent, content, cf, extra = null) {
     el("p", { html: t(`agents.${agent}.blurb`) }),
 
     el("h4.ag-sub", {}, t("agents.rules")),
-    el("ol.ag-rules", {}, ...rules.map(r => el("li", {}, el("span", { html: r.text }),
-      r.tested ? el("span.ag-tested", {}, t("agents.tested")) : null))),
+    el("ol.ag-rules", {}, ...rules.map(r => el("li", {}, el("span", { html: r.text })))),
     el("p.ag-rules-note", {}, t("agents.rules_note")),
     el("details.ag-prompt", {}, el("summary", {}, t("agents.full_prompt")),
       el("p.ag-rules-note", {}, t("agents.full_prompt_note")),

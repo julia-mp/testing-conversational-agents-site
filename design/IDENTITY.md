@@ -28,19 +28,35 @@ general public).
 | Page | `#DCF2EF` aqua | `#0C1D21` | |
 | Text / outlines | `#06323A` deep teal | `#E3F3F0` text, `#020809` outlines | |
 | Primary | `#0C7C8C` lagoon | `#6FD3DC` | selected toggles, links, focus |
-| Machine (warm accent) | `#F7B5CA` rose | same | the only warm color that isn't a status |
+| Testing side (warm accent) | `#F7B5CA` rose | same | the only warm color that isn't a status; see rule 2 |
+| Rose, soft | `#FDE9EF` | same (inside objects) | reading surfaces of the testing side: fix cards, judge demo, pass^k box |
+| Rose, deep | `#B3305F` | `#FF8FB5` | small marks of the testing side: check pins, reply highlights, judge bar |
 | Pass | `#2F9E44` | `#4CCB6A` | circle ✓ |
 | Warn | `#FFB300` | `#F5BE3D` | triangle ! (dark text on it) |
 | Fail | `#E5322D` | `#FF6A5C` | square ✕ |
 | Error | `#6B7299` | `#A7B6B8` | dashed circle ? |
-| LedgerCore | `#3463D0` | `#86AEFF` | |
+| LedgerCore | `#24489E` | `#7B93E8` | |
 | Prisma | `#7A45DB` | `#BBA2FF` | |
 | Incident Investigator | `#8B5A2B` umber | `#D1A27C` | |
 
 1. **Status is never color alone.** Every status always has its own shape.
 2. **Red, amber and green mean status and nothing else.** The palette is cool
-   teal, and the only other warm color is the rose machine. Don't add orange,
-   coral, yellow or green accents.
+   teal, and the only other warm color is rose. Don't add orange, coral,
+   yellow or green accents.
+   **Rose means "the testing side"** (widened 2026-12-01): the machine, the
+   oracle, the check panel in chapter 1, evaluator chips on agent cards,
+   the pass^k box in results, judge pills, and
+   text selection. Teal stays for navigation, links, toggles and focus. Rose is
+   only ever a fill under dark ink (about 8:1), never text or links on the
+   page, and not plain buttons.
+   **Balance by scale:** rose and teal both work at every size. Big rose is for
+   the apparatus (machine, oracle, check panel); soft rose for reading surfaces
+   about testing; deep rose for small marks (pins, highlights, the judge's bar).
+   Teal stays on the agent and the reader's path: avatars, section numbers,
+   toggles, links, arrows, the selected tile. In a pair (judge vs people,
+   check vs reply) the testing half is rose and the other half is not.
+   No coral: it sits between fail red and warn amber and would read as a
+   status (and the coral machine was rejected).
 3. **Diff marks take the color of the status they cause:** red for a
    regression, amber for drift. Removed text is struck through, inserted text
    is tinted, and each change gets a numbered pin with a matching numbered note
