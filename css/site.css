@@ -734,7 +734,7 @@ pre.ev-yaml{max-width:36rem;font-size:.82rem;margin:0 0 .5rem}
 .ev-ref-item h4{margin:0 auto 0 0;font-size:.95rem}
 @media (max-width:700px){
   .tile{flex:1 1 100%;max-width:none}
-  .tiles > .ev-detail{flex:1 1 100%;margin:.1rem 0 .4rem;box-shadow:none}
+  .tiles > .ev-detail{flex:1 1 100%;min-width:0;margin:.1rem 0 .4rem;box-shadow:none}
 }
 .note-error{display:flex;gap:.7rem;align-items:flex-start;margin-top:1.4rem!important}
 .note-error .tok{--s:1.7em;flex:none;margin-top:.05em}
