@@ -51,7 +51,8 @@ async function boot() {
   // the "error" note in chapter 3 carries the status it describes
   $("#error-note")?.prepend(tok("error", { label: false }));
   const limits = $("#limits-list");
-  for (const item of t("limits.items")) { const li = document.createElement("li"); li.textContent = item; limits.append(li); }
+  limits.className = "lessons limit-rows";
+  limits.append(...t("limits.items").map(x => el("div.lesson", {}, el("h4", {}, x.h), el("p", {}, x.p))));
   document.querySelectorAll("a[data-todo]").forEach(a => {
     const s = document.createElement("small"); s.textContent = t("limits.todo"); a.append(s);
   });
