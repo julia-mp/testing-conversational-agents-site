@@ -38,7 +38,7 @@ export async function mount(host) {
     el("b", {}, it.name), el("small", {}, it.short)));
   const groups = [...new Set(items.map(it => it.fam))].map(fam => el("div.ogroup", {},
     el("p", {}, t(`evaluators.fam.${fam}`)),
-    fam === "judges" ? el("p.ogroup-note", {}, t("evaluators.judges_note")) : null,
+    fam === "judges" ? el("p.ogroup-note", { html: t("evaluators.judges_note") }) : null,
     el("div.tiles", {}, ...items.map((it, i) => it.fam === fam ? tiles[i] : null).filter(Boolean))));
   const oracle = el("div.oracle", { role: "group", "aria-label": t("evaluators.oracle_t") },
     el("p.otitle", {}, t("evaluators.oracle_t")), ...groups);
