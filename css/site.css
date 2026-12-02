@@ -484,7 +484,7 @@ table.data th,table.data td{text-align:left;padding:.3rem .4rem;border-bottom:1p
 .gate .badge{font-size:.6rem;padding:.2rem .4rem;justify-self:start;max-width:100%}
 
 /* =====================================================================
-   STORY SCAFFOLDING (chapter map, chapter numbers, bridges)
+   STORY SCAFFOLDING (chapter map, chapter numbers)
    ===================================================================== */
 .map{list-style:none;padding:0;margin:2.2rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem;max-width:70rem}
 .map a{display:inline-flex;align-items:center;gap:.55rem;padding:.4rem .9rem .4rem .4rem;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:var(--r-pill);color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem}
@@ -492,7 +492,6 @@ table.data th,table.data td{text-align:left;padding:.3rem .4rem;border-bottom:1p
 .ch{display:inline-grid;place-items:center;flex:none;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--primary);color:var(--on-primary);font:900 .8rem/1 var(--display)}
 .reading h2{display:flex;align-items:center;gap:.8rem}
 .reading h2 .ch{width:2.6rem;height:2.6rem;font-size:1.2rem}
-.bridge{font-family:var(--display);font-weight:700;font-size:1.15rem;line-height:1.45;max-width:46ch;margin:4rem 0 0!important;text-wrap:balance}
 .points{max-width:var(--measure);padding-left:1.3rem;margin:0 0 1rem}
 .points li{margin:.5rem 0}
 .points.numbered{padding-left:1.5rem}

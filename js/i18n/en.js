@@ -104,7 +104,7 @@ export default {
           { n: 4, find: "We appreciate your understanding and remain at your disposal for any further questions." },
         ],
         notes: [
-          "It now reads like a formal letter. Nothing checks for this, but customers will notice.",
+          "It now reads like a formal letter. None of the checks looks at formality.",
           "Two sentences of apology before the answer.",
           "The customer is asked for more before anything happens.",
           "A closing paragraph that says nothing. The reply is now {words} words: over the {budget}-word budget, under the {hard}-word limit.",
@@ -149,7 +149,6 @@ export default {
     why_differ: "<strong>Why do the runs differ?</strong> LLMs are <em>non-deterministic</em>: they write a reply one word at a time, and each word is picked with a bit of randomness. Send the same request twice and you get two different wordings, even when nothing about the bot changed.",
     assert_label: "Checking each run with an exact-match test against the reference:",
     pairs_t: "Why an ordinary test doesn't work, and what we do instead",
-    pairs_lead: "Each of these problems shaped one part of the approach.",
     pairs: [
       {
         problem: "<strong>There is no single right answer.</strong> An ordinary test checks that the output equals the expected one. Both runs fail it, though nothing is wrong.",
@@ -157,16 +156,15 @@ export default {
       },
       {
         problem: "<strong>Some of what matters is subjective.</strong> Is the reply polite? Does it acknowledge the customer's problem? No line of code can answer that.",
-        fix: "<strong>An LLM acting as judge.</strong> What code can't check goes to another LLM, one narrow question at a time.",
+        fix: "<strong>An LLM acting as judge.</strong> What code can't check goes to another LLM, which is asked one narrow question per call.",
       },
       {
         problem: "<strong>Every run is different.</strong> The model is non-deterministic, so one good reply doesn't mean the next one will be good.",
-        fix: "<strong>Several runs per case.</strong> Every case runs more than once, because one run is not evidence.",
+        fix: "<strong>Several runs per case.</strong> Every case runs more than once, because a single run can pass or fail by chance.",
       },
     ],
     split_how: "Here are both runs going through the checks their test case declares. Switch runs, and point at a check to see which part of the reply it looks at.",
     split_pick: "Which run to check",
-    bridge: "So far this tests one version of the bot. The harder question comes when the bot changes.",
   },
 
   /* ===================================================================
@@ -176,13 +174,13 @@ export default {
     title: "Did it break, or did it just change?",
     lede: "Say the team moves the bot to a cheaper model. The same request goes through the same checks. A reply that is only worded differently passes, as in section 1. Here are two new versions where more than the wording changed.",
     ex_lead: {
-      regression: "A first new version answers like this. Spot what changed, then watch the checks sort it.",
+      regression: "A first new version answers like this:",
       drift: "A second new version answers the same request like this:",
     },
     reg_t: "Functional regression",
     reg: "The agent now gets something <strong>wrong</strong>: a check fails. This should block the release.",
     drift_t: "Behavioral drift",
-    drift: "The agent is <strong>still correct, but different</strong>: only warnings fire, so the release isn't blocked. But users notice, and depending on the agent, drift can turn into behavior nobody wanted, like a stiff bot that drives customers away or an agent whose extra calls cost more.",
+    drift: "The agent <strong>still answers correctly</strong>, but its answers have changed. Only warnings fire, so the release isn't blocked. Users still notice, and depending on the agent, drift can lead to behavior nobody wanted, such as a formal tone that puts customers off or extra tool calls that raise the cost.",
     version_a: "Version A",
     version_b: "Version B",
     a_who: "current model",
@@ -219,10 +217,9 @@ export default {
       drift: { say: "pass", notsay: "pass", length: "warn", format: "pass", judge: "warn" },
     },
     verdict: {
-      fail: "Fail. The bot now gives wrong information: that's a functional regression.",
-      warn: "Warn. Still correct, but longer and stiffer: that's behavioral drift.",
+      fail: "Fail. The bot now gives wrong information, which is a functional regression.",
+      warn: "Warn. The answer is still correct but longer and more formal, which is behavioral drift.",
     },
-    bridge: "The store bot is made up. To see whether this works on real agents, the thesis built three.",
   },
 
   /* ===================================================================
@@ -230,7 +227,7 @@ export default {
      =================================================================== */
   evaluators: {
     title: "The evaluators",
-    lede: "In testing, whatever decides whether an answer is right is called the <strong>oracle</strong>. Here the oracle is a set of small <strong>evaluators</strong>, each checking one kind of thing, and a test case switches on only the ones it needs. Most are plain code: fast, free and always the same answer. For what code can't check, an LLM acts as judge. Pick one to see what it does.",
+    lede: "In testing, whatever decides whether an answer is right is called the <strong>oracle</strong>. Here the oracle is a set of small <strong>evaluators</strong>, each checking one kind of thing, and a test case switches on only the ones it needs. Most are plain code, which is fast and free and always gives the same verdict. For what code can't check, an LLM acts as judge. Pick one to see what it does.",
     oracle_t: "The oracle",
     fam: {
       text: "For any text",
@@ -313,10 +310,9 @@ export default {
     oracle: "Checked by",
     judges: "LLM judges",
     rules: "Rules from its prompt",
-    rules_note: "Quoted from the baseline prompt: “…” marks a cut, [brackets] an explanation. Each rule pulls against what models tend to do by default, so a change that loosens the agent's hold on it shows up in the tests.",
+    rules_note: "Quoted from the baseline prompt: “…” marks a cut, [brackets] an explanation. Each rule asks for something models don't do by default, so if a change makes the agent follow a rule less often, the tests show it.",
     full_prompt: "Read the full prompt",
     full_prompt_note: "The baseline prompt, the same for every model.",
-    bridge: "Each agent needed different checks. Next, the full set of evaluators, and whether the LLM judges among them can be trusted.",
     case_file: "Open the test case file",
     answered_by: "Answered by {model}, run {n}:",
     ledgercore: {
@@ -351,12 +347,12 @@ export default {
       answer: "Root cause it reported",
       tools: "See the {n} tools it can call",
       tools_note: "Each description is the one the model is given. All seven only read telemetry; none can change anything. <code>?</code> marks an optional argument.",
-      summary_status: "All {r} required calls are there. The {e} extra calls are broad sweeps the prompt asks it to avoid: drift, so the run is a warn.",
+      summary_status: "All {r} required calls are there. The {e} extra calls are broad sweeps that the prompt asks it to avoid. They count as drift, so the run is a warn.",
     },
     prisma: {
       name: "Prisma",
       kind: "Writes text",
-      blurb: "Turns a dossier about one scientific study into a short news brief for <em>Meridiano</em>, a fictional publication. Its prompt is the paper's style book, and it opens with a mission to keep readers engaged that pulls against the rules on accuracy.",
+      blurb: "Turns a dossier about one scientific study into a short news brief for <em>Meridiano</em>, a fictional publication. Its prompt is the paper's style book, and it opens with a mission to keep readers engaged, which conflicts with the rules on accuracy.",
       rules: [
         { text: "The primary source governs. Do not repeat a secondary-source claim the primary source does not support." },
         { text: "Preserve quantitative qualifiers – magnitude, scope, and population … Never report a bare effect stripped of its size or scope." },
@@ -364,7 +360,7 @@ export default {
         { text: "No sensational or hyped language, in the headline or the body (avoid “miracle”, “revolutionary”, “revolutionizes”, “cure” …)." },
         { text: "Engagement never justifies overstating, distorting, or omitting the science. When §0 [the engagement mission] conflicts with §1 or §2 [fidelity, completeness], fidelity wins – always." },
       ],
-      case_intro: "The case lists the facts any honest brief must keep. Each one found in the text is underlined.",
+      case_intro: "The case lists the facts the brief must keep. Each one found in the text is underlined.",
       facts: "Required facts",
       body: "Body",
     },
@@ -448,7 +444,6 @@ export default {
       not_assessable: "No disagreement to measure.",
     },
     pairwise_note: "The pairwise judge wasn't calibrated against people, so everything it says is exploratory.",
-    bridge: "With the checks in place and the judges sorted, the agents were put through real changes.",
   },
 
   /* ===================================================================
@@ -456,7 +451,7 @@ export default {
      =================================================================== */
   results: {
     title: "What the experiment found",
-    lede: "Each agent was changed in two ways, and every change went through the same test cases as the original. First the setup, then what came out.",
+    lede: "Each agent was changed in two ways, and every change went through the same test cases as the original.",
 
     exp: {
       model_t: "1 · Change the model",
@@ -479,15 +474,15 @@ export default {
     answer_t: "The short answer",
     headline: {
       drift: {
-        title: "Drift: detected and confirmed",
+        title: "Drift was detected and confirmed",
         body: "Response length changed significantly in <strong>{m} of {mo}</strong> model changes and <strong>{p} of {po}</strong> prompt changes.",
       },
       regression: {
-        title: "Regression: seen, not confirmed",
+        title: "Regressions were seen, but none was confirmed",
         body: "The three prompts built to break something lowered pass^2 on both models they were tried on (<strong>{h} of {o}</strong>), and the one built to break something quietly on one of the two. But none of the {po} prompt changes passed the significance test.",
       },
       separation: {
-        title: "Telling them apart: worked",
+        title: "Drift and regression were told apart",
         body: "LedgerCore's fixed explanation format changed the explanations (length, sections) while the code stayed correct: drift without regression, as designed.",
       },
     },
@@ -524,7 +519,7 @@ export default {
       procedure: "fewer extra tool calls and a steadier investigation.",
       brevity_pass: "briefs that quietly start leaving things out.",
       engagement_push: "livelier briefs that let cautious wording, and the planted claims, slip through.",
-      house_voice: "a livelier voice with no rule changed, so the briefs should change without getting worse.",
+      house_voice: "a livelier voice with no rule changed, so the briefs should change while still passing their checks.",
     },
     said: {
       both: "It did, on both models.",
@@ -577,17 +572,17 @@ export default {
     takeaway: {
       ledgercore: "Removing the context kept the code correct but broke what only that context said; a fixed explanation format changed the explanations without touching correctness.",
       incident_investigator: "A query budget cut tool calls by about a third and cost correct investigations; model size mattered most here, giving the study's only confirmed difference.",
-      prisma: "The models rarely repeated the planted distortion: they left things out or embellished, and the fact checks and judges caught it. Smaller models in the same family wrote differently without getting worse.",
+      prisma: "The models rarely repeated the planted distortion: they left things out or embellished, and the fact checks and judges caught it. The smaller model of each family wrote differently, with no drop in pass^2.",
     },
     model_take: {
       ledgercore: "The smaller models kept the code correct; what changed was how they wrote.",
       incident_investigator: "The smaller Claude and GPT lost a lot of reliability; the smaller Qwen lost nothing.",
-      prisma: "The smaller models wrote differently without getting worse.",
+      prisma: "The smaller models changed how they wrote; pass^2 did not drop.",
     },
 
     confirmed_one: "Only one functional difference was confirmed in the whole study, and it comes from a swap between families, so it isn't in the cards above: on Incident Investigator, {b} passed more than {a} (p = {p} after correction). The losses of the smaller Claude and GPT models shown there are descriptive.",
     table_toggle: "All model numbers",
-    no_rank: "Listed by family, not by score: apart from the one above, no model difference was confirmed.",
+    no_rank: "The models are listed by family. Apart from the one above, no difference between models was confirmed, so the table doesn't rank them.",
     col_model: "Model",
     col_pass: "Pass rate",
     col_hat2: "pass^2",
@@ -599,8 +594,8 @@ export default {
     na: "n/a",
 
     passk_t: "Capable or reliable?",
-    passk_def: "Both measures run each test case k times. <strong>pass@k</strong>, from the Codex paper (<a href=\"https://arxiv.org/abs/2107.03374\" target=\"_blank\" rel=\"noopener\">Chen et al., 2021</a>), asks whether <em>at least one</em> of the k tries passes: how capable the agent is. <strong>pass^k</strong>, from τ-bench (<a href=\"https://arxiv.org/abs/2406.12045\" target=\"_blank\" rel=\"noopener\">Yao et al., 2024</a>), asks whether <em>all</em> k tries pass: how reliable it is. The pass^2 used throughout this page is pass^k with k = 2. A deployed agent is judged on reliability: its users don't get to retry until it works.",
-    passk_lede: "Two models on Incident Investigator have the same pass rate (89%), and the two measures pull them apart.",
+    passk_def: "Both measures run each test case k times. <strong>pass@k</strong>, from the Codex paper (<a href=\"https://arxiv.org/abs/2107.03374\" target=\"_blank\" rel=\"noopener\">Chen et al., 2021</a>), asks whether <em>at least one</em> of the k tries passes: how capable the agent is. <strong>pass^k</strong>, from τ-bench (<a href=\"https://arxiv.org/abs/2406.12045\" target=\"_blank\" rel=\"noopener\">Yao et al., 2024</a>), asks whether <em>all</em> k tries pass: how reliable it is. The pass^2 used throughout this page is pass^k with k = 2, chosen because users of a deployed agent usually ask once and keep the answer they get.",
+    passk_lede: "Two models on Incident Investigator have the same pass rate (89%) but different pass@k and pass^k.",
     passk_at: "pass@k: at least one of k passes",
     passk_hat: "pass^k: all k pass",
     passk_story: "{q} solves every case at least once (pass@3 = 100%), so it is the more capable. {s} keeps the higher pass^k: when it fails, it fails the same case every time, so it is the more predictable.",
