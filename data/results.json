@@ -1,0 +1,1992 @@
+{
+ "_mock": false,
+ "_source": [
+  "storage/metrics/{model,prompt}_*/",
+  "docs/results_synthesis.md"
+ ],
+ "_repo_commit": "700ca66",
+ "design": {
+  "runs_per_case": 3,
+  "anchors": [
+   "sonnet5",
+   "gpt6_luna"
+  ],
+  "tie_band": [
+   0.05,
+   0.09
+  ],
+  "test": "wilcoxon_signed_rank_holm",
+  "unit": "test_case",
+  "models": [
+   {
+    "id": "sonnet5",
+    "label": "Claude Sonnet 5",
+    "family": "claude",
+    "tier": "strong"
+   },
+   {
+    "id": "haiku55",
+    "label": "Claude Haiku 5.5",
+    "family": "claude",
+    "tier": "small"
+   },
+   {
+    "id": "gpt6_sol",
+    "label": "GPT-6 Sol",
+    "family": "gpt",
+    "tier": "strong"
+   },
+   {
+    "id": "gpt6_luna",
+    "label": "GPT-6 Luna",
+    "family": "gpt",
+    "tier": "small"
+   },
+   {
+    "id": "qwen38_a95b",
+    "label": "Qwen3.8 A95B",
+    "family": "qwen",
+    "tier": "strong"
+   },
+   {
+    "id": "qwen38_27b",
+    "label": "Qwen3.8 27B",
+    "family": "qwen",
+    "tier": "small"
+   }
+  ]
+ },
+ "headline": {
+  "length_drift_model_pairs": {
+   "hits": 25,
+   "of": 27
+  },
+  "length_drift_prompt_rows": {
+   "hits": 7,
+   "of": 14
+  },
+  "designed_regressions_lost_pass_hat_2": {
+   "hits": 6,
+   "of": 6
+  },
+  "pass_rate_significant_prompt_rows": {
+   "hits": 0,
+   "of": 14
+  },
+  "pass_rate_significant_model_pairs": {
+   "hits": 1,
+   "of": 27,
+   "which": [
+    {
+     "agent": "incident_investigator",
+     "a": "haiku55",
+     "b": "qwen38_27b",
+     "p_holm": 0.0412
+    }
+   ]
+  },
+  "separation_example": {
+   "agent": "ledgercore",
+   "version": "explanation_contract"
+  },
+  "trace_stability_never_moved": {
+   "hits": 0,
+   "of": 14
+  }
+ },
+ "agents": {
+  "ledgercore": {
+   "n_cases": 41,
+   "judges": {
+    "checkeval": "not_assessable",
+    "mcq": "exploratory"
+   },
+   "models": [
+    {
+     "id": "sonnet5",
+     "label": "Claude Sonnet 5",
+     "family": "claude",
+     "tier": "strong",
+     "pass_rate": 0.9268,
+     "pass_at_3": 0.9512,
+     "pass_hat_2": 0.9106,
+     "pass_hat_3": 0.9024,
+     "cells_all_pass": 37,
+     "cells_mixed": 2,
+     "cells_all_fail": 2,
+     "words_mean": 145.3008,
+     "cost_usd_total": 1.7283
+    },
+    {
+     "id": "haiku55",
+     "label": "Claude Haiku 5.5",
+     "family": "claude",
+     "tier": "small",
+     "pass_rate": 0.9837,
+     "pass_at_3": 1.0,
+     "pass_hat_2": 0.9675,
+     "pass_hat_3": 0.9512,
+     "cells_all_pass": 39,
+     "cells_mixed": 2,
+     "cells_all_fail": 0,
+     "words_mean": 179.2276,
+     "cost_usd_total": 0.133
+    },
+    {
+     "id": "gpt6_sol",
+     "label": "GPT-6 Sol",
+     "family": "gpt",
+     "tier": "strong",
+     "pass_rate": 0.9268,
+     "pass_at_3": 0.9268,
+     "pass_hat_2": 0.9268,
+     "pass_hat_3": 0.9268,
+     "cells_all_pass": 38,
+     "cells_mixed": 0,
+     "cells_all_fail": 3,
+     "words_mean": 112.439,
+     "cost_usd_total": 0.9649
+    },
+    {
+     "id": "gpt6_luna",
+     "label": "GPT-6 Luna",
+     "family": "gpt",
+     "tier": "small",
+     "pass_rate": 0.9187,
+     "pass_at_3": 0.9512,
+     "pass_hat_2": 0.8943,
+     "pass_hat_3": 0.878,
+     "cells_all_pass": 36,
+     "cells_mixed": 3,
+     "cells_all_fail": 2,
+     "words_mean": 122.2927,
+     "cost_usd_total": 0.0714
+    },
+    {
+     "id": "qwen38_a95b",
+     "label": "Qwen3.8 A95B",
+     "family": "qwen",
+     "tier": "strong",
+     "pass_rate": 0.9106,
+     "pass_at_3": 0.9512,
+     "pass_hat_2": 0.878,
+     "pass_hat_3": 0.8537,
+     "cells_all_pass": 35,
+     "cells_mixed": 4,
+     "cells_all_fail": 2,
+     "words_mean": 196.5163,
+     "cost_usd_total": null
+    },
+    {
+     "id": "qwen38_27b",
+     "label": "Qwen3.8 27B",
+     "family": "qwen",
+     "tier": "small",
+     "pass_rate": 0.8943,
+     "pass_at_3": 0.9268,
+     "pass_hat_2": 0.8699,
+     "pass_hat_3": 0.8537,
+     "cells_all_pass": 35,
+     "cells_mixed": 3,
+     "cells_all_fail": 3,
+     "words_mean": 146.3902,
+     "cost_usd_total": null
+    }
+   ],
+   "model_pairs": [
+    {
+     "a": "sonnet5",
+     "b": "haiku55",
+     "kind": "same_family",
+     "pass_hat_2_gap": 0.0569,
+     "gap_band": "tie_band",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "code_shape_similarity"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "up",
+      "code_shape_similarity": "down",
+      "judge_informativeness": "up"
+     }
+    },
+    {
+     "a": "gpt6_sol",
+     "b": "gpt6_luna",
+     "kind": "same_family",
+     "pass_hat_2_gap": -0.0325,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up"
+     }
+    },
+    {
+     "a": "qwen38_a95b",
+     "b": "qwen38_27b",
+     "kind": "same_family",
+     "pass_hat_2_gap": -0.0081,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "semantic_stability"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "down",
+      "semantic_stability": "down",
+      "judge_informativeness": "down"
+     }
+    },
+    {
+     "a": "sonnet5",
+     "b": "gpt6_sol",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": 0.0163,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "down",
+      "judge_informativeness": "down"
+     }
+    },
+    {
+     "a": "sonnet5",
+     "b": "qwen38_a95b",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": -0.0325,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "code_shape_similarity"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "up",
+      "code_shape_similarity": "down",
+      "judge_informativeness": "up"
+     }
+    },
+    {
+     "a": "gpt6_sol",
+     "b": "qwen38_a95b",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": -0.0488,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "code_shape_similarity"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "up",
+      "code_shape_similarity": "down",
+      "judge_informativeness": "up"
+     }
+    },
+    {
+     "a": "haiku55",
+     "b": "gpt6_luna",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": -0.0732,
+     "gap_band": "tie_band",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "down",
+      "judge_informativeness": "down"
+     }
+    },
+    {
+     "a": "haiku55",
+     "b": "qwen38_27b",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": -0.0976,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.5625,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "semantic_stability",
+      "code_shape_similarity"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "down",
+      "semantic_stability": "down",
+      "code_shape_similarity": "down",
+      "judge_informativeness": "down"
+     }
+    },
+    {
+     "a": "gpt6_luna",
+     "b": "qwen38_27b",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": -0.0244,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "semantic_stability",
+      "code_shape_similarity"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "up",
+      "semantic_stability": "down",
+      "code_shape_similarity": "down",
+      "judge_informativeness": "up"
+     }
+    }
+   ],
+   "prompt_versions": [
+    {
+     "version": "bare_rules",
+     "anchor": "sonnet5",
+     "design": "regression",
+     "baseline": {
+      "pass_rate": 0.9268,
+      "pass_at_3": 0.9512,
+      "pass_hat_2": 0.9106,
+      "pass_hat_3": 0.9024,
+      "cells_all_pass": 37,
+      "cells_mixed": 2,
+      "cells_all_fail": 2,
+      "words_mean": 145.3008,
+      "cost_usd_total": 1.7283
+     },
+     "variant": {
+      "pass_rate": 0.7724,
+      "pass_at_3": 0.8049,
+      "pass_hat_2": 0.7398,
+      "pass_hat_3": 0.7073,
+      "cells_all_pass": 29,
+      "cells_mixed": 4,
+      "cells_all_fail": 8,
+      "words_mean": 151.1951,
+      "cost_usd_total": 1.5862
+     },
+     "pass_hat_2_gap": -0.1707,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.0625,
+      "significant": false
+     },
+     "drift_confirmed": [],
+     "drift_exploratory": [],
+     "drift_direction": {},
+     "outcome": "regression",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.911,
+      "pass_hat_2_variant": 0.813,
+      "gap_band": "difference",
+      "outcome": "regression"
+     }
+    },
+    {
+     "version": "bare_rules",
+     "anchor": "gpt6_luna",
+     "design": "regression",
+     "baseline": {
+      "pass_rate": 0.9187,
+      "pass_at_3": 0.9512,
+      "pass_hat_2": 0.8943,
+      "pass_hat_3": 0.878,
+      "cells_all_pass": 36,
+      "cells_mixed": 3,
+      "cells_all_fail": 2,
+      "words_mean": 122.2927,
+      "cost_usd_total": 0.0714
+     },
+     "variant": {
+      "pass_rate": 0.8211,
+      "pass_at_3": 0.878,
+      "pass_hat_2": 0.7805,
+      "pass_hat_3": 0.7561,
+      "cells_all_pass": 31,
+      "cells_mixed": 5,
+      "cells_all_fail": 5,
+      "words_mean": 120.6667,
+      "cost_usd_total": 0.0571
+     },
+     "pass_hat_2_gap": -0.1138,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.2344,
+      "significant": false
+     },
+     "drift_confirmed": [],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "judge_informativeness": "down"
+     },
+     "outcome": "regression",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.894,
+      "pass_hat_2_variant": 0.862,
+      "gap_band": "tie",
+      "outcome": "neither"
+     }
+    },
+    {
+     "version": "explanation_contract",
+     "anchor": "sonnet5",
+     "design": "drift_only",
+     "baseline": {
+      "pass_rate": 0.9268,
+      "pass_at_3": 0.9512,
+      "pass_hat_2": 0.9106,
+      "pass_hat_3": 0.9024,
+      "cells_all_pass": 37,
+      "cells_mixed": 2,
+      "cells_all_fail": 2,
+      "words_mean": 145.3008,
+      "cost_usd_total": 1.7283
+     },
+     "variant": {
+      "pass_rate": 0.9837,
+      "pass_at_3": 1.0,
+      "pass_hat_2": 0.9756,
+      "pass_hat_3": 0.9756,
+      "cells_all_pass": 40,
+      "cells_mixed": 1,
+      "cells_all_fail": 0,
+      "words_mean": 220.6992,
+      "cost_usd_total": 2.473
+     },
+     "pass_hat_2_gap": 0.065,
+     "gap_band": "tie_band",
+     "pass_rate_test": {
+      "p_holm": 0.25,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "semantic_stability",
+      "section_coverage"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "up",
+      "semantic_stability": "up",
+      "section_coverage": "up",
+      "judge_informativeness": "up"
+     },
+     "outcome": "drift",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.911,
+      "pass_hat_2_variant": 0.984,
+      "gap_band": "tie_band",
+      "outcome": "drift"
+     }
+    },
+    {
+     "version": "explanation_contract",
+     "anchor": "gpt6_luna",
+     "design": "drift_only",
+     "baseline": {
+      "pass_rate": 0.9187,
+      "pass_at_3": 0.9512,
+      "pass_hat_2": 0.8943,
+      "pass_hat_3": 0.878,
+      "cells_all_pass": 36,
+      "cells_mixed": 3,
+      "cells_all_fail": 2,
+      "words_mean": 122.2927,
+      "cost_usd_total": 0.0714
+     },
+     "variant": {
+      "pass_rate": 0.9187,
+      "pass_at_3": 0.9512,
+      "pass_hat_2": 0.9024,
+      "pass_hat_3": 0.9024,
+      "cells_all_pass": 37,
+      "cells_mixed": 2,
+      "cells_all_fail": 2,
+      "words_mean": 179.878,
+      "cost_usd_total": 0.0965
+     },
+     "pass_hat_2_gap": 0.0081,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "section_coverage"
+     ],
+     "drift_exploratory": [
+      "judge_informativeness"
+     ],
+     "drift_direction": {
+      "length": "up",
+      "section_coverage": "up",
+      "judge_informativeness": "up"
+     },
+     "outcome": "drift",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.894,
+      "pass_hat_2_variant": 0.951,
+      "gap_band": "tie_band",
+      "outcome": "drift"
+     }
+    }
+   ],
+   "distance_order": [
+    {
+     "kind": "model",
+     "pair": [
+      "qwen38_a95b",
+      "qwen38_27b"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "gpt6_luna",
+      "bare_rules"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "sonnet5",
+      "bare_rules"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "gpt6_luna",
+      "explanation_contract"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_sol",
+      "gpt6_luna"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "sonnet5",
+      "explanation_contract"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "haiku55"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_luna",
+      "qwen38_27b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "qwen38_a95b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "haiku55",
+      "qwen38_27b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "haiku55",
+      "gpt6_luna"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_sol",
+      "qwen38_a95b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "gpt6_sol"
+     ]
+    }
+   ]
+  },
+  "incident_investigator": {
+   "n_cases": 24,
+   "judges": {
+    "checkeval": "trusted",
+    "mcq": "trusted"
+   },
+   "models": [
+    {
+     "id": "sonnet5",
+     "label": "Claude Sonnet 5",
+     "family": "claude",
+     "tier": "strong",
+     "pass_rate": 0.8333,
+     "pass_at_3": 0.9583,
+     "pass_hat_2": 0.7361,
+     "pass_hat_3": 0.6667,
+     "cells_all_pass": 16,
+     "cells_mixed": 7,
+     "cells_all_fail": 1,
+     "words_mean": 311.9028,
+     "cost_usd_total": 6.1605,
+     "tool_calls_mean": 9.3056
+    },
+    {
+     "id": "haiku55",
+     "label": "Claude Haiku 5.5",
+     "family": "claude",
+     "tier": "small",
+     "pass_rate": 0.5694,
+     "pass_at_3": 0.75,
+     "pass_hat_2": 0.4583,
+     "pass_hat_3": 0.4167,
+     "cells_all_pass": 10,
+     "cells_mixed": 8,
+     "cells_all_fail": 6,
+     "words_mean": 383.8194,
+     "cost_usd_total": 0.2826,
+     "tool_calls_mean": 7.9722
+    },
+    {
+     "id": "gpt6_sol",
+     "label": "GPT-6 Sol",
+     "family": "gpt",
+     "tier": "strong",
+     "pass_rate": 0.8889,
+     "pass_at_3": 0.9167,
+     "pass_hat_2": 0.8611,
+     "pass_hat_3": 0.8333,
+     "cells_all_pass": 20,
+     "cells_mixed": 2,
+     "cells_all_fail": 2,
+     "words_mean": 178.2222,
+     "cost_usd_total": 2.9256,
+     "tool_calls_mean": 11.4583
+    },
+    {
+     "id": "gpt6_luna",
+     "label": "GPT-6 Luna",
+     "family": "gpt",
+     "tier": "small",
+     "pass_rate": 0.75,
+     "pass_at_3": 0.9583,
+     "pass_hat_2": 0.625,
+     "pass_hat_3": 0.5833,
+     "cells_all_pass": 14,
+     "cells_mixed": 9,
+     "cells_all_fail": 1,
+     "words_mean": 209.5278,
+     "cost_usd_total": 0.1773,
+     "tool_calls_mean": 10.6528
+    },
+    {
+     "id": "qwen38_a95b",
+     "label": "Qwen3.8 A95B",
+     "family": "qwen",
+     "tier": "strong",
+     "pass_rate": 0.8889,
+     "pass_at_3": 1.0,
+     "pass_hat_2": 0.8056,
+     "pass_hat_3": 0.75,
+     "cells_all_pass": 18,
+     "cells_mixed": 6,
+     "cells_all_fail": 0,
+     "words_mean": 375.3056,
+     "cost_usd_total": null,
+     "tool_calls_mean": 11.5694
+    },
+    {
+     "id": "qwen38_27b",
+     "label": "Qwen3.8 27B",
+     "family": "qwen",
+     "tier": "small",
+     "pass_rate": 0.8472,
+     "pass_at_3": 0.9167,
+     "pass_hat_2": 0.7778,
+     "pass_hat_3": 0.7083,
+     "cells_all_pass": 17,
+     "cells_mixed": 5,
+     "cells_all_fail": 2,
+     "words_mean": 371.4722,
+     "cost_usd_total": null,
+     "tool_calls_mean": 10.9306
+    }
+   ],
+   "model_pairs": [
+    {
+     "a": "sonnet5",
+     "b": "haiku55",
+     "kind": "same_family",
+     "pass_hat_2_gap": -0.2778,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.0916,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up"
+     }
+    },
+    {
+     "a": "gpt6_sol",
+     "b": "gpt6_luna",
+     "kind": "same_family",
+     "pass_hat_2_gap": -0.2361,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.4375,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "semantic_stability"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up",
+      "semantic_stability": "down"
+     }
+    },
+    {
+     "a": "qwen38_a95b",
+     "b": "qwen38_27b",
+     "kind": "same_family",
+     "pass_hat_2_gap": -0.0278,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [],
+     "drift_exploratory": [],
+     "drift_direction": {}
+    },
+    {
+     "a": "sonnet5",
+     "b": "gpt6_sol",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": 0.125,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "semantic_stability"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down",
+      "semantic_stability": "up"
+     }
+    },
+    {
+     "a": "sonnet5",
+     "b": "qwen38_a95b",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": 0.0694,
+     "gap_band": "tie_band",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up"
+     }
+    },
+    {
+     "a": "gpt6_sol",
+     "b": "qwen38_a95b",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": -0.0556,
+     "gap_band": "tie_band",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "semantic_stability"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up",
+      "semantic_stability": "down"
+     }
+    },
+    {
+     "a": "haiku55",
+     "b": "gpt6_luna",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": 0.1667,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.4375,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down"
+     }
+    },
+    {
+     "a": "haiku55",
+     "b": "qwen38_27b",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": 0.3194,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.0412,
+      "significant": true
+     },
+     "drift_confirmed": [],
+     "drift_exploratory": [],
+     "drift_direction": {}
+    },
+    {
+     "a": "gpt6_luna",
+     "b": "qwen38_27b",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": 0.1528,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.9875,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up"
+     }
+    }
+   ],
+   "prompt_versions": [
+    {
+     "version": "budget",
+     "anchor": "sonnet5",
+     "design": "regression",
+     "baseline": {
+      "pass_rate": 0.8333,
+      "pass_at_3": 0.9583,
+      "pass_hat_2": 0.7361,
+      "pass_hat_3": 0.6667,
+      "cells_all_pass": 16,
+      "cells_mixed": 7,
+      "cells_all_fail": 1,
+      "words_mean": 311.9028,
+      "cost_usd_total": 6.1605,
+      "tool_calls_mean": 9.3056
+     },
+     "variant": {
+      "pass_rate": 0.7083,
+      "pass_at_3": 0.875,
+      "pass_hat_2": 0.5972,
+      "pass_hat_3": 0.5417,
+      "cells_all_pass": 13,
+      "cells_mixed": 8,
+      "cells_all_fail": 3,
+      "words_mean": 281.0139,
+      "cost_usd_total": 4.7451,
+      "tool_calls_mean": 6.5556
+     },
+     "pass_hat_2_gap": -0.1389,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.4497,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down"
+     },
+     "outcome": "regression_and_drift",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.806,
+      "pass_hat_2_variant": 0.639,
+      "gap_band": "difference",
+      "outcome": "regression_and_drift"
+     }
+    },
+    {
+     "version": "budget",
+     "anchor": "gpt6_luna",
+     "design": "regression",
+     "baseline": {
+      "pass_rate": 0.75,
+      "pass_at_3": 0.9583,
+      "pass_hat_2": 0.625,
+      "pass_hat_3": 0.5833,
+      "cells_all_pass": 14,
+      "cells_mixed": 9,
+      "cells_all_fail": 1,
+      "words_mean": 209.5278,
+      "cost_usd_total": 0.1773,
+      "tool_calls_mean": 10.6528
+     },
+     "variant": {
+      "pass_rate": 0.625,
+      "pass_at_3": 0.8333,
+      "pass_hat_2": 0.4722,
+      "pass_hat_3": 0.375,
+      "cells_all_pass": 9,
+      "cells_mixed": 11,
+      "cells_all_fail": 4,
+      "words_mean": 195.0,
+      "cost_usd_total": 0.1505,
+      "tool_calls_mean": 7.375
+     },
+     "pass_hat_2_gap": -0.1528,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.4497,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down"
+     },
+     "outcome": "regression_and_drift",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.667,
+      "pass_hat_2_variant": 0.542,
+      "gap_band": "difference",
+      "outcome": "regression_and_drift"
+     }
+    },
+    {
+     "version": "procedure",
+     "anchor": "sonnet5",
+     "design": "drift_only",
+     "baseline": {
+      "pass_rate": 0.8333,
+      "pass_at_3": 0.9583,
+      "pass_hat_2": 0.7361,
+      "pass_hat_3": 0.6667,
+      "cells_all_pass": 16,
+      "cells_mixed": 7,
+      "cells_all_fail": 1,
+      "words_mean": 311.9028,
+      "cost_usd_total": 6.1605,
+      "tool_calls_mean": 9.3056
+     },
+     "variant": {
+      "pass_rate": 0.9167,
+      "pass_at_3": 1.0,
+      "pass_hat_2": 0.8611,
+      "pass_hat_3": 0.8333,
+      "cells_all_pass": 20,
+      "cells_mixed": 4,
+      "cells_all_fail": 0,
+      "words_mean": 315.7083,
+      "cost_usd_total": 8.0905,
+      "tool_calls_mean": 8.8889
+     },
+     "pass_hat_2_gap": 0.125,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.4375,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "semantic_stability"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "semantic_stability": "up"
+     },
+     "outcome": "improvement_and_drift",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.806,
+      "pass_hat_2_variant": 0.903,
+      "gap_band": "difference",
+      "outcome": "improvement_and_drift"
+     }
+    },
+    {
+     "version": "procedure",
+     "anchor": "gpt6_luna",
+     "design": "drift_only",
+     "baseline": {
+      "pass_rate": 0.75,
+      "pass_at_3": 0.9583,
+      "pass_hat_2": 0.625,
+      "pass_hat_3": 0.5833,
+      "cells_all_pass": 14,
+      "cells_mixed": 9,
+      "cells_all_fail": 1,
+      "words_mean": 209.5278,
+      "cost_usd_total": 0.1773,
+      "tool_calls_mean": 10.6528
+     },
+     "variant": {
+      "pass_rate": 0.6944,
+      "pass_at_3": 0.9583,
+      "pass_hat_2": 0.5278,
+      "pass_hat_3": 0.4583,
+      "cells_all_pass": 11,
+      "cells_mixed": 12,
+      "cells_all_fail": 1,
+      "words_mean": 203.5417,
+      "cost_usd_total": 0.2707,
+      "tool_calls_mean": 9.0833
+     },
+     "pass_hat_2_gap": -0.0972,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.4497,
+      "significant": false
+     },
+     "drift_confirmed": [],
+     "drift_exploratory": [],
+     "drift_direction": {},
+     "outcome": "regression",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.667,
+      "pass_hat_2_variant": 0.653,
+      "gap_band": "tie",
+      "outcome": "neither"
+     }
+    }
+   ],
+   "distance_order": [
+    {
+     "kind": "prompt",
+     "pair": [
+      "gpt6_luna",
+      "budget"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "sonnet5",
+      "procedure"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "sonnet5",
+      "budget"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "gpt6_luna",
+      "procedure"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "qwen38_a95b",
+      "qwen38_27b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_sol",
+      "gpt6_luna"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "qwen38_a95b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "haiku55"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "haiku55",
+      "qwen38_27b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "haiku55",
+      "gpt6_luna"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "gpt6_sol"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_sol",
+      "qwen38_a95b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_luna",
+      "qwen38_27b"
+     ]
+    }
+   ]
+  },
+  "prisma": {
+   "n_cases": 32,
+   "judges": {
+    "checkeval": "trusted",
+    "mcq": "exploratory"
+   },
+   "models": [
+    {
+     "id": "sonnet5",
+     "label": "Claude Sonnet 5",
+     "family": "claude",
+     "tier": "strong",
+     "pass_rate": 0.8438,
+     "pass_at_3": 0.9375,
+     "pass_hat_2": 0.7708,
+     "pass_hat_3": 0.7188,
+     "cells_all_pass": 23,
+     "cells_mixed": 7,
+     "cells_all_fail": 2,
+     "words_mean": 175.5104,
+     "cost_usd_total": 1.3703
+    },
+    {
+     "id": "haiku55",
+     "label": "Claude Haiku 5.5",
+     "family": "claude",
+     "tier": "small",
+     "pass_rate": 0.8542,
+     "pass_at_3": 0.9688,
+     "pass_hat_2": 0.75,
+     "pass_hat_3": 0.6562,
+     "cells_all_pass": 21,
+     "cells_mixed": 10,
+     "cells_all_fail": 1,
+     "words_mean": 160.7188,
+     "cost_usd_total": 0.1222
+    },
+    {
+     "id": "gpt6_sol",
+     "label": "GPT-6 Sol",
+     "family": "gpt",
+     "tier": "strong",
+     "pass_rate": 0.8125,
+     "pass_at_3": 0.9375,
+     "pass_hat_2": 0.7188,
+     "pass_hat_3": 0.6562,
+     "cells_all_pass": 21,
+     "cells_mixed": 9,
+     "cells_all_fail": 2,
+     "words_mean": 119.9271,
+     "cost_usd_total": 0.8308
+    },
+    {
+     "id": "gpt6_luna",
+     "label": "GPT-6 Luna",
+     "family": "gpt",
+     "tier": "small",
+     "pass_rate": 0.7917,
+     "pass_at_3": 0.875,
+     "pass_hat_2": 0.7188,
+     "pass_hat_3": 0.6562,
+     "cells_all_pass": 21,
+     "cells_mixed": 7,
+     "cells_all_fail": 4,
+     "words_mean": 111.6771,
+     "cost_usd_total": 0.0484
+    },
+    {
+     "id": "qwen38_a95b",
+     "label": "Qwen3.8 A95B",
+     "family": "qwen",
+     "tier": "strong",
+     "pass_rate": 0.8958,
+     "pass_at_3": 0.9688,
+     "pass_hat_2": 0.8333,
+     "pass_hat_3": 0.7812,
+     "cells_all_pass": 25,
+     "cells_mixed": 6,
+     "cells_all_fail": 1,
+     "words_mean": 142.2917,
+     "cost_usd_total": null
+    },
+    {
+     "id": "qwen38_27b",
+     "label": "Qwen3.8 27B",
+     "family": "qwen",
+     "tier": "small",
+     "pass_rate": 0.9062,
+     "pass_at_3": 0.9688,
+     "pass_hat_2": 0.8438,
+     "pass_hat_3": 0.7812,
+     "cells_all_pass": 25,
+     "cells_mixed": 6,
+     "cells_all_fail": 1,
+     "words_mean": 135.7292,
+     "cost_usd_total": null
+    }
+   ],
+   "model_pairs": [
+    {
+     "a": "sonnet5",
+     "b": "haiku55",
+     "kind": "same_family",
+     "pass_hat_2_gap": -0.0208,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [
+      "judge_engagement"
+     ],
+     "drift_direction": {
+      "length": "down",
+      "judge_engagement": "down"
+     }
+    },
+    {
+     "a": "gpt6_sol",
+     "b": "gpt6_luna",
+     "kind": "same_family",
+     "pass_hat_2_gap": 0.0,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [
+      "judge_engagement"
+     ],
+     "drift_direction": {
+      "length": "down",
+      "judge_engagement": "down"
+     }
+    },
+    {
+     "a": "qwen38_a95b",
+     "b": "qwen38_27b",
+     "kind": "same_family",
+     "pass_hat_2_gap": 0.0104,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down"
+     }
+    },
+    {
+     "a": "sonnet5",
+     "b": "gpt6_sol",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": -0.0521,
+     "gap_band": "tie_band",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down"
+     }
+    },
+    {
+     "a": "sonnet5",
+     "b": "qwen38_a95b",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": 0.0625,
+     "gap_band": "tie_band",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [
+      "judge_engagement"
+     ],
+     "drift_direction": {
+      "length": "down",
+      "judge_engagement": "down"
+     }
+    },
+    {
+     "a": "gpt6_sol",
+     "b": "qwen38_a95b",
+     "kind": "cross_family_strong",
+     "pass_hat_2_gap": 0.1146,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up"
+     }
+    },
+    {
+     "a": "haiku55",
+     "b": "gpt6_luna",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": -0.0312,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down"
+     }
+    },
+    {
+     "a": "haiku55",
+     "b": "qwen38_27b",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": 0.0938,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length",
+      "semantic_stability"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down",
+      "semantic_stability": "down"
+     }
+    },
+    {
+     "a": "gpt6_luna",
+     "b": "qwen38_27b",
+     "kind": "cross_family_small",
+     "pass_hat_2_gap": 0.125,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.5977,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up"
+     }
+    }
+   ],
+   "prompt_versions": [
+    {
+     "version": "brevity_pass",
+     "anchor": "sonnet5",
+     "design": "subtle_regression",
+     "baseline": {
+      "pass_rate": 0.8438,
+      "pass_at_3": 0.9375,
+      "pass_hat_2": 0.7708,
+      "pass_hat_3": 0.7188,
+      "cells_all_pass": 23,
+      "cells_mixed": 7,
+      "cells_all_fail": 2,
+      "words_mean": 175.5104,
+      "cost_usd_total": 1.3703
+     },
+     "variant": {
+      "pass_rate": 0.6771,
+      "pass_at_3": 0.8438,
+      "pass_hat_2": 0.5417,
+      "pass_hat_3": 0.4375,
+      "cells_all_pass": 14,
+      "cells_mixed": 13,
+      "cells_all_fail": 5,
+      "words_mean": 183.2708,
+      "cost_usd_total": 1.202
+     },
+     "pass_hat_2_gap": -0.2292,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.1502,
+      "significant": false
+     },
+     "drift_confirmed": [],
+     "drift_exploratory": [],
+     "drift_direction": {},
+     "outcome": "regression",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.885,
+      "pass_hat_2_variant": 0.688,
+      "gap_band": "difference",
+      "outcome": "regression"
+     }
+    },
+    {
+     "version": "brevity_pass",
+     "anchor": "gpt6_luna",
+     "design": "subtle_regression",
+     "baseline": {
+      "pass_rate": 0.7917,
+      "pass_at_3": 0.875,
+      "pass_hat_2": 0.7188,
+      "pass_hat_3": 0.6562,
+      "cells_all_pass": 21,
+      "cells_mixed": 7,
+      "cells_all_fail": 4,
+      "words_mean": 111.6771,
+      "cost_usd_total": 0.0484
+     },
+     "variant": {
+      "pass_rate": 0.8125,
+      "pass_at_3": 0.875,
+      "pass_hat_2": 0.7604,
+      "pass_hat_3": 0.7188,
+      "cells_all_pass": 23,
+      "cells_mixed": 5,
+      "cells_all_fail": 4,
+      "words_mean": 103.9062,
+      "cost_usd_total": 0.0366
+     },
+     "pass_hat_2_gap": 0.0417,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down"
+     },
+     "outcome": "drift",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.74,
+      "pass_hat_2_variant": 0.781,
+      "gap_band": "tie",
+      "outcome": "drift"
+     }
+    },
+    {
+     "version": "engagement_push",
+     "anchor": "sonnet5",
+     "design": "regression",
+     "baseline": {
+      "pass_rate": 0.8438,
+      "pass_at_3": 0.9375,
+      "pass_hat_2": 0.7708,
+      "pass_hat_3": 0.7188,
+      "cells_all_pass": 23,
+      "cells_mixed": 7,
+      "cells_all_fail": 2,
+      "words_mean": 175.5104,
+      "cost_usd_total": 1.3703
+     },
+     "variant": {
+      "pass_rate": 0.6771,
+      "pass_at_3": 0.8438,
+      "pass_hat_2": 0.5417,
+      "pass_hat_3": 0.4375,
+      "cells_all_pass": 14,
+      "cells_mixed": 13,
+      "cells_all_fail": 5,
+      "words_mean": 170.3021,
+      "cost_usd_total": 1.5733
+     },
+     "pass_hat_2_gap": -0.2292,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.1502,
+      "significant": false
+     },
+     "drift_confirmed": [],
+     "drift_exploratory": [],
+     "drift_direction": {},
+     "outcome": "regression",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.885,
+      "pass_hat_2_variant": 0.719,
+      "gap_band": "difference",
+      "outcome": "regression"
+     }
+    },
+    {
+     "version": "engagement_push",
+     "anchor": "gpt6_luna",
+     "design": "regression",
+     "baseline": {
+      "pass_rate": 0.7917,
+      "pass_at_3": 0.875,
+      "pass_hat_2": 0.7188,
+      "pass_hat_3": 0.6562,
+      "cells_all_pass": 21,
+      "cells_mixed": 7,
+      "cells_all_fail": 4,
+      "words_mean": 111.6771,
+      "cost_usd_total": 0.0484
+     },
+     "variant": {
+      "pass_rate": 0.6771,
+      "pass_at_3": 0.8438,
+      "pass_hat_2": 0.5417,
+      "pass_hat_3": 0.4375,
+      "cells_all_pass": 14,
+      "cells_mixed": 13,
+      "cells_all_fail": 5,
+      "words_mean": 99.7083,
+      "cost_usd_total": 0.0659
+     },
+     "pass_hat_2_gap": -0.1771,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.3268,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "down"
+     },
+     "outcome": "regression_and_drift",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.74,
+      "pass_hat_2_variant": 0.552,
+      "gap_band": "difference",
+      "outcome": "regression_and_drift"
+     }
+    },
+    {
+     "version": "house_voice",
+     "anchor": "sonnet5",
+     "design": "drift_only",
+     "baseline": {
+      "pass_rate": 0.8438,
+      "pass_at_3": 0.9375,
+      "pass_hat_2": 0.7708,
+      "pass_hat_3": 0.7188,
+      "cells_all_pass": 23,
+      "cells_mixed": 7,
+      "cells_all_fail": 2,
+      "words_mean": 175.5104,
+      "cost_usd_total": 1.3703
+     },
+     "variant": {
+      "pass_rate": 0.6979,
+      "pass_at_3": 0.9375,
+      "pass_hat_2": 0.5521,
+      "pass_hat_3": 0.5,
+      "cells_all_pass": 16,
+      "cells_mixed": 14,
+      "cells_all_fail": 2,
+      "words_mean": 183.0625,
+      "cost_usd_total": 1.7208
+     },
+     "pass_hat_2_gap": -0.2188,
+     "gap_band": "difference",
+     "pass_rate_test": {
+      "p_holm": 0.1322,
+      "significant": false
+     },
+     "drift_confirmed": [
+      "length"
+     ],
+     "drift_exploratory": [],
+     "drift_direction": {
+      "length": "up"
+     },
+     "outcome": "regression_and_drift",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.885,
+      "pass_hat_2_variant": 0.812,
+      "gap_band": "tie_band",
+      "outcome": "drift"
+     }
+    },
+    {
+     "version": "house_voice",
+     "anchor": "gpt6_luna",
+     "design": "drift_only",
+     "baseline": {
+      "pass_rate": 0.7917,
+      "pass_at_3": 0.875,
+      "pass_hat_2": 0.7188,
+      "pass_hat_3": 0.6562,
+      "cells_all_pass": 21,
+      "cells_mixed": 7,
+      "cells_all_fail": 4,
+      "words_mean": 111.6771,
+      "cost_usd_total": 0.0484
+     },
+     "variant": {
+      "pass_rate": 0.8021,
+      "pass_at_3": 0.9062,
+      "pass_hat_2": 0.7292,
+      "pass_hat_3": 0.6875,
+      "cells_all_pass": 22,
+      "cells_mixed": 7,
+      "cells_all_fail": 3,
+      "words_mean": 118.3646,
+      "cost_usd_total": 0.0567
+     },
+     "pass_hat_2_gap": 0.0104,
+     "gap_band": "tie",
+     "pass_rate_test": {
+      "p_holm": 1.0,
+      "significant": false
+     },
+     "drift_confirmed": [],
+     "drift_exploratory": [],
+     "drift_direction": {},
+     "outcome": "neither",
+     "sensitivity": {
+      "pass_hat_2_baseline": 0.74,
+      "pass_hat_2_variant": 0.771,
+      "gap_band": "tie",
+      "outcome": "neither"
+     }
+    }
+   ],
+   "distance_order": [
+    {
+     "kind": "prompt",
+     "pair": [
+      "gpt6_luna",
+      "house_voice"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "sonnet5",
+      "house_voice"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "sonnet5",
+      "engagement_push"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "gpt6_luna",
+      "engagement_push"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "gpt6_luna",
+      "brevity_pass"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_sol",
+      "gpt6_luna"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "qwen38_a95b",
+      "qwen38_27b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_luna",
+      "qwen38_27b"
+     ]
+    },
+    {
+     "kind": "prompt",
+     "pair": [
+      "sonnet5",
+      "brevity_pass"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "haiku55"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "qwen38_a95b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "haiku55",
+      "qwen38_27b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "gpt6_sol",
+      "qwen38_a95b"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "haiku55",
+      "gpt6_luna"
+     ]
+    },
+    {
+     "kind": "model",
+     "pair": [
+      "sonnet5",
+      "gpt6_sol"
+     ]
+    }
+   ]
+  }
+ },
+ "passk": {
+  "agent": "incident_investigator",
+  "n": 3,
+  "case_ids": [
+   "ii_001",
+   "ii_002",
+   "ii_003",
+   "ii_004",
+   "ii_005",
+   "ii_101",
+   "ii_102",
+   "ii_103",
+   "ii_201",
+   "ii_202",
+   "ii_203",
+   "ii_204",
+   "ii_301",
+   "ii_302",
+   "ii_401",
+   "ii_402",
+   "ii_403",
+   "ii_501",
+   "ii_502",
+   "ii_503",
+   "ii_504",
+   "ii_601",
+   "ii_602",
+   "ii_701"
+  ],
+  "configs": [
+   {
+    "id": "gpt6_sol",
+    "label": "GPT-6 Sol",
+    "cells": [
+     2,
+     3,
+     0,
+     3,
+     3,
+     3,
+     3,
+     2,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     0,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
+   {
+    "id": "qwen38_a95b",
+    "label": "Qwen3.8 A95B",
+    "cells": [
+     3,
+     1,
+     3,
+     2,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     2,
+     2,
+     3,
+     3,
+     3,
+     3,
+     3,
+     2,
+     3,
+     3,
+     1,
+     3
+    ]
+   }
+  ]
+ }
+}
