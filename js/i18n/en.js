@@ -229,7 +229,7 @@ export default {
     title: "How do you test an AI agent that never answers the same way twice?",
     lede: "This thesis asks whether automated tests can tell an AI agent that broke from one that only changed, after its model or prompt is swapped.",
     context: "Companies build products on top of large language models (LLMs): support bots, coding assistants, writing tools. These products are called <em>agents</em>. Whenever a team swaps the model behind an agent or edits its instructions (its <em>prompt</em>), it has to check that the agent still works.",
-    example_intro: "Take a store's support bot. A customer asks about a return. Someone on the team writes down the answer they expect, and then we run the same request:",
+    example_intro: "Take a store's support bot. A customer asks about a return. Someone on the development team writes down the answer they expect, and then we run the same request:",
     reference_t: "Reference answer",
     reference_who: "written by the development team",
     why_differ: "<strong>Why does every run differ?</strong> An LLM writes one word at a time and picks each with a bit of randomness (it is <em>non-deterministic</em>), so the same request gets a new wording every time, even when nothing about the bot changed.",
@@ -242,16 +242,16 @@ export default {
     pairs_new_t: "What can be done",
     pairs: [
       {
-        old: "Compares the reply with one answer.",
+        old: "Compares the reply it got with one right answer.",
         problem: "There is no single right answer.",
         fix_t: "Many small checks.",
         fix: "Facts it must state, things it must never say, a word limit, a format.",
       },
       {
         old: "Can't tell if the tone is right.",
-        problem: "Some of what matters is subjective.",
+        problem: "Subjective qualities matter in natural language.",
         fix_t: "An LLM acting as judge,",
-        fix: "asked one narrow question per call.",
+        fix: "asked questions about aspects of the reply.",
       },
       {
         old: "Runs once.",
@@ -276,7 +276,7 @@ export default {
     reg_t: "Functional regression",
     reg: "The agent now gets something <strong>wrong</strong>: a check fails. This should block the release.",
     drift_t: "Behavioral drift",
-    drift: "The agent <strong>still answers correctly</strong>, but its answers have changed. Only warnings fire, so the release isn't blocked. Users still notice, and depending on the agent, drift can lead to behavior nobody wanted, such as a formal tone that puts customers off or extra tool calls that raise the cost.",
+    drift: "The agent <strong>still answers correctly</strong>, but its answers have changed. Only warnings fire, so the release isn't blocked. Users still notice, and depending on the agent, drift can lead to behavior that isn't ideal.",
     version_a: "Version A",
     a_who: "current model",
     machine_label: "Its checks",
@@ -408,7 +408,7 @@ export default {
      =================================================================== */
   agents: {
     title: "Three agents to test it on",
-    lede: "Each agent does a different kind of work, so each needs different checks. All three live in fictional worlds built so that the right answer is always known. Pick an agent to see the rules its prompt sets and one of its test cases, with a real response.",
+    lede: "Each agent does a different kind of work, so each needs different checks. All three live in fictional worlds built so that the right answer is always known. Pick an agent to see the rules its prompt sets and one of its test cases, with real runs.",
     tabs_label: "The three agents",
     tab_sub: "{kind}, {n} test cases",
     oracle: "Checked by",
@@ -438,7 +438,7 @@ export default {
     incident_investigator: {
       name: "Incident Investigator",
       kind: "Uses tools",
-      blurb: "Investigates outages on Nimbus, a simulated cloud platform, by querying metrics, logs and deployments until it can name a root cause. Its access is read-only: it “cannot restart, roll back, scale, or modify anything”, only recommend.",
+      blurb: "Investigates outages on Nimbus, a simulated cloud platform, by querying metrics, logs and deployments until it can name a root cause. Its tools are read-only: it “cannot restart, roll back, scale, or modify anything”, only recommend.",
       rules: [
         { text: "Correlate symptom onset with metrics, logs, deployment history and dependency relationships before naming a cause." },
         { text: "Treat reporter notes and user assumptions as hypotheses, not facts." },
@@ -446,12 +446,12 @@ export default {
         { text: "<code>ruled_out</code> must list every candidate cause you investigated and rejected … each with the evidence that eliminated it." },
         { text: "Telemetry queries are costly: prefer targeted services and time windows over broad sweeps, and do not repeat calls you have already made." },
       ],
-      case_intro: "The case lists the calls a sound investigation must make, in any order, and what the answer must name.",
+      case_intro: "The case lists the calls a sound investigation must make, in any order, and what the answer must contain.",
       required: "required",
       extra: "extra",
       answer: "Root cause it reported",
       tools: "See the {n} tools it can call",
-      tools_note: "Each description is the one the model is given. All seven only read telemetry; none can change anything. <code>?</code> marks an optional argument.",
+      tools_note: "Each tool description is the one the model is given. <code>?</code> marks an optional argument.",
       summary_status: "All {r} required calls are there. The {e} extra calls are broad sweeps that the prompt asks it to avoid. They count as drift, so the run is a warn.",
     },
     prisma: {
@@ -492,8 +492,8 @@ export default {
      =================================================================== */
   calib: {
     title: "Can the judges be trusted?",
-    lede: "A judge is an LLM too, so it can be wrong. Before its verdicts count as test results, it has to be compared with people.",
-    how: "The judge and {people} people answered the same questions about the same agent responses. Half of the responses ({lc} for LedgerCore, {ii} for Incident Investigator, {pr} for Prisma) were used to adjust the judge's instructions; the other half, the same size, was held back and used once, to measure it. A judge is <strong>trusted</strong> if, on the held-back half, it agrees with the people at least as well as a typical person agrees with the others (the alternative annotator test, <a href=\"https://arxiv.org/abs/2501.10970\" target=\"_blank\" rel=\"noopener\">Calderon et al., 2025</a>).",
+    lede: "A judge is an LLM too, so it can be wrong. Before its verdicts count as test results, it has to be tested and compared with people.",
+    how: "For the thesis, the judge and {people} people answered the same questions about the same agent responses. Half of the responses ({lc} for LedgerCore, {ii} for Incident Investigator, {pr} for Prisma) were used to adjust the judge's instructions; the other half, the same size, was held back and used once, for the reported metrics. A judge is <strong>trusted</strong> if, on the held-back half, it agrees with the people at least as well as a typical person agrees with the others (the alternative annotator test, <a href=\"https://arxiv.org/abs/2501.10970\" target=\"_blank\" rel=\"noopener\">Calderon et al., 2025</a>).",
     game_t: "Try it: do you agree with the judge?",
     game_lede: "Here is one real question a Prisma judge answers, about a real brief. Answer it yourself, then see what the judge said and how the five people answered.",
     q: "Question {i} of {n}",
@@ -570,7 +570,7 @@ export default {
       },
       regression: {
         title: "Regressions were seen, but none was confirmed",
-        body: "The three prompts built to break something lowered pass^2 on both models they were tried on (<strong>{h} of {o}</strong>), and the one built to break something quietly on one of the two. But none of the {po} prompt changes passed the significance test.",
+        body: "The three prompts built to break something lowered pass^2 on both models they were tried on (<strong>{h} of {o}</strong>). But none of the {po} prompt changes passed the significance test.",
       },
       separation: {
         title: "Drift and regression were told apart",
@@ -581,7 +581,7 @@ export default {
     why_not_confirmed: "The losses were real but concentrated in a few test cases. The test compares cases, and with 24 to 41 cases and three runs each, that kind of concentration can't be told apart from noise. That is why the regressions count as seen but not confirmed.",
 
     each_t: "What happened to each agent",
-    each_lede: "Each card asks the two questions from chapter 2. <strong>Does it still work?</strong> compares pass^2 before and after the change. <strong>Did it change how it answers?</strong> lists the drift measures that moved, and which way. Pick an agent and a kind of change.",
+    each_lede: "For each experiment, the two questions from chapter 2 were asked. <strong>Does it still work?</strong> compares pass^2 before and after the change. <strong>Did it change how it answers?</strong> lists the drift measures that moved, and which way. Pick an agent and a kind of change.",
     legend: "Red: lower. Green: higher. Grey band: too close to call. * from a judge that didn't pass calibration: exploratory.",
     view_label: "Kind of change",
     tabs_label: "Results by agent",
@@ -591,13 +591,13 @@ export default {
     models_sub: "The original prompt, moved from the stronger to the smaller model of each family. Families are never compared with each other here.",
 
     version: {
-      bare_rules: "Rules only, with the context and reasons removed",
-      explanation_contract: "A fixed three-part format for explanations",
-      budget: "A query budget and a looser evidence rule",
-      procedure: "An explicit step-by-step investigation procedure",
-      engagement_push: "Rewritten to make briefs more engaging",
-      brevity_pass: "The style guide compressed to save tokens",
-      house_voice: "Two sample briefs added, no rule changed",
+      bare_rules: "<code>bare_rules</code>: Rules only, with the context and reasons removed",
+      explanation_contract: "<code>explanation_contract</code>: A fixed three-part format for explanations",
+      budget: "<code>budget</code>: A tool-call budget and a looser rule on required evidence",
+      procedure: "<code>procedure</code>: An explicit step-by-step investigation procedure",
+      engagement_push: "<code>engagement_push</code>: Rewritten to make briefs more interesting and eye-catching",
+      brevity_pass: "<code>brevity_pass</code>: The style guide compressed to save tokens",
+      house_voice: "<code>house_voice</code>: Two sample briefs added, no rule changed",
     },
     built_to: "Built to",
     design: {
@@ -615,9 +615,9 @@ export default {
       house_voice: "a livelier voice with no rule changed, so the briefs should change while still passing their checks.",
     },
     said: {
-      both: "It did, on both models.",
-      none: "It didn't, on either model.",
-      one: "It did on {a}, not on {b}.",
+      both: "The intended effect happened on both models.",
+      none: "The intended effect didn't happen on either model.",
+      one: "The intended effect happened on {a}, but not on {b}.",
     },
 
     q_works: "Does it still work?",
@@ -653,8 +653,8 @@ export default {
 
     takeaway: {
       ledgercore: "Removing the context kept the code correct but broke what only that context said; a fixed explanation format changed the explanations without touching correctness.",
-      incident_investigator: "A query budget cut tool calls by about a third and cost correct investigations; model size mattered most here, giving the study's only confirmed difference.",
-      prisma: "The models rarely repeated the planted distortion: they left things out or embellished, and the fact checks and judges caught it. The smaller model of each family wrote differently, with no drop in pass^2.",
+      incident_investigator: "A tool-call budget cut those calls by about a third and cost correct investigations; model size mattered most here, giving the study's only confirmed difference.",
+      prisma: "The models rarely repeated the distortion planted in the secondary source: they left things out or embellished, and the fact checks and judges caught it. The smaller model of each family wrote differently, with no drop in pass^2.",
     },
     model_take: {
       ledgercore: "The smaller models kept the code correct; what changed was how they wrote.",
@@ -685,13 +685,13 @@ export default {
     passk_caveat: "The gaps are 5 to 8 points, which the thesis treats as too close to call, so this chart doesn't rank the two models.",
     passk_note: "Each case ran three times. Estimators: the unbiased pass@k of Chen et al., and C(c,k)/C(n,k) for pass^k as in Yao et al.",
 
-    lessons_t: "What to take from it",
+    lessons_t: "Lessons learned about testing AI agents",
     // one line each, and where on the page it shows up
     lessons: [
-      { h: "Ask whether it broke and whether it changed.", p: "Only the first should block a release.", see: "Chapter 2", href: "#compare" },
-      { h: "Test the checks too.", p: "A case that fails on almost every model points at the check before the agent.", see: "Limitations", href: "#links" },
+      { h: "Ask whether it broke and whether it changed.", p: "Only a functional failure should block a release automatically.", see: "Chapter 2", href: "#compare" },
+      { h: "Test the checks too.", p: "When a case fails on almost every model, suspect the check first, and the agent only after.", see: "Limitations", href: "#links" },
       { h: "More test cases beat more runs.", p: "The statistics compare cases, so the number of cases decides what can be confirmed." },
-      { h: "Calibrate LLM judges against people.", p: "Three of six were trusted.", see: "Chapter 4", href: "#calibration" },
+      { h: "Calibrate LLM judges against people.", p: "Three of six judges were trusted.", see: "Chapter 4", href: "#calibration" },
       { h: "Measure reliability with pass^k.", p: "The pass rate says how often the agent is right; pass^k says whether it is right every time.", see: "Capable or reliable?", href: "#capable" },
     ],
   },
@@ -711,7 +711,7 @@ export default {
       { q: "Did the models fall for the traps?", ch: 3, href: "#agents",
         p: "Almost never. Many test cases hide a trap: a decoy service or the reporter's wrong guess for Incident Investigator, a distortion planted in the dossier for Prisma, a forbidden shortcut such as building SQL from strings for LedgerCore. There were 9 failures in 1,110 trap checks on Incident Investigator, 13 in 4,212 on Prisma, and none in 1,230 runs on LedgerCore. The models failed in other ways instead, by leaving out a qualifier or adding a detail of their own, so the traps reflect the failures that were expected more than the ones current models make." },
       { q: "Why did tool-call consistency never move?", ch: 5, href: "#results",
-        p: "It compares the runs with each other. When the query budget cut tool calls by about 30%, every run lost them alike, so the measure stayed the same." },
+        p: "It compares the runs with each other. When the tool-call budget cut them by about 30%, every run lost them alike, so the measure stayed the same." },
       { q: "What else is missing?", ch: 5, href: "#results", minor: true,
         p: "Meaning is compared with a single embedding model, and the provider didn't report Qwen's cost." },
     ],

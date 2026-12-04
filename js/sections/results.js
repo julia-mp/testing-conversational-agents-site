@@ -76,7 +76,7 @@ function experiment(r) {
         el("li.orig", {}, t("results.exp.original")),
         ...[...new Set(pv.map(p => p.version))].map(v => {
           const d = pv.find(p => p.version === v).design;
-          return el("li", {}, el("span", {}, t(`results.version.${v}`)),
+          return el("li", {}, el("span", { html: t(`results.version.${v}`) }),
             el("span.intent", { dataset: { d } }, `${t("results.built_to").toLowerCase()} ${t(`results.design.${d}`)}`));
         })));
   });
@@ -191,7 +191,7 @@ function promptCard(v, rows) {
   }
 
   return el("article.vcard", {},
-    el("h5", {}, t(`results.version.${v}`)),
+    el("h5", { html: t(`results.version.${v}`) }),
     el("div", {},
       el("p.built", {}, `${t("results.built_to")} `, el("b", {}, t(`results.design.${design}`)), `: ${t(`results.aim.${v}`)}`),
       el("p.said", {}, said)),
