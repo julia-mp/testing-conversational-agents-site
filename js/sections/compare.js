@@ -25,11 +25,14 @@ export function mount(host) {
   // the sticky panel: built once, its contents swapped per step
   const stage = replyPanel(s, lim);
   const dots = el("div.stage-dots", { role: "group", "aria-label": t("compare.steps_label") });
+  const owns = [];
   const steps = versions.map((x, i) => {
-    const list = x.notes.length ? el("ol.notes", {}, ...x.notes.map((note, n) => el("li", {}, el("b", {}, String(n + 1)),
+    const list = x.notes.length ? el("ol.notes", {}, ...x.notes.map((note, n) => el("li", { tabindex: "0", dataset: { n: n + 1 } },
+      el("b", {}, String(n + 1)),
       el("span", { html: note.replace(/\{(\w+)\}/g, (m, k) => ({ words: x.words, ...lim })[k] ?? m) })))) : null;
     const own = replyPanel(s, lim);
     own.set(x);
+    owns.push(own);
     const step = el("div.vstep", { dataset: { status: x.status, i } },
       el("h3.step-t", {}, tok(x.status, { label: false }), el("span", {}, x.label)),
       x.lead ? el("p.step-lead", {}, x.lead) : null,
@@ -47,9 +50,31 @@ export function mount(host) {
     if (i === active) return;
     active = i;
     stage.set(versions[i]);
+    owns[i].draw();   // phones: the step's own reply draws its marks when the step arrives
     steps.forEach((st, j) => st.classList.toggle("active", i === j));
     [...dots.children].forEach((d, j) => d.setAttribute("aria-current", String(i === j)));
   };
+
+  // a note lights its mark in the reply (the sticky one and the step's own), and a mark its note
+  const light = (i, n) => {
+    host.querySelectorAll(".notes li.on, .mk.on").forEach(x => x.classList.remove("on"));
+    if (n == null) return;
+    steps[i].querySelector(`.notes li[data-n="${n}"]`)?.classList.add("on");
+    const panels = [owns[i].node, ...(i === active ? [stage.node] : [])];
+    panels.forEach(p => p.querySelector(`.mk[data-n="${n}"]`)?.classList.add("on"));
+  };
+  steps.forEach((st, i) => st.querySelectorAll(".notes li").forEach(li => {
+    const on = () => light(i, li.dataset.n), off = () => light();
+    li.addEventListener("mouseenter", on); li.addEventListener("focus", on);
+    li.addEventListener("mouseleave", off); li.addEventListener("blur", off);
+  }));
+  // marks are re-rendered on every swap, so listen on the panels and read the mark under the pointer
+  const markLink = (panel, which) => {
+    panel.addEventListener("mouseover", e => { const m = e.target.closest(".mk"); if (m) light(which(), m.dataset.n); });
+    panel.addEventListener("mouseout", e => { if (e.target.closest(".mk")) light(); });
+  };
+  markLink(stage.node, () => active);
+  owns.forEach((o, i) => markLink(o.node, () => i));
   activate(0);
   if ("IntersectionObserver" in window) {
     // a step is active while it crosses the middle band of the screen
@@ -83,6 +108,11 @@ function replyPanel(s, lim) {
     el("header", {}, avatar("agent"), el("span.pwho", {}, name, who), status),
     out, el("div.wc", {}, m.node));
   let first = true, pending = 0;
+  // the marks fill in one after another (CSS staggers them by their number)
+  const draw = () => {
+    if (!out.querySelector(".mk")) return;
+    out.classList.remove("draw"); void out.offsetWidth; out.classList.add("draw");
+  };
   const set = x => {
     const fill = () => {
       name.textContent = x.label;
@@ -90,16 +120,17 @@ function replyPanel(s, lim) {
       status.replaceChildren(tok(x.status, { label: false }), t(`common.${x.status}`));
       out.setAttribute("aria-label", x.label);
       out.replaceChildren(renderReply(x.text, { marks: x.marks }));
+      out.querySelectorAll(".mk").forEach(m => m.style.setProperty("--n", m.dataset.n));
       m.set(x.words);
       node.dataset.status = x.status;
     };
-    if (first || reduceMotion()) { first = false; fill(); return; }
+    if (first || reduceMotion()) { const was = first; first = false; fill(); if (!was) draw(); return; }
     // scrolling fast past several steps: only the last one is shown, after a single fade
     clearTimeout(pending);
     node.classList.add("swap");
-    pending = setTimeout(() => { fill(); node.classList.remove("swap"); }, 160);
+    pending = setTimeout(() => { fill(); node.classList.remove("swap"); draw(); }, 160);
   };
-  return { node, set };
+  return { node, set, draw };
 }
 
 /** One version's checks: the five gates light up in turn, then the bin it lands in. */

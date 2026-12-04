@@ -77,14 +77,16 @@ function card(agent, content, cf, extra = null) {
  *  came out, then body(run). The case file below follows the same run. */
 function runs(list, body, cf) {
   const line = el("div"), slot = el("div");
-  const show = i => {
+  const show = (i, again = false) => {
     line.replaceChildren(runLine(list[i]));
     slot.replaceChildren(...body(list[i]));
     cf?.setRun(i);
+    // another run, checked again: its marks pulse like the checks in chapter 1
+    if (again) for (const n of [line, slot]) { n.classList.remove("ag-recheck"); void n.offsetWidth; n.classList.add("ag-recheck"); }
   };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const pick = list.length > 1 ? seg(t("agents.run_pick"),
-    list.map((r, i) => ({ value: String(i), label: cap(t("common.run", { n: r.run })) })), "0", v => show(+v)) : null;
+    list.map((r, i) => ({ value: String(i), label: cap(t("common.run", { n: r.run })) })), "0", v => show(+v, true)) : null;
   pick?.classList.add("ag-run-pick");
   show(0);
   return [pick, line, slot];

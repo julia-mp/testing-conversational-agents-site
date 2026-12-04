@@ -75,7 +75,11 @@ export async function mount(host) {
   host.append(oracle, detail, el("p.ev-all-row", {}, toggle), list);
   const fromHash = () => {
     const i = items.findIndex(it => `#ev-${it.id}` === location.hash);
-    if (i >= 0) { show(i); tiles[i].focus({ preventScroll: true }); }
+    if (i >= 0) {
+      show(i); tiles[i].focus({ preventScroll: true });
+      // a short ring, so the eye finds the tile the link landed on
+      tiles[i].classList.remove("arrive"); void tiles[i].offsetWidth; tiles[i].classList.add("arrive");
+    }
     return i >= 0;
   };
   addEventListener("hashchange", fromHash);

@@ -6,7 +6,7 @@
 // corrections are explained in the limitations (limits.items).
 import { load, isMock } from "../data.js";
 import { t } from "../i18n.js";
-import { el, mockBadge, seg, countUp, num, usd } from "../ui.js";
+import { el, $$, mockBadge, seg, countUp, num, usd, reduceMotion } from "../ui.js";
 
 const AGENTS = ["ledgercore", "incident_investigator", "prisma"];
 const COLOR = { ledgercore: "var(--ledger)", incident_investigator: "var(--incident)", prisma: "var(--prisma)" };
@@ -36,6 +36,23 @@ export async function mount(host) {
     confirmed(r),
     passk(r.passk));
   countUp(host);
+  travel(host);
+}
+
+/* The first time a track is on screen its "after" dot travels from the "before"
+   value (tracks in a closed tab or fold start when they are opened). The end
+   state is the plain one: without JS or motion the dots just sit where they are. */
+function travel(root) {
+  if (reduceMotion() || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(entries => {
+    const seen = entries.filter(e => e.isIntersecting).map(e => e.target);
+    seen.forEach((tr, i) => {
+      io.unobserve(tr);
+      tr.style.setProperty("--d", `${i * 0.08}s`);
+      requestAnimationFrame(() => tr.classList.remove("wait"));
+    });
+  }, { threshold: 0.6 });
+  $$(".track", root).forEach(tr => { tr.classList.add("wait"); io.observe(tr); });
 }
 
 /* ---------- 1. the experiment: model grid + prompt lists ---------- */
@@ -112,10 +129,10 @@ function dumbbell(a, b, band) {
   for (const v of [0, .25, .5, .75, 1]) svg.append(s("line", { class: "grid", x1: X(v), x2: X(v), y1: 0, y2: 24 }));
   svg.append(s("rect", { class: "band", x: X(Math.max(0, a - .09)), y: 2, width: X(Math.min(1, a + .09)) - X(Math.max(0, a - .09)), height: 20, rx: 4 }),
     s("line", { class: "axis", x1: X(0), x2: X(1), y1: y, y2: y }));
-  if (Math.abs(X(b) - X(a)) > 10) svg.append(s("line", { class: "shaft", x1: X(a), x2: X(b), y1: y, y2: y }));
+  if (Math.abs(X(b) - X(a)) > 10) svg.append(s("line", { class: "shaft", x1: X(a), x2: X(b), y1: y, y2: y, pathLength: 1 }));
   const at = v => `${(X(v) / W) * 100}%`;
   return el("div.track", { role: "img", "aria-label": `pass^2 ${pct(a)} → ${pct(b)}`, dataset: { dir } },
-    svg, el("i.dot.from", { style: { left: at(a) } }), el("i.dot.to", { style: { left: at(b) } }));
+    svg, el("i.dot.from", { style: { left: at(a) } }), el("i.dot.to", { style: { left: at(b), "--a": at(a) } }));
 }
 function axis() {
   const ax = el("div.ax", { "aria-hidden": "true" });

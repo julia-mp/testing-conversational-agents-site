@@ -26,7 +26,7 @@ export async function mount(host) {
       (a === "yes" ? yes : no).classList.add("primary");
       const n = it.humans.yes + it.humans.no;
       const dots = el("span.humans", { role: "img", "aria-label": t("calib.humans", { yes: it.humans.yes, n }) },
-        ...Array.from({ length: n }, (_, k) => el("i", { class: k < it.humans.yes ? "y" : "" }, k < it.humans.yes ? "✓" : "✕")));
+        ...Array.from({ length: n }, (_, k) => el("i", { class: k < it.humans.yes ? "y" : "", style: { "--k": k } }, k < it.humans.yes ? "✓" : "✕")));
       const last = i === d.items.length - 1;
       reveal.replaceChildren(
         el("p", {}, el("strong", {}, t("calib.you", { a: t(`common.${a}`) })), " ",

@@ -119,14 +119,16 @@ export function mountRuns(host) {
     el("p.why-differ", { html: t("problem.why_differ") }));
 }
 
+/* An ordinary test next to what can be done, one row per reason: the ordinary
+   test as a plain outlined card, the fixes as an object card, rows lined up. */
 export function mountPairs(host) {
   const p = t("problem");
-  const arrow = () => el("span.pair-arrow", { "aria-hidden": "true",
-    html: '<svg viewBox="0 0 48 30"><path d="M4 10h22V3l18 12-18 12v-7H4z"/></svg>' });
-  host.append(...p.pairs.map(pair => el("div.pair-row", {},
-    el("div.pair-card.pair-problem", {}, el("p", { html: pair.problem })),
-    arrow(),
-    el("div.pair-card.pair-fix", {}, el("p", { html: pair.fix })))));
+  const line = (status, ...content) => el("li", {}, tok(status, { label: false }), el("p", {}, ...content));
+  host.append(
+    el("div.pair-card.pair-old", {}, el("h4", {}, p.pairs_old_t),
+      el("ul", {}, ...p.pairs.map(x => line("fail", x.old, " ", x.problem)))),
+    el("div.pair-card.pair-new.toy", {}, el("h4", {}, p.pairs_new_t),
+      el("ul", {}, ...p.pairs.map(x => line("pass", el("strong", {}, x.fix_t), x.fix ? ` ${x.fix}` : null)))));
 }
 
 export function mountSplit(host) {
