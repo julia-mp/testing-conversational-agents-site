@@ -1,33 +1,63 @@
-// Chapter 2: version A of the support bot, then two new versions. Each reply sits
-// on the left with its notes, and its own machine runs the same checks beside it.
-// Then the names for the two outcomes (regression, drift). Every string and status
-// comes from i18n (`story`, `compare`): the example is made up, so nothing here is
-// loaded from data/.
+// Chapter 2: one reply panel that changes as you scroll. Version A (the team's
+// reference) becomes the first new version (a regression), then the second (drift).
+// Each step on the left runs its own checks when it reaches the middle of the
+// screen; the panel on the right (sticky) shows that step's reply with its marks.
+// Below 900px there is no sticky panel: each step shows its own reply instead.
+// Then the names for the two outcomes. Every string and status comes from i18n
+// (`story`, `compare`): the example is made up, so nothing is loaded from data/.
 import { t } from "../i18n.js";
-import { el, tok, sequence, avatar } from "../ui.js";
-import { renderReply, requestBlock, countWords } from "./story.js";
+import { el, tok, sequence, avatar, reduceMotion } from "../ui.js";
+import { renderReply, countWords } from "./story.js";
 
 const GATES = ["say", "notsay", "length", "format", "judge"];
 const KINDS = [["regression", "reg"], ["drift", "drift"]];
+const fold = st => { const all = Object.values(st); return all.includes("fail") ? "fail" : all.includes("warn") ? "warn" : "pass"; };
 
 export function mount(host) {
   const s = t("story");
   const lim = { budget: s.budget, hard: s.hard };
-  const fold = st => { const all = Object.values(st); return all.includes("fail") ? "fail" : all.includes("warn") ? "warn" : "pass"; };
+  const versions = [
+    { v: "reference", label: t("compare.version_a"), who: t("compare.a_who"), text: s.reference, marks: [], notes: [], lead: t("compare.a_note") },
+    ...KINDS.map(([v]) => ({ v, label: t(`compare.names.${v}`), ...s.versions[v] })),
+  ].map(x => ({ ...x, statuses: t(`compare.gate_status.${x.v}`), words: countWords(x.text) }))
+   .map(x => ({ ...x, status: fold(x.statuses) }));
 
-  const row = (v, label, who, text, marks, notes) => {
-    const statuses = t(`compare.gate_status.${v}`), status = fold(statuses), words = countWords(text);
-    const panel = el("article.panel.toy", { style: { "--c": "var(--primary)" } },
-      el("header", {}, avatar("agent"), el("span.pwho", {}, el("span.ver", {}, label), el("span.who", {}, `${s.agent}, ${who}`)),
-        el("span.pstatus", {}, tok(status, { label: false }), t(`common.${status}`))),
-      el("div.out", { tabindex: "0", "aria-label": label }, renderReply(text, { marks })),
-      el("div.wc", {}, meter(words, lim)));
-    const list = notes.length ? el("ol.notes", {}, ...notes.map((note, i) => el("li", {}, el("b", {}, String(i + 1)),
-      el("span", { html: note.replace(/\{(\w+)\}/g, (m, k) => ({ words, ...lim })[k] ?? m) })))) : null;
-    return el("div.vrow", { dataset: { status } },
-      el("div.vreply", {}, panel, list),
-      machine(v, statuses, status, words));
+  // the sticky panel: built once, its contents swapped per step
+  const stage = replyPanel(s, lim);
+  const dots = el("div.stage-dots", { role: "group", "aria-label": t("compare.steps_label") });
+  const steps = versions.map((x, i) => {
+    const list = x.notes.length ? el("ol.notes", {}, ...x.notes.map((note, n) => el("li", {}, el("b", {}, String(n + 1)),
+      el("span", { html: note.replace(/\{(\w+)\}/g, (m, k) => ({ words: x.words, ...lim })[k] ?? m) })))) : null;
+    const own = replyPanel(s, lim);
+    own.set(x);
+    const step = el("div.vstep", { dataset: { status: x.status, i } },
+      el("h3.step-t", {}, tok(x.status, { label: false }), el("span", {}, x.label)),
+      x.lead ? el("p.step-lead", {}, x.lead) : null,
+      el("div.step-reply", {}, own.node),
+      list,
+      machine(x));
+    dots.append(el("button", { type: "button", "aria-label": x.label, title: x.label,
+      onclick: () => step.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" }) },
+      tok(x.status, { label: false })));
+    return step;
+  });
+
+  let active = -1;
+  const activate = i => {
+    if (i === active) return;
+    active = i;
+    stage.set(versions[i]);
+    steps.forEach((st, j) => st.classList.toggle("active", i === j));
+    [...dots.children].forEach((d, j) => d.setAttribute("aria-current", String(i === j)));
   };
+  activate(0);
+  if ("IntersectionObserver" in window) {
+    // a step is active while it crosses the middle band of the screen
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) activate(+e.target.dataset.i);
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    steps.forEach(st => io.observe(st));
+  }
 
   const named = el("div.kinds", {}, ...KINDS.map(([v, key]) => {
     const st = fold(t(`compare.gate_status.${v}`));
@@ -36,14 +66,42 @@ export function mount(host) {
       el("p", { html: t(`compare.${key}`) }));
   }));
 
-  host.append(requestBlock(),
-    row("reference", t("compare.version_a"), t("compare.a_who"), s.reference, [], []),
-    ...KINDS.map(([v]) => row(v, t(`compare.names.${v}`), s.versions[v].who, s.versions[v].text, s.versions[v].marks, s.versions[v].notes)),
+  host.append(
+    el("p.same-req", {}, el("span", {}, t("compare.same_req")), " ", el("q", {}, s.request)),
+    el("div.scrolly", {},
+      el("div.vsteps", {}, ...steps),
+      el("div.stage", {}, dots, stage.node)),
     named);
 }
 
-/** One reply's machine: the five checks light up in turn, then the bin it lands in. */
-function machine(v, statuses, status, words) {
+/** A reply panel whose contents can be swapped: set(version). */
+function replyPanel(s, lim) {
+  const name = el("span.ver"), who = el("span.who"), status = el("span.pstatus");
+  const out = el("div.out", { tabindex: "0" });
+  const m = meter(lim);
+  const node = el("article.panel.toy", { style: { "--c": "var(--primary)" } },
+    el("header", {}, avatar("agent"), el("span.pwho", {}, name, who), status),
+    out, el("div.wc", {}, m.node));
+  let first = true;
+  const set = x => {
+    const fill = () => {
+      name.textContent = x.label;
+      who.textContent = `${s.agent}, ${x.who}`;
+      status.replaceChildren(tok(x.status, { label: false }), t(`common.${x.status}`));
+      out.setAttribute("aria-label", x.label);
+      out.replaceChildren(renderReply(x.text, { marks: x.marks }));
+      m.set(x.words);
+      node.dataset.status = x.status;
+    };
+    if (first || reduceMotion()) { first = false; fill(); return; }
+    node.classList.add("swap");
+    setTimeout(() => { fill(); node.classList.remove("swap"); }, 160);
+  };
+  return { node, set };
+}
+
+/** One version's checks: the five gates light up in turn, then the bin it lands in. */
+function machine(x) {
   const gates = el("div.gates", {}, ...GATES.map(g => el("div.gate", { dataset: { g } },
     el("div.gtop", {}, el("span.gname", {}, t(`compare.gate.${g}`)), tok("idle", { label: false })),
     el("small", {}, " "))));
@@ -56,14 +114,14 @@ function machine(v, statuses, status, words) {
 
   const steps = GATES.map(g => () => {
     const node = gates.querySelector(`[data-g=${g}]`);
-    node.querySelector(".tok").replaceWith(tok(statuses[g]));
-    node.querySelector("small").textContent = t(`compare.gate_summary.${v}.${g}`, { words });
+    node.querySelector(".tok").replaceWith(tok(x.statuses[g]));
+    node.querySelector("small").textContent = t(`compare.gate_summary.${x.v}.${g}`, { words: x.words });
     node.classList.add("lit");
     setTimeout(() => node.classList.remove("lit"), 300);
   });
   steps.push(() => {
-    bins.querySelector(`[data-bin=${status}]`)?.classList.add("hit");
-    verdict.textContent = t(`compare.verdict.${status}`);
+    bins.querySelector(`[data-bin=${x.status}]`)?.classList.add("hit");
+    verdict.textContent = t(`compare.verdict.${x.status}`);
   });
   // runs once, when it comes into view (sequence() skips the delay under reduced motion)
   if ("IntersectionObserver" in window) {
@@ -77,18 +135,22 @@ function machine(v, statuses, status, words) {
   return box;
 }
 
-/** Word count against the budget (tick) and the hard limit (dashed tick). */
-function meter(words, { budget, hard }) {
+/** Word count against the budget (tick) and the hard limit (dashed tick); set(words) moves the bar. */
+function meter({ budget, hard }) {
   const scale = hard * 1.12;
   const pct = v => `${Math.min(100, (v / scale) * 100)}%`;
-  const cls = words > hard ? "hard" : words > budget ? "over" : "";
-  const label = `${t("common.words", { n: words })}, ${t("compare.meter", { budget, hard })}`;
-  return el("div", {},
-    el("div.wm-row", {}, el("span", {}, t("common.words", { n: words })),
+  const count = el("span"), bar = el("i"), track = el("div.meter", { role: "img" }, bar,
+    el("span.tick", { style: { left: pct(budget) } }), el("span.tick.hard", { style: { left: pct(hard) } }));
+  const node = el("div", {},
+    el("div.wm-row", {}, count,
       el("span.tlabel", { style: { left: pct(budget) } }, t("compare.meter_budget", { budget })),
       el("span.tlabel.hard", { style: { left: pct(hard) } }, t("compare.meter_hard", { hard }))),
-    el("div.meter", { role: "img", "aria-label": label },
-      el("i", { class: cls, style: { width: pct(words) } }),
-      el("span.tick", { style: { left: pct(budget) } }),
-      el("span.tick.hard", { style: { left: pct(hard) } })));
+    track);
+  const set = words => {
+    count.textContent = t("common.words", { n: words });
+    bar.className = words > hard ? "hard" : words > budget ? "over" : "";
+    bar.style.width = pct(words);
+    track.setAttribute("aria-label", `${t("common.words", { n: words })}, ${t("compare.meter", { budget, hard })}`);
+  };
+  return { node, set };
 }

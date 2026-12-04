@@ -1,9 +1,10 @@
 // Chapter 1: the made-up store support bot (copy in i18n `story`).
-// mountRuns: the request, the team's reference answer and two different, correct runs.
+// mountRuns: the request, the team's reference answer, and one run at a time
+//   ("Run it again" writes a new wording; the exact-match test fails every one).
 // mountPairs: each reason an ordinary test fails, paired with the fix it motivated.
-// mountSplit: either run split into the checks its test case declares.
+// mountSplit: the current run split into the checks its test case declares.
 import { t } from "../i18n.js";
-import { el, tok, mark, avatar, says, seg } from "../ui.js";
+import { el, tok, mark, avatar, says, reduceMotion } from "../ui.js";
 
 export const countWords = s => (s.trim().match(/\S+/g) || []).length;
 
@@ -48,18 +49,70 @@ export function requestBlock() {
     el("p.policy", {}, el("b", {}, s.policy_t), " ", s.policy));
 }
 
+/* Which run is on screen, shared by the runs above and the checks below:
+   "Run it again" in either place moves both. */
+const runBus = new EventTarget();
+let current = 0;
+const nRuns = () => t("story.runs").length;
+function setRun(i) {
+  current = i;
+  runBus.dispatchEvent(new CustomEvent("run", { detail: i }));
+}
+const advance = () => setRun(current + 1 < nRuns() ? current + 1 : 0);
+function againButton() {
+  const b = el("button.btn.primary.again", { type: "button", onclick: advance });
+  const label = () => { b.textContent = current + 1 < nRuns() ? t("problem.run_again") : t("problem.start_over"); };
+  runBus.addEventListener("run", label);
+  label();
+  return b;
+}
+
+/** Writes text into node one word at a time; returns cancel(). Instant under reduced motion. */
+function stream(node, text, done) {
+  const words = text.split(/(\s+)/);
+  if (reduceMotion()) { node.textContent = text; done?.(); return () => {}; }
+  node.textContent = "";
+  node.classList.add("streaming");
+  let i = 0;
+  const id = setInterval(() => {
+    node.textContent += words.slice(i, i + 2).join("");
+    i += 2;
+    if (i >= words.length) finish();
+  }, 32);
+  let over = false;
+  function finish() {
+    if (over) return;
+    over = true;
+    clearInterval(id); node.textContent = text; node.classList.remove("streaming"); done?.();
+  }
+  return finish;
+}
+
 export function mountRuns(host) {
   const s = t("story");
   const ref = el("div.run.run-ref", {},
     el("header", {}, el("span", {}, t("problem.reference_t")), el("small", {}, t("problem.reference_who"))),
     el("p", {}, s.reference));
-  const runs = el("div.runs", {}, ref, ...s.runs.map((r, i) => el("div.run.toy", { style: { "--c": "var(--primary)" } },
-    el("header", {}, avatar("agent", { small: true }), el("span", {}, t("common.run", { n: i + 1 }))),
-    el("p", {}, r))));
-  const test = el("div.assert-row", {},
-    el("span.assert-label", {}, t("problem.assert_label")),
-    ...s.runs.map((_, i) => el("span.assert-cell", {}, tok("fail"), t("common.run", { n: i + 1 }))));
-  host.append(requestBlock(), runs, test,
+  const runName = el("span"), body = el("p", { "aria-live": "polite" });
+  const live = el("div.run.toy.run-live", { style: { "--c": "var(--primary)" } },
+    el("header", {}, avatar("agent", { small: true }), runName), body);
+  const cells = el("span.assert-cells");
+  const test = el("div.assert-row", {}, el("span.assert-label", {}, t("problem.assert_label")), cells);
+
+  let stop = () => {};
+  const show = i => {
+    stop();
+    runName.textContent = t("common.run", { n: i + 1 });
+    if (i === 0) cells.replaceChildren();
+    const cell = () => cells.append(el("span.assert-cell.pop", {}, tok("fail"), t("common.run", { n: i + 1 })));
+    if (i === 0 && !cells.dataset.started) { cells.dataset.started = "1"; body.textContent = s.runs[0]; cell(); return; }
+    stop = stream(body, s.runs[i], cell);
+  };
+  runBus.addEventListener("run", e => show(e.detail));
+  show(0);
+
+  host.append(requestBlock(), el("div.runs.runs-two", {}, ref, live),
+    el("div.again-row", {}, againButton(), test),
     el("p.why-differ", { html: t("problem.why_differ") }));
 }
 
@@ -114,6 +167,8 @@ export function mountSplit(host) {
     out.replaceChildren(renderReply(text, { hits }));
     who.textContent = `${runName(i)}, ${t("common.words", { n: countWords(text) })}`;
     for (const m of out.querySelectorAll("mark.hit")) bind(m);
+    // every check runs again on the new wording, and passes again
+    stack.classList.remove("recheck"); void stack.offsetWidth; stack.classList.add("recheck");
   };
 
   // a check lights itself and what it looks at (one phrase, or the whole reply);
@@ -134,8 +189,7 @@ export function mountSplit(host) {
   }
   stack.querySelectorAll("li[data-id]").forEach(bind);
 
-  const toggle = seg(t("problem.split_pick"), s.runs.map((_, i) => ({ value: String(i), label: runName(i) })), "0", v => show(+v));
-  toggle.classList.add("split-pick");
-  host.append(toggle, el("div.split", {}, response, stack));
-  show(0);
+  runBus.addEventListener("run", e => show(e.detail));
+  host.append(el("div.split-pick", {}, againButton()), el("div.split", {}, response, stack));
+  show(current);
 }

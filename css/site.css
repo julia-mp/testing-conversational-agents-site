@@ -823,12 +823,9 @@ a.ev-chip:hover,a.ev-chip:focus-visible{text-decoration:underline;text-underline
 .hv-label{margin:0;font-weight:700;font-size:.95rem;color:var(--muted)}
 .hv-req{display:flex;gap:.6rem;align-items:flex-start;margin:0;font-size:1.02rem}
 .hv-rows{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
-.hv-rows a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.7rem;align-items:center;padding:.45rem .6rem;border-radius:var(--r-md);color:var(--ink);text-decoration:none;border:2px solid color-mix(in srgb,var(--ink) 15%,transparent)}
-.hv-rows a:hover{border-color:var(--ink)}
 .hv-rows .tok{--s:1.6em}
 .hv-name{font-weight:700}
 .hv-verdict{color:var(--muted);font-size:.95rem;text-align:right}
-@media (max-width:560px){.hv-rows a{grid-template-columns:auto minmax(0,1fr)}.hv-verdict{grid-column:2;text-align:left}}
 .hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.5rem 0 0}
 .hero-actions .btn{display:inline-block;text-decoration:none;font-size:1rem;padding:.6rem 1.3rem}
 .footer p{margin:0 0 .4rem}
@@ -866,3 +863,104 @@ a.ev-chip:hover,a.ev-chip:focus-visible{text-decoration:underline;text-underline
 /* secondary text: 15px or more and closer to the ink, so the lower half doesn't read as small print */
 :is(.caption,.note,.aside,.gnote,.vcard .foot,.vcard .qsub,.res-panel .plede,.privacy,.cal-key,.ran-on,.mock-banner,.reason,.cf-note,.cf-reason,.agree .qmeta,.yaml-note,.ev-detail .eg,.exp-card .intro p,.vcard .built,.cal-step p,.cal-judge p,.db .num,.run small,.link-card small,.ogroup > p.ogroup-note){font-size:.95rem;color:color-mix(in srgb,var(--muted) 45%,var(--ink))}
 .footer{font-size:.95rem}
+
+/* =====================================================================
+   REVISION 2026-12-04: less repetition, more to touch
+   ===================================================================== */
+
+/* reading aids: progress under the top bar, the current chapter in the nav */
+.topbar{position:sticky}
+.progress{position:absolute;left:0;right:0;bottom:-2px;height:3px;background:var(--primary);transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+.topbar nav a[aria-current]{background:var(--ink);color:var(--bg)}
+
+/* hero: each verdict row opens its reply */
+.hv-row{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:.7rem;align-items:center;padding:.45rem .6rem;border-radius:var(--r-md);color:var(--ink);background:none;font:inherit;text-align:left;cursor:pointer;border:2px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.hv-row:hover,.hv-row[aria-expanded=true]{border-color:var(--ink)}
+.hv-row .tok{--s:1.6em}
+.hv-chev{width:.55rem;height:.55rem;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;margin:0 .2rem}
+.hv-row[aria-expanded=true] .hv-chev{transform:rotate(225deg) translate(-2px,-2px)}
+.hv-reply{margin:.4rem 0 .6rem;padding:.2rem 0 0 .6rem;animation:hv-in .25s ease-out}
+.hv-text{display:flex;gap:.6rem;align-items:flex-start;font-size:.95rem;max-height:15rem;overflow:auto;padding-right:.3rem}
+.hv-text p{margin:0 0 .5rem}
+.hv-why{margin:.3rem 0 0 2.4rem;font-weight:700;font-size:.95rem}
+.hv-why a{font-weight:700;white-space:nowrap}
+.hv-hint{margin:0;font-size:.875rem;color:var(--muted)}
+@keyframes hv-in{from{opacity:0;transform:translateY(-4px)}}
+@media (max-width:560px){.hv-row{grid-template-columns:auto minmax(0,1fr) auto}.hv-verdict{grid-column:2;grid-row:2;text-align:left}.hv-chev{grid-column:3;grid-row:1/span 2}}
+
+/* chapter 1: one live run, "Run it again", a tally of failed exact matches */
+.runs.runs-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:760px){.runs.runs-two{grid-template-columns:1fr}}
+.run-live p{min-height:6.5em}
+.run-live p.streaming::after{content:"";display:inline-block;width:.5em;height:1em;margin-left:.1em;vertical-align:-.12em;background:var(--primary);animation:caret .7s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.again-row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.4rem;margin:.6rem 0 0}
+.again-row .assert-row{margin:0}
+.assert-cells{display:inline-flex;flex-wrap:wrap;gap:.4rem 1rem}
+.assert-cell.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.split-pick{margin:.4rem 0 0}
+.split-checks.recheck .checklist .tok{animation:recheck .5s cubic-bezier(.3,1.6,.5,1) both}
+.split-checks.recheck .sgroup:nth-child(2) .tok{animation-delay:.06s}
+.split-checks.recheck .sgroup:nth-child(3) .tok{animation-delay:.12s}
+.split-checks.recheck .sgroup:nth-child(4) .tok{animation-delay:.18s}
+.split-checks.recheck .sgroup:nth-child(5) .tok{animation-delay:.24s}
+@keyframes recheck{0%{transform:scale(1)}40%{transform:scale(.5)}100%{transform:scale(1)}}
+.pairs{gap:.6rem}
+.pair-card{padding:.7rem 1rem;display:flex;align-items:center}
+
+/* chapter 2: steps on the left, one sticky reply on the right */
+.same-req{display:flex;flex-wrap:wrap;gap:.3rem;font-size:.95rem;color:var(--muted);max-width:var(--measure);margin:1rem 0 0}
+.same-req q{color:var(--ink);font-style:italic}
+.scrolly{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(1.2rem,3vw,2.5rem);align-items:start;margin-top:1.6rem}
+.vsteps{display:grid;gap:0}
+.vstep{min-height:78vh;padding:1rem 0 3rem;opacity:.45;transition:opacity .3s}
+.vstep:last-child{min-height:60vh}
+.vstep.active{opacity:1}
+.step-t{display:flex;align-items:center;gap:.6rem;font:900 1.25rem/1.25 var(--display);margin:0 0 .4rem}
+.step-t .tok{--s:1.7em;font-size:1rem}
+.step-lead{margin:0 0 .8rem;color:var(--muted)}
+.vstep .notes{margin:.4rem 0 1.2rem}
+.vstep .machine.side{position:static;margin-top:.4rem}
+.step-reply{display:none}
+.stage{position:sticky;top:5rem;display:grid;gap:.8rem}
+.stage .panel .out{max-height:calc(100vh - 17rem);overflow:auto}
+.stage .panel{transition:opacity .16s,transform .16s}
+.stage .panel.swap{opacity:0;transform:translateY(6px)}
+.stage-dots{display:flex;gap:.5rem}
+.stage-dots button{background:none;border:2px solid transparent;border-radius:99px;padding:.15rem .35rem;cursor:pointer;opacity:.45}
+.stage-dots button[aria-current=true]{opacity:1;border-color:var(--ink)}
+.stage-dots .tok{--s:1.5em;font-size:.95rem}
+@media (max-width:900px){
+  .scrolly{grid-template-columns:1fr}
+  .stage{display:none}
+  .vstep{min-height:0;opacity:1;padding-bottom:2.5rem}
+  .step-reply{display:block;margin:.2rem 0 .4rem}
+}
+
+/* chapter 4: the calibration paragraph sits right under its heading */
+#calib-how p{max-width:var(--measure);margin:0 0 1rem}
+
+/* chapter 5: set-up and the deep dive fold away; one legend; a toggle for the kind of change */
+details.setup,details.deeper{margin:2rem 0 0;border-top:2px solid color-mix(in srgb,var(--ink) 22%,transparent);border-bottom:2px solid color-mix(in srgb,var(--ink) 22%,transparent);padding:.2rem 0}
+details.setup[open],details.deeper[open]{padding-bottom:1.4rem}
+details.setup > summary,details.deeper > summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem 1rem;padding:.9rem 0;list-style:none}
+details.setup > summary::-webkit-details-marker,details.deeper > summary::-webkit-details-marker{display:none}
+details.setup > summary::before,details.deeper > summary::before{content:"+";font:900 1.1rem/1 var(--display);width:1.3rem;color:var(--primary)}
+details[open].setup > summary::before,details[open].deeper > summary::before{content:"−"}
+.setup-t{font:900 1.1rem/1.3 var(--display)}
+.setup-sum{color:var(--muted)}
+.deeper-k{font:700 .8rem/1 var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--primary)}
+details.deeper .passk{margin-top:1rem}
+.res-legend{margin:.2rem 0 0}
+.view-pick{margin:.8rem 0 .4rem}
+.res-panel .view .plede{margin-top:.6rem}
+.takeaways{margin:1.8rem 0 0}
+.takeaways h4{font:900 1.1rem/1.3 var(--display);margin:0 0 .6rem}
+.takeaways ul{margin:0;padding:0;list-style:none;display:grid;gap:.5rem;max-width:var(--measure)}
+.takeaways li{padding-left:1.1rem;position:relative}
+.takeaways li::before{content:"";position:absolute;left:0;top:.6em;width:.45rem;height:.45rem;border-radius:50%;background:var(--primary)}
+.takeaways a{font-weight:700;white-space:nowrap}
+
+/* limitations: the minor ones in one line */
+.limits-minor{max-width:var(--measure);margin:-.6rem 0 1.4rem}

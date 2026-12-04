@@ -1,5 +1,6 @@
 import { loadStrings, applyStrings, t } from "./i18n.js";
-import { loadFailed, $, el, tok, avatar, supPass } from "./ui.js";
+import { loadFailed, $, $$, el, tok, avatar, supPass, reduceMotion } from "./ui.js";
+import { renderReply } from "./sections/story.js";
 
 const SECTIONS = [
   ["runs-app", () => import("./sections/story.js"), "mountRuns"],
@@ -8,7 +9,7 @@ const SECTIONS = [
   ["compare-app", () => import("./sections/compare.js")],
   ["evaluators-app", () => import("./sections/evaluators.js")],
   ["agents-app", () => import("./sections/agents.js")],
-  ["calib-flow", () => import("./sections/calibflow.js")],
+  ["calib-how", () => import("./sections/calibflow.js")],
   ["agree-app", () => import("./sections/agree.js")],
   ["judges-app", () => import("./sections/judges.js")],
   ["results-app", () => import("./sections/results.js")],
@@ -45,23 +46,20 @@ async function boot() {
   document.title = t("meta.title");
   applyStrings();
   setupTheme();
-  // hero: the store bot's request and the verdict on three versions of it (chapter 2 has the detail)
-  $("#hero-verdicts").append(
-    el("p.hv-label", {}, t("intro.versions_label")),
-    el("p.hv-req", {}, avatar("user", { small: true }), el("q", {}, t("story.request"))),
-    el("ul.hv-rows", {}, ...t("intro.rows").map(r => el("li", {},
-      el("a", { href: "#compare" }, tok(r.s, { label: false }),
-        el("span.hv-name", {}, r.name), el("span.hv-verdict", {}, t(`status_meaning.${r.s}`)))))));
+  hero();
   const map = $("#map");
   const ids = ["problem", "compare", "agents", "evaluators", "results"];
   t("map").forEach((label, i) => map.append(el("li", {}, el("a", { href: `#${ids[i]}` }, el("span.ch", {}, String(i + 1)), label))));
   // the "error" note in chapter 3 carries the status it describes
   $("#error-note")?.prepend(tok("error", { label: false }));
-  // limitations: the questions a sceptical reader would ask, each linked to the chapter it weakens
-  $("#limits-list").append(...t("limits.items").map(x => el("div", {},
+  // limitations: the questions a sceptical reader would ask, each linked to the chapter it weakens;
+  // the minor ones become one line under the list
+  const limits = t("limits.items");
+  $("#limits-list").append(...limits.filter(x => !x.minor).map(x => el("div", {},
     el("h3", {}, x.q), el("p", {}, x.p),
     el("a.where", { href: x.href }, el("span.ch", { "aria-hidden": "true" }, String(x.ch)),
       t(`nav.${["problem", "compare", "agents", "evaluators", "results"][x.ch - 1]}`)))));
+  $("#limits-list").after(el("p.caption.limits-minor", {}, ...limits.filter(x => x.minor).flatMap(x => [el("b", {}, x.q), " ", x.p, " "])));
   document.querySelectorAll("a[data-todo]").forEach(a => {
     const s = document.createElement("small"); s.textContent = t("limits.todo"); a.append(s);
   });
@@ -73,12 +71,87 @@ async function boot() {
     if (n.nodeType === 1) supPass(n); else if (n.nodeType === 3 && n.parentElement) supPass(n.parentElement);
   }))).observe(main, { childList: true, subtree: true });
 
+  readingAids();
+
   // every section mounts on its own: one failing never blocks the others
   for (const [id, loader, fn = "mount"] of SECTIONS) {
     const host = document.getElementById(id);
     if (!host) continue;
     loader().then(m => m[fn](host)).catch(err => loadFailed(host, err));
   }
+}
+
+/* Hero: the request and what happened to three versions of it. Each row opens
+   that version's reply in place (chapter 2 has the detail). */
+function hero() {
+  const s = t("story");
+  const text = { pass: s.reference, fail: s.versions.regression.text, warn: s.versions.drift.text };
+  const rows = t("intro.rows").map((r, i) => {
+    const id = `hv-open-${i}`;
+    const reply = el("div.hv-reply", { id, hidden: true },
+      el("div.hv-text", {}, avatar("agent", { small: true }), el("div", {}, renderReply(text[r.s]))),
+      el("p.hv-why", {}, t(`compare.verdict.${r.s}`), " ", el("a", { href: "#compare" }, t("intro.see_more"))));
+    const btn = el("button.hv-row", { type: "button", "aria-expanded": "false", "aria-controls": id,
+      onclick: () => {
+        const open = btn.getAttribute("aria-expanded") !== "true";
+        $$(".hv-row").forEach(b => { b.setAttribute("aria-expanded", "false"); $(`#${b.getAttribute("aria-controls")}`).hidden = true; });
+        btn.setAttribute("aria-expanded", String(open));
+        reply.hidden = !open;
+      } },
+      tok(r.s, { label: false }), el("span.hv-name", {}, r.name), el("span.hv-verdict", {}, t(`status_meaning.${r.s}`)),
+      el("span.hv-chev", { "aria-hidden": "true" }));
+    return el("li", {}, btn, reply);
+  });
+  $("#hero-verdicts").append(
+    el("p.hv-label", {}, t("intro.versions_label")),
+    el("p.hv-req", {}, avatar("user", { small: true }), el("q", {}, s.request)),
+    el("ul.hv-rows", {}, ...rows),
+    el("p.hv-hint", {}, t("intro.hint")));
+}
+
+/* Reading aids: a progress bar under the top bar, the current chapter marked in
+   the nav, and links into a closed <details> open it. */
+function readingAids() {
+  const bar = el("span.progress", { "aria-hidden": "true" });
+  $(".topbar").append(bar);
+  let ticking = false;
+  const update = () => {
+    const h = document.documentElement;
+    bar.style.transform = `scaleX(${Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))})`;
+    ticking = false;
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+
+  const links = new Map($$(".topbar nav a").map(a => [a.getAttribute("href").slice(1), a]));
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        links.forEach(a => a.removeAttribute("aria-current"));
+        links.get(e.target.id)?.setAttribute("aria-current", "location");
+      }
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    $$("main > section[id]").forEach(sec => io.observe(sec));
+  }
+
+  const openTo = id => {
+    const target = id && document.getElementById(id);
+    if (!target) return;
+    for (let d = target.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    if (target.tagName === "DETAILS") target.open = true;
+  };
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute("href").slice(1), target = id && document.getElementById(id);
+    if (!target || !(target.closest("details:not([open])") || (target.tagName === "DETAILS" && !target.open))) return;
+    e.preventDefault();
+    openTo(id);
+    target.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" });
+    history.pushState(null, "", `#${id}`);
+  });
+  addEventListener("hashchange", () => openTo(location.hash.slice(1)));
 }
 
 boot();

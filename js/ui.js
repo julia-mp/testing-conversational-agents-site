@@ -135,3 +135,29 @@ export function supPass(root) {
     n.replaceWith(frag);
   }
 }
+
+/** Numbers in big type (<strong> in headline cards and the run count) count up
+ *  from zero the first time they scroll into view. Text stays correct without JS
+ *  or motion: only the digits change while it runs, and it ends on the original. */
+export function countUp(root) {
+  if (reduceMotion() || !("IntersectionObserver" in window)) return;
+  const nodes = $$(".headline-card strong, .scale strong", root).filter(n => /\d/.test(n.textContent));
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    run(e.target);
+  }), { threshold: 0.6 });
+  nodes.forEach(n => io.observe(n));
+  function run(node) {
+    const final = node.textContent;
+    // only the first number moves ("25 of 27": the 27 is the total, it stays put)
+    const target = +final.match(/\d[\d,]*/)[0].replace(/,/g, "");
+    const t0 = performance.now(), dur = 900;
+    const frame = now => {
+      const k = Math.min(1, (now - t0) / dur), ease = 1 - (1 - k) ** 3;
+      node.textContent = k < 1 ? final.replace(/\d[\d,]*/, nf(Math.round(target * ease))) : final;
+      if (k < 1) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+}

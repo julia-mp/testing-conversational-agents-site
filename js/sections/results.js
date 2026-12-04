@@ -6,7 +6,7 @@
 // corrections are explained in the limitations (limits.items).
 import { load, isMock } from "../data.js";
 import { t } from "../i18n.js";
-import { el, mockBadge } from "../ui.js";
+import { el, mockBadge, seg, countUp } from "../ui.js";
 
 const AGENTS = ["ledgercore", "incident_investigator", "prisma"];
 const COLOR = { ledgercore: "var(--ledger)", incident_investigator: "var(--incident)", prisma: "var(--prisma)" };
@@ -34,8 +34,14 @@ export async function mount(host) {
     experiment(r),
     eachAgent(r),
     confirmed(r),
-    passk(r.passk),
-    lessons());
+    passk(r.passk));
+  countUp(host);
+  // a link straight to something inside a closed <details> (e.g. #capable) opens it
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target && host.contains(target)) {
+    for (let d = target.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    target.scrollIntoView();
+  }
 }
 
 /* ---------- 1. the experiment: model grid + prompt lists ---------- */
@@ -70,12 +76,14 @@ function experiment(r) {
 
   const n = Object.fromEntries(AGENTS.map(a => [a, r.agents[a].n_cases]));
   const runs = AGENTS.reduce((acc, a) => acc + (r.design.models.length + r.agents[a].prompt_versions.length) * n[a] * r.design.runs_per_case, 0);
-  return el("div", {},
-    el("h3.sub", {}, t("results.exp_t")),
+  const total = (Math.round(runs / 100) * 100).toLocaleString(document.documentElement.lang || "en");
+  const nPrompts = AGENTS.reduce((acc, a) => acc + new Set(r.agents[a].prompt_versions.map(p => p.version)).size, 0);
+  return el("details.setup", {},
+    el("summary", {}, el("span.setup-t", {}, t("results.exp_t")),
+      el("span.setup-sum", {}, t("results.exp_summary", { m: r.design.models.length, p: nPrompts, r: r.design.runs_per_case, n: total }))),
     el("p", {}, t("results.lede")),
     el("div.exp", {}, modelCard, promptCard),
-    el("p.scale", { html: t("results.exp.scale", { r: r.design.runs_per_case, lc: n.ledgercore, ii: n.incident_investigator, pr: n.prisma,
-      n: (Math.round(runs / 100) * 100).toLocaleString(document.documentElement.lang || "en") }) }),
+    el("p.scale", { html: t("results.exp.scale", { r: r.design.runs_per_case, lc: n.ledgercore, ii: n.incident_investigator, pr: n.prisma, n: total }) }),
   );
 }
 
@@ -96,7 +104,8 @@ function answer(r) {
     el("div.headlines", {}, cards),
     el("p", { html: t("results.passhat_def") }),
     el("p", {}, t("results.why_not_confirmed")),
-    el("p.caption", { html: t("results.sig_note") }));
+    el("p.caption", { html: t("results.sig_note") }),
+    takeaways());
 }
 
 /* ---------- shared pieces of the result cards ---------- */
@@ -126,7 +135,7 @@ function key(which) {
   const [from, to] = t(`results.key_${which}`);
   const dot = cls => el(`i.dot.key.${cls}`, { "aria-hidden": "true" });
   return el("div", {}, el("p.q", {}, t("results.q_works")),
-    el("p.qsub.keyline", {}, dot("from"), from, " → ", dot("to"), to, el("span", {}, t("results.key_colors"))));
+    el("p.qsub.keyline", {}, dot("from"), from, " → ", dot("to"), to));
 }
 
 /* one drift measure, with the way it moved */
@@ -141,7 +150,6 @@ function driftLine(p, wordsA, wordsB) {
   const items = [...p.drift_confirmed, ...p.drift_exploratory].map(m => phrase(m, p.drift_direction[m], wordsA, wordsB));
   return items.length ? el("span.what", {}, items.join("; ")) : el("span.what.none", {}, t("results.nothing"));
 }
-const judgeFoot = rows => rows.some(p => p.drift_exploratory.length) ? el("p.foot", {}, t("results.judge_foot")) : null;
 
 /* ---------- 3. each agent, in tabs (same pattern as chapter 3) ---------- */
 const hit = (design, outcome) => design === "drift_only"
@@ -153,11 +161,6 @@ function promptCard(v, rows) {
   const ok = rows.map(p => hit(design, p.outcome));
   const said = ok.every(Boolean) ? t("results.said.both") : !ok.some(Boolean) ? t("results.said.none")
     : t("results.said.one", { a: short(rows[ok.indexOf(true)].anchor), b: short(rows[ok.indexOf(false)].anchor) });
-  // only an exploratory judge moved: say so, or "answers the same way" reads as a contradiction
-  const plain = p => p.drift_confirmed.length === 0 && p.drift_exploratory.length
-    ? t("results.though", { s: t(`results.plain.${p.outcome}`), j: p.drift_exploratory.map(m => phrase(m, p.drift_direction[m])).join(" and ") })
-    : t(`results.plain.${p.outcome}`);
-
   const db = el("div.db"), dl = el("div.dl");
   for (const p of rows) {
     db.append(el("span.who", {}, short(p.anchor)), dumbbell(p.baseline.pass_hat_2, p.variant.pass_hat_2, p.gap_band),
@@ -180,10 +183,9 @@ function promptCard(v, rows) {
     el("h5", {}, t(`results.version.${v}`)),
     el("div", {},
       el("p.built", {}, `${t("results.built_to")} `, el("b", {}, t(`results.design.${design}`)), `: ${t(`results.aim.${v}`)}`),
-      el("p.said", {}, said),
-      el("ul.permodel", {}, rows.map(p => el("li", {}, el("b", {}, `${short(p.anchor)}: `), plain(p))))),
+      el("p.said", {}, said)),
     el("div", {}, key("prompt"), db),
-    el("div", {}, el("p.q", {}, t("results.q_changed")), dl, judgeFoot(rows), tools));
+    el("div", {}, el("p.q", {}, t("results.q_changed")), dl, tools));
 }
 
 function modelCard(a, d) {
@@ -205,25 +207,38 @@ function modelCard(a, d) {
     el("h5", {}, t(`results.model_take.${a}`)),
     el("div.halves", {},
       el("div", {}, key("model"), db),
-      el("div", {}, el("p.q", {}, t("results.q_changed")), dl, judgeFoot(pairs),
+      el("div", {}, el("p.q", {}, t("results.q_changed")), dl,
         el("div.extra", {}, el("p.q3", {}, t("results.cost_t", { n: d.n_cases })), cost))));
 }
 
 function eachAgent(r) {
+  // one toggle for every panel, so switching agents keeps the kind of change
+  let view = "prompts";
+  const views = [];
+  const setView = v => { view = v; views.forEach(f => f()); };
   const panels = AGENTS.map(a => {
     const d = r.agents[a], pv = d.prompt_versions;
     const cards = [...new Set(pv.map(p => p.version))]
       .map(v => promptCard(v, r.design.anchors.map(an => pv.find(p => p.version === v && p.anchor === an))));
+    const prompts = el("div.view", {},
+      el("p.plede", {}, t("results.prompts_sub")),
+      el("div.vcards", {}, cards));
+    const models = el("div.view", {},
+      el("p.plede", {}, t("results.models_sub")),
+      modelCard(a, d));
+    const toggle = seg(t("results.view_label"), [
+      { value: "prompts", label: t("results.prompts_h") }, { value: "models", label: t("results.models_h") }], view, setView);
+    toggle.classList.add("view-pick");
+    views.push(() => {
+      prompts.hidden = view !== "prompts"; models.hidden = view !== "models";
+      for (const b of toggle.children) b.setAttribute("aria-pressed", String(b.dataset.v === view));
+    });
     return el("article.agent.res-panel.toy", { role: "tabpanel", id: `rs-${a}`, "aria-labelledby": `rs-tab-${a}`,
       dataset: { agent: a }, style: { "--c": COLOR[a] } },
       el("p.take", {}, t(`results.takeaway.${a}`)),
-      el("h4.ptitle", {}, t("results.prompts_h")),
-      el("p.plede", {}, t("results.prompts_sub")),
-      el("div.vcards", {}, cards),
-      el("h4.ptitle", {}, t("results.models_h")),
-      el("p.plede", {}, t("results.models_sub")),
-      modelCard(a, d));
+      toggle, prompts, models);
   });
+  setView(view);
   const tabs = AGENTS.map((a, i) => el("button.ag-tab", {
     type: "button", role: "tab", id: `rs-tab-${a}`, "aria-controls": `rs-${a}`, style: { "--c": COLOR[a] },
     onclick: () => select(i), onkeydown: e => keys(e, i) }, t(`agents.${a}.name`)));
@@ -242,6 +257,7 @@ function eachAgent(r) {
   return el("div", {},
     el("h3.sub", {}, t("results.each_t")),
     el("p", { html: t("results.each_lede") }),
+    el("p.caption.res-legend", {}, t("results.legend")),
     el("div.agents.res-tabs", {}, el("div.ag-tabs", { role: "tablist", "aria-label": t("results.tabs_label") }, ...tabs), ...panels));
 }
 
@@ -285,8 +301,8 @@ function passk(d) {
   }));
   const sol = series.find(c => c.id === "gpt6_sol") || series[0];
   const qwen = series.find(c => c.id !== sol.id) || series[1];
-  return el("div", { id: "capable" },
-    el("h3.sub", {}, t("results.passk_t")),
+  return el("details.deeper", { id: "capable" },
+    el("summary", {}, el("span.deeper-k", {}, t("results.deeper")), el("span.setup-t", {}, t("results.passk_t"))),
     el("p", { html: t("results.passk_def") }),
     el("p", {}, t("results.passk_lede")),
     el("div.passk", {},
@@ -325,11 +341,10 @@ function marker(shape, cx, cy, label) {
   return m;
 }
 
-/* ---------- 6. lessons learned: headline | explanation + where it shows up ---------- */
-function lessons() {
-  return el("div", {},
-    el("h3.sub", {}, t("results.lessons_t")),
-    el("div.lessons", {}, ...t("results.lessons").map(l => el("div.lesson", {},
-      el("h4", {}, l.h),
-      el("p", {}, `${l.p} `, el("a", { href: l.href }, l.see))))));
+/* ---------- the takeaways, one line each, inside the short answer ---------- */
+function takeaways() {
+  return el("div.takeaways", {},
+    el("h4", {}, t("results.lessons_t")),
+    el("ul", {}, ...t("results.lessons").map(l => el("li", {},
+      el("b", {}, l.h), ` ${l.p}`, l.href ? [" ", el("a", { href: l.href }, `${l.see} →`)] : null))));
 }
