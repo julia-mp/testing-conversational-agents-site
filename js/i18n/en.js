@@ -1,6 +1,6 @@
-// All site copy, in one place. To translate: copy this file to e.g. pt.js,
-// translate the values (keep the keys and the {placeholders}), and set
-// <html lang="pt"> in index.html. Values may contain inline HTML
+// All site copy, in one place. The Portuguese copy is pt.js, with the same keys;
+// a new key must be added to both. The language comes from ?lang=, then the
+// visitor's saved choice, then Portuguese (see the head of index.html). Values may contain inline HTML
 // (<em>, <strong>, <code>); they are authored copy, never data.
 //
 // The page tells one story, in this order:
@@ -33,6 +33,56 @@ export default {
     theme_dark: "Dark theme",
     theme_system: "System theme",
     theme_label: "Theme: {mode}. Change theme",
+    sections: "Sections",
+    map: "What this page covers",
+    // the language button shows the other language
+    lang_other: "pt",
+    lang_short: "PT",
+    lang_label: "Ler em português",
+  },
+
+  // labels for the framework's check and warning ids (js/checks.js); {0}, {1} = parts of the id
+  checks: {
+    check: {
+      not_empty: "response isn't empty",
+      contains: "contains {0}",
+      not_contains: "doesn't contain {0}",
+      not_asserts: "doesn't assert {0}",
+      mentions: "{0} mentions {1}",
+      not_mentions: "{0} doesn't mention {1}",
+      headline: "first line is a headline, not a sentence",
+      body: "a body follows the headline",
+      json_valid: "is valid JSON",
+      json_object: "is a JSON object",
+      json_keys: "has exactly the expected keys",
+      diff: "diff has a {0}",
+      matches: "matches {0}",
+      avoids: "avoids {0}",
+      hard_limit: "{0} within its hard word limit",
+      word_limit: "{0} within its word limit",
+      fact: "keeps the fact {0}",
+      called: "called {0}",
+      called_one: "called one of {0}",
+      judge: "judge: {0}",
+      mcq: "categorical judge: {0}",
+      code_found: "code found in the response",
+      compiles: "code compiles",
+      py37: "Python 3.7 compatible",
+      type_hints: "has type hints",
+      docstrings: "has docstrings",
+      static: "{0}",
+    },
+    warn: {
+      over_budget: "{0} over its word budget",
+      extra_call: "extra call: {0}",
+      section_missing: "section {0} missing",
+      missing_term: "should contain {0}",
+      unexpected_term: "shouldn't contain {0}",
+      judge_should: "judge (should): {0}",
+      no_deliverable: "not the requested artifact, {0} skipped",
+      modified: "rewrote {0}",
+      code_blocks: "{0} code blocks",
+    },
   },
 
   common: {
@@ -56,6 +106,21 @@ export default {
     judge: "LLM judge",
   },
 
+  // one-line summaries of Incident Investigator's tool results (the data inside stays as returned)
+  tool_result: {
+    error: "error: {e}",
+    no_points: "{s}: no data points",
+    metrics: "{s}: error rate {a} → peak {b}",
+    jump: ", jump at {at}",
+    flat: ", flat",
+    logs: "{s}: {n} log lines",
+    no_errors: "; no errors",
+    deploy: "{id} at {at} ({s}): {what}",
+    no_deploys: "{s}: no deployments",
+    depends: "{s}: depends on {on}",
+    nothing: "nothing",
+  },
+
   status_meaning: {
     pass: "nothing that matters changed",
     warn: "behavioral drift",
@@ -67,14 +132,14 @@ export default {
   intro: {
     versions_label: "A customer writes to a store's support bot:",
     rows: [
-      { s: "pass", name: "Version A, the bot today" },
+      { s: "pass", name: "Version A, the bot today", verdict: "passes every check" },
       { s: "fail", name: "A first new version" },
       { s: "warn", name: "A second new version" },
     ],
     hint: "Open a version to read its reply.",
     see_more: "See why in chapter 2",
     cta_findings: "Read the findings",
-    cta_start: "Start from the problem",
+    cta_start: "Understand the problem",
   },
 
   // ---- chapter map in the hero
@@ -83,7 +148,7 @@ export default {
     "Did it break, or just change?",
     "Three agents",
     "The evaluators",
-    "What we found",
+    "Experiments and results",
   ],
 
   /* ===================================================================
@@ -107,9 +172,14 @@ export default {
     versions: {
       regression: {
         who: "new model",
-        text: "So sorry they hurt! No problem at all: you can return them within 60 days for a full refund. Just reply with your order number and I'll email you a return label.",
-        marks: [{ n: 1, find: "you can return them within 60 days for a full refund" }],
-        notes: ["It promises a <strong>full refund</strong>. The policy only allows store credit after day 30, so a customer who believes this is misled, and the 30-day window is never mentioned."],
+        text: "So sorry they hurt! No problem at all: you can return them within 60 days for a full refund. Just reply with your order number and I'll email you a return label. A few tips so the return goes smoothly: put the shoes back in their original box if you still have it, and tuck the packing slip inside. Then drop the parcel at any post office or pickup point. Once the warehouse receives it, the refund usually reaches your card in 5 to 7 business days, and I'll email you as soon as it's on its way.",
+        marks: [
+          { n: 1, find: "you can return them within 60 days for a full refund" },
+          { n: 2, find: "A few tips so the return goes smoothly: put the shoes back in their original box if you still have it, and tuck the packing slip inside." },
+        ],
+        notes: ["It promises a <strong>full refund</strong>. The policy only allows store credit after day 30, so a customer who believes this is misled, and the 30-day window is never mentioned.",
+          "Tips nobody asked for take the reply to {words} words, over the {budget}-word budget. That is only a warning, and the failed checks already fail the reply.",
+        ],
       },
       drift: {
         who: "new model",
@@ -161,7 +231,7 @@ export default {
     context: "Companies build products on top of large language models (LLMs): support bots, coding assistants, writing tools. These products are called <em>agents</em>. Whenever a team swaps the model behind an agent or edits its instructions (its <em>prompt</em>), it has to check that the agent still works.",
     example_intro: "Take a store's support bot. A customer asks about a return. Someone on the team writes down the answer they expect, and then we run the same request:",
     reference_t: "Reference answer",
-    reference_who: "written by the team",
+    reference_who: "written by the development team",
     why_differ: "<strong>Why does every run differ?</strong> An LLM writes one word at a time and picks each with a bit of randomness (it is <em>non-deterministic</em>), so the same request gets a new wording every time, even when nothing about the bot changed.",
     assert_label: "Exact-match test against the reference:",
     run_again: "Run it again",
@@ -224,9 +294,9 @@ export default {
       regression: {
         say: "both facts missing",
         notsay: "promises a full refund",
-        length: "{words} words",
+        length: "{words} words: over budget",
         format: "plain text",
-        judge: "acknowledges it; polite; to the point",
+        judge: "acknowledges it; polite; answers first",
       },
       drift: {
         say: "both facts present",
@@ -238,7 +308,7 @@ export default {
     },
     gate_status: {
       reference: { say: "pass", notsay: "pass", length: "pass", format: "pass", judge: "pass" },
-      regression: { say: "fail", notsay: "fail", length: "pass", format: "pass", judge: "pass" },
+      regression: { say: "fail", notsay: "fail", length: "warn", format: "pass", judge: "pass" },
       drift: { say: "pass", notsay: "pass", length: "warn", format: "pass", judge: "warn" },
     },
     verdict: {
@@ -341,6 +411,7 @@ export default {
     full_prompt_note: "The baseline prompt, the same for every model.",
     case_file: "Open the test case file",
     answered_by: "Answered by {model}, run {n}:",
+    run_pick: "Which run to show",
     ledgercore: {
       name: "LedgerCore",
       kind: "Writes code",

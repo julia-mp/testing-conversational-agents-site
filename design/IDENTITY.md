@@ -102,8 +102,8 @@ general public).
 
 - Plain language. No code identifiers in titles (e.g. not "assertEqual"). Code
   can appear in body or code blocks.
-- Copy language is still undecided (probably Portuguese), so keep strings easy
-  to swap.
+- Copy is in English and Brazilian Portuguese (js/i18n/en.js, pt.js); data
+  shown as run (prompts, cases, agent replies) stays in English.
 
 ## Rejected: don't reintroduce
 

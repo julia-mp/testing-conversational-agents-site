@@ -3,7 +3,7 @@
 // prompt sets, and one real test case.
 import { load } from "../data.js";
 import { t } from "../i18n.js";
-import { el, tok, mark, says } from "../ui.js";
+import { el, tok, mark, says, seg } from "../ui.js";
 import { renderHighlighted, resultSummary, callText, highlightPython } from "./shared.js";
 import { renderCase } from "./casefile.js";
 import { checkLabel } from "../checks.js";
@@ -73,6 +73,23 @@ function card(agent, content, cf, extra = null) {
     cf ? el("details.casefile", {}, el("summary", {}, t("agents.case_file")), cf.node) : null);
 }
 
+/** Every run of the case, one at a time: a toggle, then who answered and how it
+ *  came out, then body(run). The case file below follows the same run. */
+function runs(list, body, cf) {
+  const line = el("div"), slot = el("div");
+  const show = i => {
+    line.replaceChildren(runLine(list[i]));
+    slot.replaceChildren(...body(list[i]));
+    cf?.setRun(i);
+  };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const pick = list.length > 1 ? seg(t("agents.run_pick"),
+    list.map((r, i) => ({ value: String(i), label: cap(t("common.run", { n: r.run })) })), "0", v => show(+v)) : null;
+  pick?.classList.add("ag-run-pick");
+  show(0);
+  return [pick, line, slot];
+}
+
 /** Between the request and the response: who answered, and how the run came out. */
 const runLine = r => el("p.ag-run", {},
   t("agents.answered_by", { model: r.model, n: r.run }), " ", tok(r.status, { label: false }), " ",
@@ -84,10 +101,10 @@ const caseFile = agent => {
 };
 
 function ledger(d) {
-  const r = d.runs[0];
+  const cf = caseFile("ledgercore");
   return card("ledgercore", [
     says("user", el("p.req", {}, el("q", {}, d.input))),
-    runLine(r),
+    ...runs(d.runs, r => [
     // code first, at full width so its lines don't wrap; the checks sit under it
     el("div.agent-grid.code-first", {},
       says("agent", el("pre.code", { tabindex: "0", html: `<code>${highlightPython(r.code)}</code>` })),
@@ -98,11 +115,19 @@ function ledger(d) {
             el("span", {}, x.description, el("code.sub", {}, x.assertion)))))),
         el("div", {},
           el("p.listhead", {}, t("agents.ledgercore.static")),
-          el("ul.checklist", {}, ...Object.entries(r.static).map(([id, ok]) => el("li", {}, mark(ok), checkLabel(id)))))))],
-    caseFile("ledgercore"));
+          el("ul.checklist", {}, ...Object.entries(r.static).map(([id, ok]) => el("li", {}, mark(ok), checkLabel(id)))))))], cf)],
+    cf);
 }
 
 function incident(d) {
+  const cf = caseFile("incident_investigator");
+  return card("incident_investigator", [
+    says("user", el("p.req", {}, el("q", {}, d.input))),
+    ...runs(d.runs, incidentRun, cf)],
+    cf, tools(d.tools));
+}
+
+function incidentRun(d) {
   const req = new Set(d.required_call_indices);
   const steps = d.trace.map((c, i) => el("li.step", {},
     el("span.n", {}, String(i + 1)),
@@ -112,15 +137,12 @@ function incident(d) {
   const answer = el("div.answer", {},
     el("b", {}, t("agents.incident_investigator.answer")), d.answer.root_cause,
     el("div", { style: { marginTop: ".4rem" } }, el("code", {}, `confidence: ${d.answer.confidence}`)));
-  return card("incident_investigator", [
-    says("user", el("p.req", {}, el("q", {}, d.input))),
-    runLine(d),
+  return [
     el("div.agent-grid", {},
       says("agent", el("ol.steps", {}, steps)),
       el("div", {},
         says("agent", answer),
-        el("p.note", {}, t("agents.incident_investigator.summary_status", { r: req.size, e: d.trace.length - req.size }))))],
-    caseFile("incident_investigator"), tools(d.tools));
+        el("p.note", {}, t("agents.incident_investigator.summary_status", { r: req.size, e: d.trace.length - req.size }))))];
 }
 
 /** The tools the investigator can call: signature (optional arguments marked ?) and the description it is given. */
@@ -134,19 +156,24 @@ function tools(list) {
       el("span", {}, x.description)))));
 }
 
-function prisma(d) {
+function prisma(c) {
+  const cf = caseFile("prisma");
+  return card("prisma", [
+    says("user", el("p.req", {}, el("q", {}, c.input_first_line), " …")),
+    ...runs(c.runs, d => prismaRun(d, c.length), cf)],
+    cf);
+}
+
+function prismaRun(d, length) {
   const spans = d.facts.filter(f => f.start != null).map((f, i) => ({ ...f, n: i + 1, title: f.fact }));
   const factList = el("ul.facts", {}, ...d.facts.map((f, i) => el("li", {},
     mark(d.checks[`required_fact:${f.fact}`] ?? f.start != null),
     el("span.n", {}, String(i + 1)), el("span", {}, f.fact.replace(/_/g, " ")),
     f.alt ? el("code", {}, `“${f.alt}”`) : null)));
-  return card("prisma", [
-    says("user", el("p.req", {}, el("q", {}, d.input_first_line), " …")),
-    runLine(d),
+  return [
     el("div.agent-grid", {},
       says("agent", el("div.brief", { tabindex: "0" }, renderHighlighted(d.response, spans))),
       el("div", {},
         el("p.listhead", {}, t("agents.prisma.facts")), factList,
-        el("p.listhead", {}, t("agents.prisma.body"), ": ", t("common.words_of", { n: d.words.body, max: d.length.body.hard_max_words ?? d.length.body.max_words }))))],
-    caseFile("prisma"));
+        el("p.listhead", {}, t("agents.prisma.body"), ": ", t("common.words_of", { n: d.words.body, max: length.body.hard_max_words ?? length.body.max_words }))))];
 }

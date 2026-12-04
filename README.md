@@ -29,7 +29,7 @@ conta essa história para quem nunca teve contato com o projeto.
 **Integrante:** Julia Motta Coelho de Cerqueira Paes
 **Orientador:** Prof. Dr. Higor Amario de Souza
 
-O texto do site está em inglês por enquanto; a versão em português vem depois.
+O site está em inglês e em português; o botão EN/PT no topo troca o idioma.
 
 ---
 
@@ -52,7 +52,7 @@ python3 -m http.server 8000    # then open http://localhost:8000
 | `index.html` | page structure; copy is filled in from the strings file |
 | `design/` | visual identity (`IDENTITY.md`, `tokens.css`, prototypes). Only `tokens.css` is deployed |
 | `css/site.css` | site styles on top of the tokens |
-| `js/i18n/en.js` | **all copy**. Translate by copying to `pt.js` and setting `<html lang="pt">` |
+| `js/i18n/en.js`, `js/i18n/pt.js` | **all copy**, same keys in both. Language: `?lang=`, then the saved choice, then Portuguese (head of `index.html`) |
 | `js/data.js` | the only module that loads `data/*.json` |
 | `js/sections/*.js` | one module per section; each mounts on its own, so one failing doesn't break the page |
 | `data/` | JSON the page reads; see `data/README.md` (real vs mock, and which files are unused) |

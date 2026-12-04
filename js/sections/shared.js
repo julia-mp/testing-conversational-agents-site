@@ -94,27 +94,27 @@ export function renderHighlighted(text, spans) {
 
 /** One-line, human summary of a Nimbus tool result. */
 export function resultSummary(name, result) {
-  if (result && typeof result === "object" && "error" in result) return `${t("play.result_error")}: ${result.error}`;
+  if (result && typeof result === "object" && "error" in result) return t("tool_result.error", { e: result.error });
   const r = result || {};
   switch (name) {
     case "query_metrics": {
       const s = r.summary || {};
-      if (!r.series?.length) return `${r.service}: no data points`;
+      if (!r.series?.length) return t("tool_result.no_points", { s: r.service });
       const onset = r.series.find(p => p.error_rate > (s.window_start_error_rate ?? 0) + 0.1);
-      return `${r.service}: error rate ${pct(s.window_start_error_rate)} → peak ${pct(s.peak_error_rate)}` +
-        (onset ? `, jump at ${hhmm(onset.ts)}` : ", flat");
+      return t("tool_result.metrics", { s: r.service, a: pct(s.window_start_error_rate), b: pct(s.peak_error_rate) }) +
+        (onset ? t("tool_result.jump", { at: hhmm(onset.ts) }) : t("tool_result.flat"));
     }
     case "search_logs": {
       const es = r.entries || [];
       const err = es.find(e => e.level === "ERROR");
-      return `${r.service}: ${es.length} log lines` + (err ? `; ${hhmm(err.ts)} “${err.message}”` : es.length ? "; no errors" : "");
+      return t("tool_result.logs", { s: r.service, n: es.length }) + (err ? `; ${hhmm(err.ts)} “${err.message}”` : es.length ? t("tool_result.no_errors") : "");
     }
     case "get_deployments": {
       const ds = r.deployments || [];
-      return ds.length ? ds.map(d => `${d.deploy_id} at ${hhmm(d.ts)} (${d.service}): ${d.summary}`).join("; ") : `${r.service}: no deployments`;
+      return ds.length ? ds.map(d => t("tool_result.deploy", { id: d.deploy_id, at: hhmm(d.ts), s: d.service, what: d.summary })).join("; ") : t("tool_result.no_deploys", { s: r.service });
     }
     case "get_service_dependencies":
-      return `${r.service}: depends on ${(r.upstream || []).join(", ") || "nothing"}`;
+      return t("tool_result.depends", { s: r.service, on: (r.upstream || []).join(", ") || t("tool_result.nothing") });
     case "list_incidents":
       return (r.incidents || []).map(i => `${i.incident_id}: ${i.symptom}`).join("; ");
     case "get_incident":

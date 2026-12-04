@@ -12,15 +12,15 @@ loads them. Each file carries a provenance header:
 | file | status | what |
 |---|---|---|
 | hero.json | real, **unused** | pr_802: one baseline run, three version-B runs, soft-diff marks (the page now opens with a made-up example) |
-| agents.json | real | one case per agent (lc_003, ii_001 trace, pr_001 brief) |
-| anatomy.json | real | three case files + the per-evaluator result on one execution each |
+| agents.json | real | one case per agent (lc_003, ii_001 trace, pr_001 brief), all three runs |
+| anatomy.json | real | three case files + the per-evaluator result on each of their three runs |
 | executions.json | real, **unused** | walkthrough runs; the `error` item is illustrative (`_mock: true`) |
 | evaluators.json | real | evaluator list + how many cases per agent declare each oracle block |
 | judges.json | real | judge calibration status + one checkeval verdict |
 | agree.json | real | three validation items; human answers are aggregate counts only |
 | playground.json | real, **unused** | starting traces / brief for the live playgrounds (playground cut) |
 | results.json | real | main experiment results, from `tools/export_results.py` (see `docs/results-site-adaptation.md`) |
-| story (no file) | made-up | the support-bot example in chapters 1-3 lives in `js/i18n/en.js` → `story` |
+| story (no file) | made-up | the support-bot example in chapters 1-3 lives in `js/i18n/en.js` and `pt.js` → `story` |
 
 ## Regenerating
 

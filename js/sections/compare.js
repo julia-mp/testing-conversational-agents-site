@@ -82,7 +82,7 @@ function replyPanel(s, lim) {
   const node = el("article.panel.toy", { style: { "--c": "var(--primary)" } },
     el("header", {}, avatar("agent"), el("span.pwho", {}, name, who), status),
     out, el("div.wc", {}, m.node));
-  let first = true;
+  let first = true, pending = 0;
   const set = x => {
     const fill = () => {
       name.textContent = x.label;
@@ -94,8 +94,10 @@ function replyPanel(s, lim) {
       node.dataset.status = x.status;
     };
     if (first || reduceMotion()) { first = false; fill(); return; }
+    // scrolling fast past several steps: only the last one is shown, after a single fade
+    clearTimeout(pending);
     node.classList.add("swap");
-    setTimeout(() => { fill(); node.classList.remove("swap"); }, 160);
+    pending = setTimeout(() => { fill(); node.classList.remove("swap"); }, 160);
   };
   return { node, set };
 }

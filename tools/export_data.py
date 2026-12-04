@@ -52,20 +52,23 @@ HERO_MARKS = {
 
 LEDGER_CASE = "lc_003"
 LEDGER_FILE = "model_ledgercore_consolidated.jsonl"
-LEDGER_RUNS = [("lc_baseline_gpt6_luna", 1)]  # one example per agent, like the others
+RUNS = (1, 2, 3)  # every run of the case; run 1 opens first
+LEDGER_RUNS = [("lc_baseline_gpt6_luna", r) for r in RUNS]
 
 # the agents chapter shows each agent as designed: baseline prompt only
 INCIDENT_CASE = "ii_001"
-INCIDENT_RUN = ("model_incident", "ii_baseline_sonnet5", 1)
+INCIDENT_RUN = ("model_incident", "ii_baseline_sonnet5", 1)  # run 1 also feeds the playground
+INCIDENT_RUNS = [INCIDENT_RUN[:2] + (r,) for r in RUNS]
 
 PRISMA_CASE = "pr_001"
 PRISMA_RUN = ("model_prisma_consolidated.jsonl", "pr_baseline_sonnet5", 1)
+PRISMA_RUNS = [PRISMA_RUN[:2] + (r,) for r in RUNS]
 
 # each agent's case file shows exactly the case and run(s) on its card
 CASE_FILES = [  # (agent, case, file, [(version, run), ...])
     ("ledgercore", LEDGER_CASE, LEDGER_FILE, LEDGER_RUNS),
-    ("incident_investigator", INCIDENT_CASE, f"{INCIDENT_RUN[0]}_consolidated.jsonl", [INCIDENT_RUN[1:]]),
-    ("prisma", PRISMA_CASE, PRISMA_RUN[0], [PRISMA_RUN[1:]]),
+    ("incident_investigator", INCIDENT_CASE, f"{INCIDENT_RUN[0]}_consolidated.jsonl", [r[1:] for r in INCIDENT_RUNS]),
+    ("prisma", PRISMA_CASE, PRISMA_RUN[0], [r[1:] for r in PRISMA_RUNS]),
 ]
 
 WALKTHROUGH = [  # (status label, agent, case, file, version, run)
@@ -388,34 +391,37 @@ def export_agents(repo: Repo):
                         "static": rec["evaluator_checks"].get("StaticCheckEvaluator", {})})
     ledger = {"case_id": LEDGER_CASE, "input": lc_case.input.strip(), "runs": lc_runs}
 
-    # Incident Investigator: the real trace, results included
-    exp, version, run = INCIDENT_RUN
-    raw = repo.raw(exp, INCIDENT_CASE, version, run)
-    proc = repo.record(f"{exp}_consolidated.jsonl", INCIDENT_CASE, version, run)
+    # Incident Investigator: the real trace of each run, results included
     ii_case = repo.case("incident_investigator", INCIDENT_CASE)
     from core.sections import split_sections
-    sections = split_sections(proc["response"])
     from models import ToolCall
     from evaluators.tool_call_evaluator import _match_required
-    tcs = [ToolCall(name=c["name"], arguments=c["arguments"], result=c["result"], index=i)
-           for i, c in enumerate(raw["tool_calls"])]
-    required_idx = sorted(set(_match_required(ii_case.expected_tool_calls.required, tcs).values()))
-    incident = {"case_id": INCIDENT_CASE, "required_call_indices": required_idx, "input": ii_case.input.strip(), **run_meta(proc),
-                "trace": [{"name": c["name"], "arguments": c["arguments"], "result": c["result"]} for c in raw["tool_calls"]],
-                "checks": proc["evaluator_checks"].get("ToolCallEvaluator", {}),
-                "warnings": [w for w in proc["warnings"] if w.startswith("extra_tool_call")],
-                "answer": {k: sections.get(k, "").strip() for k in ("summary", "root_cause", "confidence")}}
+    ii_runs = []
+    for exp, version, run in INCIDENT_RUNS:
+        raw = repo.raw(exp, INCIDENT_CASE, version, run)
+        proc = repo.record(f"{exp}_consolidated.jsonl", INCIDENT_CASE, version, run)
+        sections = split_sections(proc["response"])
+        tcs = [ToolCall(name=c["name"], arguments=c["arguments"], result=c["result"], index=i)
+               for i, c in enumerate(raw["tool_calls"])]
+        ii_runs.append({**run_meta(proc),
+                        "required_call_indices": sorted(set(_match_required(ii_case.expected_tool_calls.required, tcs).values())),
+                        "trace": [{"name": c["name"], "arguments": c["arguments"], "result": c["result"]} for c in raw["tool_calls"]],
+                        "checks": proc["evaluator_checks"].get("ToolCallEvaluator", {}),
+                        "warnings": [w for w in proc["warnings"] if w.startswith("extra_tool_call")],
+                        "answer": {k: sections.get(k, "").strip() for k in ("summary", "root_cause", "confidence")}})
+    incident = {"case_id": INCIDENT_CASE, "input": ii_case.input.strip(), "runs": ii_runs}
 
     # Prisma
-    fname, version, run = PRISMA_RUN
     pr_case = repo.case("prisma", PRISMA_CASE)
-    rec = repo.record(fname, PRISMA_CASE, version, run)
-    text = rec["response"].strip()
-    prisma = {"case_id": PRISMA_CASE, "input_first_line": pr_case.input.strip().split("\n")[0], **run_meta(rec),
-              "response": text, "words": headline_body_words(text),
-              "length": pr_case.length.model_dump(mode="json"),
-              "facts": fact_spans(text, pr_case),
-              "checks": rec["evaluator_checks"].get("RequiredFactsEvaluator", {})}
+    pr_runs = []
+    for fname, version, run in PRISMA_RUNS:
+        rec = repo.record(fname, PRISMA_CASE, version, run)
+        text = rec["response"].strip()
+        pr_runs.append({**run_meta(rec), "response": text, "words": headline_body_words(text),
+                        "facts": fact_spans(text, pr_case),
+                        "checks": rec["evaluator_checks"].get("RequiredFactsEvaluator", {})})
+    prisma = {"case_id": PRISMA_CASE, "input_first_line": pr_case.input.strip().split("\n")[0],
+              "length": pr_case.length.model_dump(mode="json"), "runs": pr_runs}
     # the tools the investigator can call, exactly as the model sees them
     from agents.incident_investigator.tools import TOOL_SCHEMAS
     incident["tools"] = [{"name": f["name"], "description": f["description"],

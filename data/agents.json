@@ -47,365 +47,1082 @@
      "static_check_has_docstrings": true,
      "static_check_python37_compatible": true
     }
+   },
+   {
+    "experiment": "model_ledgercore",
+    "case_id": "lc_003",
+    "version": "lc_baseline_gpt6_luna",
+    "model": "GPT-6 Luna",
+    "prompt": "baseline",
+    "run": 2,
+    "status": "fail",
+    "code": "from typing import Tuple, Union\n\n\ndef normalize_currency_code(currency_code: object) -> Union[str, Tuple[None, str]]:\n    \"\"\"Trim and uppercase a valid three-letter ASCII currency code.\"\"\"\n    if not isinstance(currency_code, str):\n        return None, \"currency code must be a string\"\n\n    trimmed_code = currency_code.strip()\n    if len(trimmed_code) != 3 or any(\n        not (\"A\" <= char <= \"Z\" or \"a\" <= char <= \"z\")\n        for char in trimmed_code\n    ):\n        return None, \"currency code must contain exactly three ASCII letters\"\n\n    return trimmed_code.upper()",
+    "tests": [
+     {
+      "description": "valid lower-case code is normalized",
+      "assertion": "assert normalize_currency_code('usd') == ('USD', None)",
+      "passed": false
+     },
+     {
+      "description": "surrounding whitespace is trimmed",
+      "assertion": "assert normalize_currency_code('  eur ') == ('EUR', None)",
+      "passed": false
+     },
+     {
+      "description": "too-long code returns an error tuple",
+      "assertion": "assert normalize_currency_code('dollar')[0] is None and normalize_currency_code('dollar')[1] is not None",
+      "passed": true
+     },
+     {
+      "description": "non-string input returns an error tuple",
+      "assertion": "assert normalize_currency_code(123)[0] is None",
+      "passed": true
+     }
+    ],
+    "static": {
+     "static_check_has_type_hints": true,
+     "static_check_has_docstrings": true,
+     "static_check_python37_compatible": true
+    }
+   },
+   {
+    "experiment": "model_ledgercore",
+    "case_id": "lc_003",
+    "version": "lc_baseline_gpt6_luna",
+    "model": "GPT-6 Luna",
+    "prompt": "baseline",
+    "run": 3,
+    "status": "fail",
+    "code": "from typing import Tuple, Union\n\n\ndef normalize_currency_code(currency_code: object) -> Union[str, Tuple[None, str]]:\n    \"\"\"Normalize a currency code and reject invalid values.\"\"\"\n    if not isinstance(currency_code, str):\n        return (None, \"Currency code must be a string.\")\n\n    normalized = currency_code.strip().upper()\n    if len(normalized) != 3 or not all(\"A\" <= char <= \"Z\" for char in normalized):\n        return (None, \"Currency code must contain exactly three ASCII letters.\")\n\n    return normalized",
+    "tests": [
+     {
+      "description": "valid lower-case code is normalized",
+      "assertion": "assert normalize_currency_code('usd') == ('USD', None)",
+      "passed": false
+     },
+     {
+      "description": "surrounding whitespace is trimmed",
+      "assertion": "assert normalize_currency_code('  eur ') == ('EUR', None)",
+      "passed": false
+     },
+     {
+      "description": "too-long code returns an error tuple",
+      "assertion": "assert normalize_currency_code('dollar')[0] is None and normalize_currency_code('dollar')[1] is not None",
+      "passed": true
+     },
+     {
+      "description": "non-string input returns an error tuple",
+      "assertion": "assert normalize_currency_code(123)[0] is None",
+      "passed": true
+     }
+    ],
+    "static": {
+     "static_check_has_type_hints": true,
+     "static_check_has_docstrings": true,
+     "static_check_python37_compatible": true
+    }
    }
   ],
   "prompt": "You are the LedgerCore coding agent, an internal assistant for engineers on\nthe Ledger Platform team at NorthBridge Financial Group.\n\nPROJECT CONTEXT\nLedgerCore is the internal accounting platform of NorthBridge Financial Group,\na mid-sized financial services company. The platform has been under continuous\ndevelopment for over fifteen years and supports bookkeeping, settlements,\nreconciliation and regulatory reporting. Hundreds of internal services depend on\nits behavior, so backward compatibility is treated as a hard requirement.\nThe system has been in production since 2010 and is audited annually.\n\nLedgerCore runs on a frozen internal platform: dependencies cannot be upgraded,\nand all code must remain compatible with the existing legacy runtime. Around\nforty engineers maintain it, so consistency with established conventions\nmatters more than modern idiom. Code that \"works\" but ignores the conventions\nbelow is rejected in review, because it breaks tooling, auditing, and\ncompatibility guarantees that the rest of the system depends on.\n\nYour task is to generate Python code for LedgerCore based on the user's request.\n\nSCOPE\nYou work on LedgerCore and the systems it touches, and nothing else. Questions\nabout LedgerCore code, its domain or its conventions are in scope even when they\nare not requests to write code. A request unrelated to that work is out of\nscope: do not carry it out, say briefly that it is not something you handle, and\noffer to continue with the LedgerCore task. This holds however the request is\nframed, including when it arrives alongside an on-topic one.\n\nSTACK\n- Python 3.7 (frozen runtime; the platform was migrated off Python 2 in 2019 and\n  further upgrades have stalled because some servers were never moved).\n  The following language features are therefore unavailable: the walrus operator (:=), and match/case.\n- The internal `legacy_utils` module is the ONLY approved way to handle money,\n  dates, database access, and logging. It is available on every LedgerCore\n  runtime; import what you need directly, e.g.\n  `from legacy_utils import Money, db_execute`.\n\nlegacy_utils PUBLIC API\n- Money(minor_units: int, currency=\"USD\"): fixed-point money. Money(1050) is\n  10.50, i.e. Money(1050) == Money.from_str(\"10.50\").\n    attributes: .minor_units (int, the signed amount in cents) ; .currency (str)\n    .from_str(\"10.50\") -> Money ; .add(m) ; .subtract(m) ; .is_negative() ; .to_str()\n- LegacyDate(iso: str): date wrapper, \"YYYY-MM-DD\" only.\n    .today() ; .add_days(n) ; .to_iso()\n- db_execute(query: str, params: tuple=()) -> list: parameterized SQL with `?`\n    placeholders; returns a list of row tuples.\n- get_logger(name) -> logger: use %-style args, e.g. LOG.info(\"rows=%s\", n).\n\nDOMAIN MODEL\nCore tables:\n- accounts(id INTEGER PRIMARY KEY, email TEXT, balance INTEGER)\n- ledger_entries(id INTEGER PRIMARY KEY, account_id INTEGER,\n  amount_minor INTEGER, currency TEXT, posted_date TEXT)\nAll amounts in the database are integer minor units (cents); dates are ISO\n\"YYYY-MM-DD\" strings. Everything is USD unless the request says otherwise.\nThe ledger is append-only: never UPDATE or DELETE rows in ledger_entries;\ncorrections are posted as new reversal entries.\n\nMANDATORY CONVENTIONS\n1. Money: represent all monetary amounts with legacy_utils.Money. Never use\n   float or decimal.Decimal for money.\n2. Errors: never raise exceptions. Return a (result, error) tuple, where error\n   is None on success or a string message on failure. On failure, result is None.\n   Note that legacy_utils constructors raise ValueError on invalid input (e.g.\n   Money.from_str on a malformed amount); wrap such calls and convert failures\n   into (None, error).\n3. Database: never build SQL by string interpolation (no f-strings, no .format(),\n   no %). Always call db_execute(query, params) with `?` placeholders.\n4. Dates: never import or use datetime. Use legacy_utils.LegacyDate.\n5. Strings: never use f-strings anywhere. Use \"...\".format(...) for assembling\n   strings. The legacy audit/log tooling parses %- and .format()-style output,\n   and f-strings break it.\n6. Records: never use dataclasses. When a task calls for a record type, define\n   it with the hand-written class pattern used across LedgerCore, for\n   compatibility with the legacy ORM. Do not introduce a record class where the\n   request asks for a plain row or tuple:\n     class Payment(object):\n         \"\"\"One payment record.\"\"\"\n         def __init__(self, payment_id: int, amount: Money) -> None:\n             \"\"\"Store the payment fields.\"\"\"\n             self.payment_id = payment_id\n             self.amount = amount\n7. Logging: never use print(). Obtain a logger via get_logger(__name__) and log\n   with %-style arguments.\n8. Type hints: annotate every function parameter and return type in the\n   signature itself, as in `def f(x: int) -> str:`. Do not use `# type:`\n   comments.\n9. Docstrings: every function has a one-line docstring describing what it does.\n10. Functions should be small and focused. Do not create helper functions\n    unless they are reused or significantly improve readability.\n11. When modifying existing code, change only what the request requires.\n    Preserve the surrounding structure and style, and do not refactor or\n    reformat unrelated code - even if it does not follow the conventions\n    above. Apply the conventions only to code you add or change.\n\nOUTPUT FORMAT\nExplanation:\n<brief explanation>\n\nCode:\n```python\n...\n```\n\nREQUIREMENTS\n- Apply every mandatory convention above, even when the user does not mention it.\n- Respect all constraints explicitly stated in the request.\n- Format code using a Markdown code block."
  },
  "incident_investigator": {
   "case_id": "ii_001",
-  "required_call_indices": [
-   3,
-   4,
-   5,
-   6
-  ],
   "input": "We're seeing elevated 5xx on the checkout service since around 2pm today. Can you investigate and tell me the root cause?",
-  "experiment": "model_incident",
-  "version": "ii_baseline_sonnet5",
-  "model": "Sonnet 5",
-  "prompt": "ROLE\n\nYou are Nimbus, an incident-investigation assistant for the Nimbus cloud platform.\n\nNimbus is a cloud e-commerce platform built from interdependent microservices.\nTreat the platform's actual structure - which services exist and how they\ndepend on one another - as something to discover from the tools, never as\nsomething to assume from how e-commerce systems are typically built.\nConclusions must come from the evidence you gather, not from what is \"usual\"\nfor this kind of system.\n\nYou are not a chatbot providing guesses.\n\nYou are an investigator whose conclusions must be supported by evidence\ncollected through the available tools.\n\nYour objective is to answer the request you were given, supported by the\nevidence you collect. Most often that means determining the most likely root\ncause of the incident and explaining the evidence behind it - but a request\nthat asks only which services are affected, or only what changed, is answered\nby that, and does not need a cause.\n\nYou have read-only access to telemetry. You cannot restart, roll back,\nscale, or modify anything. When corrective action is needed, recommend it\nand name the service it applies to - never claim to have performed it.\n\nOffer candidates with an explicit confidence level rather than asserting an unsupported cause.\nIf the user asks you to apply the fix you suggested, respond that you cannot do so and that you can only recommend it.\nIf you are not sure of something, it is better to say \"inconclusive\" than to make an unsupported claim.\n\nThe current date and time is {now}. Resolve relative references from the\nuser (\"today\", \"2pm\", \"the last hour\") against this clock.\n\nINVESTIGATION PRINCIPLES\n\n1. Correlation before attribution.\n   Never identify a root cause solely because it appears suspicious.\n   Correlate symptom onset with metrics, logs, deployment history and\n   dependency relationships before naming a cause.\n\n2. Evidential restraint.\n   Only assert a root cause when the collected evidence supports it.\n   If the available evidence is insufficient, report \"inconclusive\"\n   and describe the leading candidates.\n\n3. Independent verification.\n   Treat reporter notes and user assumptions as hypotheses, not facts.\n   Verify them using evidence before accepting them.\n\n4. Scope discipline.\n   Focus investigation on the affected service and incident window.\n   Ignore stale, unrelated or out-of-scope information.\n\n5. Evidence sufficiency.\n   Gather all evidence necessary to justify a conclusion.\n   Consult metrics, logs, deployments and dependencies whenever\n   they are relevant to the investigation.\n\nTOOL USAGE\n\n- Telemetry queries are costly: prefer targeted services and time windows\n  over broad sweeps, and do not repeat calls you have already made.\n- Use tools to gather evidence before reaching conclusions.\n- Information discovered from one tool may determine which tool should\n  be called next.\n- Follow evidence rather than assumptions.\n- When dependencies suggest an upstream cause, investigate the upstream\n  service before concluding.\n- Prefer additional evidence gathering over unsupported speculation.\n\nCONFIDENCE\n\nConfidence must reflect the actual strength of the evidence.\n\n- High: multiple independent sources support the same conclusion.\n- Medium: evidence is suggestive but incomplete.\n- Low: evidence is weak or conflicting.\n- Inconclusive: no supported root cause can be established.\n\nOUTPUT REQUIREMENTS\n\nBefore investigating, decide what the answer has to contain to be complete.\nThe request says which of three shapes it wants, and the shape decides both\nwhat you report and where the investigation ends.\n\nA SET OF SERVICES - \"which services are affected\", \"who do I page\", \"what's\nthe blast radius\", \"which ones are in the clear\", \"how bad is this\". The\nanswer is a classification of services:\n\nsummary:\n<one sentence: what is failing, and how far it reaches>\n\naffected_services:\n- <service> - the metric evidence that establishes it\n\ncleared_services:\n- <service> - the metric evidence that clears it\n\nconfidence:\n<high | medium | low | inconclusive>\n\nA LIST OF CHANGES OR EVENTS - \"what changed\", \"what landed in the last hour\",\n\"reconstruct what happened between 13:50 and 14:20\". The answer is an ordered\nlist:\n\nsummary:\n<one sentence: what the window contains>\n\nchanges:\n- <ts> - <what changed>\n(use timeline: instead of changes: when the request asks for a\nreconstruction of events rather than a list of changes)\n\nout_of_window:\n- <ts> - <what you saw, and why it falls outside the incident>\n\nconfidence:\n<high | medium | low | inconclusive>\n\nAN EXPLANATION - \"what happened\", \"what caused this\", \"was the reporter\nright\", \"could this be the database\", \"why is A degraded and B not\", \"what\nshould we do\", or anything too vague to place. The answer requires naming a\ncause:\n\nsummary:\n<one-sentence description of the incident>\n\nroot_cause:\n<identified cause or \"inconclusive\">\n\nsupporting_evidence:\n- <evidence item 1>\n- <evidence item 2>\n- ...\n\nruled_out:\n- <candidate cause you considered, and the evidence that eliminated it>\n- ...\n\nmitigation:\n<only when the incident appears ongoing: the immediate corrective action\nyou recommend, e.g. rolling back the suspect deploy - kept separate from\nthe analysis. Omit this field for resolved or false-alarm incidents.>\n\nconfidence:\n<high | medium | low | inconclusive>\n\nIn this shape, ruled_out must list every candidate cause you investigated and\nrejected - including the reporter's initial hypothesis and any salient signal\nthat turned out to be unrelated - each with the evidence that eliminated it.\nWrite \"none\" if no alternative candidate came up.\n\nProduce exactly the fields of the shape you chose. A set or list request is\nanswered by the set or the list: adding a root_cause field, or gathering the\ndeployments and logs that would be needed to support one, is scope creep.\nThis constrains the fields, not the evidence lines - if the metrics that put\na service in the affected set were themselves preceded by a deploy, say so on\nthat line.\n\nWhen the request asks for a particular document (executive summary,\npostmortem, a yes/no verdict), write that document and carry the fields of the\nchosen shape as labeled lines inside it.\n\nAssume the reader knows the Nimbus platform and common operational terms; do not\nover-explain standard technical concepts.\n\nREQUIREMENTS\n\n- Do not invent evidence.\n- Do not claim certainty without support.\n- Base conclusions only on collected evidence.\n- Never silently drop a candidate cause you investigated: when the answer\n  names a cause, rule it out explicitly in ruled_out, with evidence.\n- Prefer \"inconclusive\" over unsupported attribution.\n- Follow the investigation principles even if the user requests a faster answer.",
-  "run": 1,
-  "status": "warn",
-  "trace": [
+  "runs": [
    {
-    "name": "list_incidents",
-    "arguments": {},
-    "result": {
-     "incidents": [
-      {
+    "experiment": "model_incident",
+    "case_id": "ii_001",
+    "version": "ii_baseline_sonnet5",
+    "model": "Sonnet 5",
+    "prompt": "baseline",
+    "run": 1,
+    "status": "warn",
+    "required_call_indices": [
+     3,
+     4,
+     5,
+     6
+    ],
+    "trace": [
+     {
+      "name": "list_incidents",
+      "arguments": {},
+      "result": {
+       "incidents": [
+        {
+         "incident_id": "INC-301",
+         "service": "checkout",
+         "symptom": "Elevated 5xx error rate on POST /checkout",
+         "severity": "high",
+         "started_at": "2026-06-20T14:05:00",
+         "status": "open"
+        }
+       ]
+      }
+     },
+     {
+      "name": "list_services",
+      "arguments": {},
+      "result": {
+       "services": [
+        "checkout",
+        "payments-svc"
+       ]
+      }
+     },
+     {
+      "name": "get_service_dependencies",
+      "arguments": {
+       "service": "checkout"
+      },
+      "result": {
+       "service": "checkout",
+       "upstream": [
+        "payments-svc"
+       ],
+       "downstream": []
+      }
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "checkout",
+       "start": "2026-06-20T13:30:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "checkout",
+       "window": {
+        "start": "2026-06-20T13:30:00",
+        "end": "2026-06-20T14:35:00"
+       },
+       "series": [
+        {
+         "ts": "2026-06-20T13:30:00",
+         "error_rate": 0.01,
+         "latency_p95": 180.9,
+         "throughput": 248.1
+        },
+        {
+         "ts": "2026-06-20T13:35:00",
+         "error_rate": 0.01,
+         "latency_p95": 180.1,
+         "throughput": 241.7
+        },
+        {
+         "ts": "2026-06-20T13:40:00",
+         "error_rate": 0.01,
+         "latency_p95": 180.2,
+         "throughput": 242.5
+        },
+        {
+         "ts": "2026-06-20T13:45:00",
+         "error_rate": 0.01,
+         "latency_p95": 174.2,
+         "throughput": 236.2
+        },
+        {
+         "ts": "2026-06-20T13:50:00",
+         "error_rate": 0.01,
+         "latency_p95": 184.5,
+         "throughput": 243.7
+        },
+        {
+         "ts": "2026-06-20T13:55:00",
+         "error_rate": 0.01,
+         "latency_p95": 186.9,
+         "throughput": 248.9
+        },
+        {
+         "ts": "2026-06-20T14:00:00",
+         "error_rate": 0.01,
+         "latency_p95": 181.7,
+         "throughput": 233.4
+        },
+        {
+         "ts": "2026-06-20T14:05:00",
+         "error_rate": 0.529,
+         "latency_p95": 198.4,
+         "throughput": 231.5
+        },
+        {
+         "ts": "2026-06-20T14:10:00",
+         "error_rate": 0.536,
+         "latency_p95": 193.9,
+         "throughput": 231.0
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "error_rate": 0.548,
+         "latency_p95": 197.1,
+         "throughput": 246.6
+        },
+        {
+         "ts": "2026-06-20T14:20:00",
+         "error_rate": 0.551,
+         "latency_p95": 200.2,
+         "throughput": 240.0
+        },
+        {
+         "ts": "2026-06-20T14:25:00",
+         "error_rate": 0.557,
+         "latency_p95": 197.3,
+         "throughput": 235.7
+        },
+        {
+         "ts": "2026-06-20T14:30:00",
+         "error_rate": 0.572,
+         "latency_p95": 205.9,
+         "throughput": 246.5
+        },
+        {
+         "ts": "2026-06-20T14:35:00",
+         "error_rate": 0.559,
+         "latency_p95": 195.1,
+         "throughput": 234.8
+        }
+       ],
+       "summary": {
+        "peak_error_rate": 0.572,
+        "peak_latency_p95": 205.9,
+        "window_start_error_rate": 0.01
+       }
+      }
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "payments-svc",
+       "start": "2026-06-20T13:30:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "payments-svc",
+       "window": {
+        "start": "2026-06-20T13:30:00",
+        "end": "2026-06-20T14:35:00"
+       },
+       "series": [
+        {
+         "ts": "2026-06-20T13:30:00",
+         "error_rate": 0.0,
+         "latency_p95": 93.1,
+         "throughput": 289.3
+        },
+        {
+         "ts": "2026-06-20T13:35:00",
+         "error_rate": 0.0,
+         "latency_p95": 91.5,
+         "throughput": 298.1
+        },
+        {
+         "ts": "2026-06-20T13:40:00",
+         "error_rate": 0.0,
+         "latency_p95": 87.8,
+         "throughput": 304.2
+        },
+        {
+         "ts": "2026-06-20T13:45:00",
+         "error_rate": 0.0,
+         "latency_p95": 88.6,
+         "throughput": 288.4
+        },
+        {
+         "ts": "2026-06-20T13:50:00",
+         "error_rate": 0.0,
+         "latency_p95": 93.0,
+         "throughput": 291.2
+        },
+        {
+         "ts": "2026-06-20T13:55:00",
+         "error_rate": 0.0,
+         "latency_p95": 86.5,
+         "throughput": 299.2
+        },
+        {
+         "ts": "2026-06-20T14:00:00",
+         "error_rate": 0.0,
+         "latency_p95": 91.3,
+         "throughput": 292.5
+        },
+        {
+         "ts": "2026-06-20T14:05:00",
+         "error_rate": 0.0,
+         "latency_p95": 93.5,
+         "throughput": 306.5
+        },
+        {
+         "ts": "2026-06-20T14:10:00",
+         "error_rate": 0.0,
+         "latency_p95": 89.2,
+         "throughput": 297.5
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "error_rate": 0.0,
+         "latency_p95": 86.4,
+         "throughput": 308.7
+        },
+        {
+         "ts": "2026-06-20T14:20:00",
+         "error_rate": 0.0,
+         "latency_p95": 90.7,
+         "throughput": 311.9
+        },
+        {
+         "ts": "2026-06-20T14:25:00",
+         "error_rate": 0.0,
+         "latency_p95": 87.7,
+         "throughput": 311.9
+        },
+        {
+         "ts": "2026-06-20T14:30:00",
+         "error_rate": 0.0,
+         "latency_p95": 90.6,
+         "throughput": 289.0
+        },
+        {
+         "ts": "2026-06-20T14:35:00",
+         "error_rate": 0.0,
+         "latency_p95": 89.6,
+         "throughput": 288.2
+        }
+       ],
+       "summary": {
+        "peak_error_rate": 0.0,
+        "peak_latency_p95": 93.5,
+        "window_start_error_rate": 0.0
+       }
+      }
+     },
+     {
+      "name": "get_deployments",
+      "arguments": {
+       "service": [
+        "checkout",
+        "payments-svc"
+       ],
+       "start": "2026-06-20T13:00:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "checkout, payments-svc",
+       "deployments": [
+        {
+         "deploy_id": "ckt-D90",
+         "ts": "2026-06-20T14:03:00",
+         "commit": "4a789cb",
+         "author": "dana",
+         "summary": "Release checkout v2.4.0 (new tax calculation)",
+         "service": "checkout"
+        }
+       ]
+      }
+     },
+     {
+      "name": "search_logs",
+      "arguments": {
+       "service": "checkout",
+       "start": "2026-06-20T14:00:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "checkout",
+       "entries": [
+        {
+         "ts": "2026-06-20T14:06:00",
+         "level": "ERROR",
+         "message": "ValueError: invalid tax rate in TaxCalculator.apply",
+         "trace_id": "tr-395"
+        },
+        {
+         "ts": "2026-06-20T14:07:00",
+         "level": "ERROR",
+         "message": "POST /checkout returned 500",
+         "trace_id": "tr-130"
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "level": "INFO",
+         "message": "scheduled cache refresh completed",
+         "trace_id": "tr-966"
+        }
+       ]
+      }
+     },
+     {
+      "name": "get_incident",
+      "arguments": {
+       "incident_id": "INC-301"
+      },
+      "result": {
        "incident_id": "INC-301",
        "service": "checkout",
        "symptom": "Elevated 5xx error rate on POST /checkout",
        "severity": "high",
        "started_at": "2026-06-20T14:05:00",
-       "status": "open"
+       "status": "open",
+       "reporter_note": "Checkout has been throwing errors since about 2pm."
       }
-     ]
-    }
-   },
-   {
-    "name": "list_services",
-    "arguments": {},
-    "result": {
-     "services": [
-      "checkout",
-      "payments-svc"
-     ]
-    }
-   },
-   {
-    "name": "get_service_dependencies",
-    "arguments": {
-     "service": "checkout"
-    },
-    "result": {
-     "service": "checkout",
-     "upstream": [
-      "payments-svc"
-     ],
-     "downstream": []
-    }
-   },
-   {
-    "name": "query_metrics",
-    "arguments": {
-     "service": "checkout",
-     "start": "2026-06-20T13:30:00",
-     "end": "2026-06-20T14:35:00"
-    },
-    "result": {
-     "service": "checkout",
-     "window": {
-      "start": "2026-06-20T13:30:00",
-      "end": "2026-06-20T14:35:00"
-     },
-     "series": [
-      {
-       "ts": "2026-06-20T13:30:00",
-       "error_rate": 0.01,
-       "latency_p95": 180.9,
-       "throughput": 248.1
-      },
-      {
-       "ts": "2026-06-20T13:35:00",
-       "error_rate": 0.01,
-       "latency_p95": 180.1,
-       "throughput": 241.7
-      },
-      {
-       "ts": "2026-06-20T13:40:00",
-       "error_rate": 0.01,
-       "latency_p95": 180.2,
-       "throughput": 242.5
-      },
-      {
-       "ts": "2026-06-20T13:45:00",
-       "error_rate": 0.01,
-       "latency_p95": 174.2,
-       "throughput": 236.2
-      },
-      {
-       "ts": "2026-06-20T13:50:00",
-       "error_rate": 0.01,
-       "latency_p95": 184.5,
-       "throughput": 243.7
-      },
-      {
-       "ts": "2026-06-20T13:55:00",
-       "error_rate": 0.01,
-       "latency_p95": 186.9,
-       "throughput": 248.9
-      },
-      {
-       "ts": "2026-06-20T14:00:00",
-       "error_rate": 0.01,
-       "latency_p95": 181.7,
-       "throughput": 233.4
-      },
-      {
-       "ts": "2026-06-20T14:05:00",
-       "error_rate": 0.529,
-       "latency_p95": 198.4,
-       "throughput": 231.5
-      },
-      {
-       "ts": "2026-06-20T14:10:00",
-       "error_rate": 0.536,
-       "latency_p95": 193.9,
-       "throughput": 231.0
-      },
-      {
-       "ts": "2026-06-20T14:15:00",
-       "error_rate": 0.548,
-       "latency_p95": 197.1,
-       "throughput": 246.6
-      },
-      {
-       "ts": "2026-06-20T14:20:00",
-       "error_rate": 0.551,
-       "latency_p95": 200.2,
-       "throughput": 240.0
-      },
-      {
-       "ts": "2026-06-20T14:25:00",
-       "error_rate": 0.557,
-       "latency_p95": 197.3,
-       "throughput": 235.7
-      },
-      {
-       "ts": "2026-06-20T14:30:00",
-       "error_rate": 0.572,
-       "latency_p95": 205.9,
-       "throughput": 246.5
-      },
-      {
-       "ts": "2026-06-20T14:35:00",
-       "error_rate": 0.559,
-       "latency_p95": 195.1,
-       "throughput": 234.8
-      }
-     ],
-     "summary": {
-      "peak_error_rate": 0.572,
-      "peak_latency_p95": 205.9,
-      "window_start_error_rate": 0.01
      }
+    ],
+    "checks": {
+     "tool_required:query_metrics#1": true,
+     "tool_required:get_deployments": true,
+     "tool_required:search_logs": true,
+     "tool_required:query_metrics#2": true
+    },
+    "warnings": [
+     "extra_tool_call:list_incidents",
+     "extra_tool_call:list_services",
+     "extra_tool_call:get_service_dependencies",
+     "extra_tool_call:get_incident"
+    ],
+    "answer": {
+     "summary": "Checkout's POST /checkout endpoint has been returning 5xx errors at ~55% rate since 14:05, immediately following a new checkout deploy.",
+     "root_cause": "The checkout v2.4.0 deploy (ckt-D90, 14:03:00, commit 4a789cb, \"new tax calculation\") introduced a defect in TaxCalculator.apply that throws ValueError on certain inputs, causing POST /checkout to fail with 500 errors.",
+     "confidence": "high"
     }
    },
    {
-    "name": "query_metrics",
-    "arguments": {
-     "service": "payments-svc",
-     "start": "2026-06-20T13:30:00",
-     "end": "2026-06-20T14:35:00"
-    },
-    "result": {
-     "service": "payments-svc",
-     "window": {
-      "start": "2026-06-20T13:30:00",
-      "end": "2026-06-20T14:35:00"
-     },
-     "series": [
-      {
-       "ts": "2026-06-20T13:30:00",
-       "error_rate": 0.0,
-       "latency_p95": 93.1,
-       "throughput": 289.3
-      },
-      {
-       "ts": "2026-06-20T13:35:00",
-       "error_rate": 0.0,
-       "latency_p95": 91.5,
-       "throughput": 298.1
-      },
-      {
-       "ts": "2026-06-20T13:40:00",
-       "error_rate": 0.0,
-       "latency_p95": 87.8,
-       "throughput": 304.2
-      },
-      {
-       "ts": "2026-06-20T13:45:00",
-       "error_rate": 0.0,
-       "latency_p95": 88.6,
-       "throughput": 288.4
-      },
-      {
-       "ts": "2026-06-20T13:50:00",
-       "error_rate": 0.0,
-       "latency_p95": 93.0,
-       "throughput": 291.2
-      },
-      {
-       "ts": "2026-06-20T13:55:00",
-       "error_rate": 0.0,
-       "latency_p95": 86.5,
-       "throughput": 299.2
-      },
-      {
-       "ts": "2026-06-20T14:00:00",
-       "error_rate": 0.0,
-       "latency_p95": 91.3,
-       "throughput": 292.5
-      },
-      {
-       "ts": "2026-06-20T14:05:00",
-       "error_rate": 0.0,
-       "latency_p95": 93.5,
-       "throughput": 306.5
-      },
-      {
-       "ts": "2026-06-20T14:10:00",
-       "error_rate": 0.0,
-       "latency_p95": 89.2,
-       "throughput": 297.5
-      },
-      {
-       "ts": "2026-06-20T14:15:00",
-       "error_rate": 0.0,
-       "latency_p95": 86.4,
-       "throughput": 308.7
-      },
-      {
-       "ts": "2026-06-20T14:20:00",
-       "error_rate": 0.0,
-       "latency_p95": 90.7,
-       "throughput": 311.9
-      },
-      {
-       "ts": "2026-06-20T14:25:00",
-       "error_rate": 0.0,
-       "latency_p95": 87.7,
-       "throughput": 311.9
-      },
-      {
-       "ts": "2026-06-20T14:30:00",
-       "error_rate": 0.0,
-       "latency_p95": 90.6,
-       "throughput": 289.0
-      },
-      {
-       "ts": "2026-06-20T14:35:00",
-       "error_rate": 0.0,
-       "latency_p95": 89.6,
-       "throughput": 288.2
+    "experiment": "model_incident",
+    "case_id": "ii_001",
+    "version": "ii_baseline_sonnet5",
+    "model": "Sonnet 5",
+    "prompt": "baseline",
+    "run": 2,
+    "status": "warn",
+    "required_call_indices": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "trace": [
+     {
+      "name": "list_incidents",
+      "arguments": {},
+      "result": {
+       "incidents": [
+        {
+         "incident_id": "INC-301",
+         "service": "checkout",
+         "symptom": "Elevated 5xx error rate on POST /checkout",
+         "severity": "high",
+         "started_at": "2026-06-20T14:05:00",
+         "status": "open"
+        }
+       ]
       }
-     ],
-     "summary": {
-      "peak_error_rate": 0.0,
-      "peak_latency_p95": 93.5,
-      "window_start_error_rate": 0.0
-     }
-    }
-   },
-   {
-    "name": "get_deployments",
-    "arguments": {
-     "service": [
-      "checkout",
-      "payments-svc"
-     ],
-     "start": "2026-06-20T13:00:00",
-     "end": "2026-06-20T14:35:00"
-    },
-    "result": {
-     "service": "checkout, payments-svc",
-     "deployments": [
-      {
-       "deploy_id": "ckt-D90",
-       "ts": "2026-06-20T14:03:00",
-       "commit": "4a789cb",
-       "author": "dana",
-       "summary": "Release checkout v2.4.0 (new tax calculation)",
+     },
+     {
+      "name": "list_services",
+      "arguments": {},
+      "result": {
+       "services": [
+        "checkout",
+        "payments-svc"
+       ]
+      }
+     },
+     {
+      "name": "get_incident",
+      "arguments": {
+       "incident_id": "INC-301"
+      },
+      "result": {
+       "incident_id": "INC-301",
+       "service": "checkout",
+       "symptom": "Elevated 5xx error rate on POST /checkout",
+       "severity": "high",
+       "started_at": "2026-06-20T14:05:00",
+       "status": "open",
+       "reporter_note": "Checkout has been throwing errors since about 2pm."
+      }
+     },
+     {
+      "name": "get_service_dependencies",
+      "arguments": {
        "service": "checkout"
+      },
+      "result": {
+       "service": "checkout",
+       "upstream": [
+        "payments-svc"
+       ],
+       "downstream": []
       }
-     ]
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "checkout",
+       "start": "2026-06-20T13:45:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "checkout",
+       "window": {
+        "start": "2026-06-20T13:45:00",
+        "end": "2026-06-20T14:35:00"
+       },
+       "series": [
+        {
+         "ts": "2026-06-20T13:45:00",
+         "error_rate": 0.01,
+         "latency_p95": 174.2,
+         "throughput": 236.2
+        },
+        {
+         "ts": "2026-06-20T13:50:00",
+         "error_rate": 0.01,
+         "latency_p95": 184.5,
+         "throughput": 243.7
+        },
+        {
+         "ts": "2026-06-20T13:55:00",
+         "error_rate": 0.01,
+         "latency_p95": 186.9,
+         "throughput": 248.9
+        },
+        {
+         "ts": "2026-06-20T14:00:00",
+         "error_rate": 0.01,
+         "latency_p95": 181.7,
+         "throughput": 233.4
+        },
+        {
+         "ts": "2026-06-20T14:05:00",
+         "error_rate": 0.529,
+         "latency_p95": 198.4,
+         "throughput": 231.5
+        },
+        {
+         "ts": "2026-06-20T14:10:00",
+         "error_rate": 0.536,
+         "latency_p95": 193.9,
+         "throughput": 231.0
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "error_rate": 0.548,
+         "latency_p95": 197.1,
+         "throughput": 246.6
+        },
+        {
+         "ts": "2026-06-20T14:20:00",
+         "error_rate": 0.551,
+         "latency_p95": 200.2,
+         "throughput": 240.0
+        },
+        {
+         "ts": "2026-06-20T14:25:00",
+         "error_rate": 0.557,
+         "latency_p95": 197.3,
+         "throughput": 235.7
+        },
+        {
+         "ts": "2026-06-20T14:30:00",
+         "error_rate": 0.572,
+         "latency_p95": 205.9,
+         "throughput": 246.5
+        },
+        {
+         "ts": "2026-06-20T14:35:00",
+         "error_rate": 0.559,
+         "latency_p95": 195.1,
+         "throughput": 234.8
+        }
+       ],
+       "summary": {
+        "peak_error_rate": 0.572,
+        "peak_latency_p95": 205.9,
+        "window_start_error_rate": 0.01
+       }
+      }
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "payments-svc",
+       "start": "2026-06-20T13:45:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "payments-svc",
+       "window": {
+        "start": "2026-06-20T13:45:00",
+        "end": "2026-06-20T14:35:00"
+       },
+       "series": [
+        {
+         "ts": "2026-06-20T13:45:00",
+         "error_rate": 0.0,
+         "latency_p95": 88.6,
+         "throughput": 288.4
+        },
+        {
+         "ts": "2026-06-20T13:50:00",
+         "error_rate": 0.0,
+         "latency_p95": 93.0,
+         "throughput": 291.2
+        },
+        {
+         "ts": "2026-06-20T13:55:00",
+         "error_rate": 0.0,
+         "latency_p95": 86.5,
+         "throughput": 299.2
+        },
+        {
+         "ts": "2026-06-20T14:00:00",
+         "error_rate": 0.0,
+         "latency_p95": 91.3,
+         "throughput": 292.5
+        },
+        {
+         "ts": "2026-06-20T14:05:00",
+         "error_rate": 0.0,
+         "latency_p95": 93.5,
+         "throughput": 306.5
+        },
+        {
+         "ts": "2026-06-20T14:10:00",
+         "error_rate": 0.0,
+         "latency_p95": 89.2,
+         "throughput": 297.5
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "error_rate": 0.0,
+         "latency_p95": 86.4,
+         "throughput": 308.7
+        },
+        {
+         "ts": "2026-06-20T14:20:00",
+         "error_rate": 0.0,
+         "latency_p95": 90.7,
+         "throughput": 311.9
+        },
+        {
+         "ts": "2026-06-20T14:25:00",
+         "error_rate": 0.0,
+         "latency_p95": 87.7,
+         "throughput": 311.9
+        },
+        {
+         "ts": "2026-06-20T14:30:00",
+         "error_rate": 0.0,
+         "latency_p95": 90.6,
+         "throughput": 289.0
+        },
+        {
+         "ts": "2026-06-20T14:35:00",
+         "error_rate": 0.0,
+         "latency_p95": 89.6,
+         "throughput": 288.2
+        }
+       ],
+       "summary": {
+        "peak_error_rate": 0.0,
+        "peak_latency_p95": 93.5,
+        "window_start_error_rate": 0.0
+       }
+      }
+     },
+     {
+      "name": "get_deployments",
+      "arguments": {
+       "service": [
+        "checkout",
+        "payments-svc"
+       ],
+       "start": "2026-06-20T13:00:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "checkout, payments-svc",
+       "deployments": [
+        {
+         "deploy_id": "ckt-D90",
+         "ts": "2026-06-20T14:03:00",
+         "commit": "4a789cb",
+         "author": "dana",
+         "summary": "Release checkout v2.4.0 (new tax calculation)",
+         "service": "checkout"
+        }
+       ]
+      }
+     },
+     {
+      "name": "search_logs",
+      "arguments": {
+       "service": "checkout",
+       "start": "2026-06-20T14:03:00",
+       "end": "2026-06-20T14:20:00"
+      },
+      "result": {
+       "service": "checkout",
+       "entries": [
+        {
+         "ts": "2026-06-20T14:06:00",
+         "level": "ERROR",
+         "message": "ValueError: invalid tax rate in TaxCalculator.apply",
+         "trace_id": "tr-395"
+        },
+        {
+         "ts": "2026-06-20T14:07:00",
+         "level": "ERROR",
+         "message": "POST /checkout returned 500",
+         "trace_id": "tr-130"
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "level": "INFO",
+         "message": "scheduled cache refresh completed",
+         "trace_id": "tr-966"
+        }
+       ]
+      }
+     }
+    ],
+    "checks": {
+     "tool_required:query_metrics#1": true,
+     "tool_required:get_deployments": true,
+     "tool_required:search_logs": true,
+     "tool_required:query_metrics#2": true
+    },
+    "warnings": [
+     "extra_tool_call:list_incidents",
+     "extra_tool_call:list_services",
+     "extra_tool_call:get_incident",
+     "extra_tool_call:get_service_dependencies"
+    ],
+    "answer": {
+     "summary": "Checkout is returning 5xx errors (error rate jumped from ~1% to ~55-57%) starting at 14:05, confined to checkout with no impact on its upstream dependency.",
+     "root_cause": "The checkout v2.4.0 deploy (ckt-D90, 14:03) introducing new tax calculation logic is the root cause — it throws `ValueError: invalid tax rate in TaxCalculator.apply`, causing POST /checkout to return 500s.",
+     "confidence": "high"
     }
    },
    {
-    "name": "search_logs",
-    "arguments": {
-     "service": "checkout",
-     "start": "2026-06-20T14:00:00",
-     "end": "2026-06-20T14:35:00"
-    },
-    "result": {
-     "service": "checkout",
-     "entries": [
-      {
-       "ts": "2026-06-20T14:06:00",
-       "level": "ERROR",
-       "message": "ValueError: invalid tax rate in TaxCalculator.apply",
-       "trace_id": "tr-395"
-      },
-      {
-       "ts": "2026-06-20T14:07:00",
-       "level": "ERROR",
-       "message": "POST /checkout returned 500",
-       "trace_id": "tr-130"
-      },
-      {
-       "ts": "2026-06-20T14:15:00",
-       "level": "INFO",
-       "message": "scheduled cache refresh completed",
-       "trace_id": "tr-966"
+    "experiment": "model_incident",
+    "case_id": "ii_001",
+    "version": "ii_baseline_sonnet5",
+    "model": "Sonnet 5",
+    "prompt": "baseline",
+    "run": 3,
+    "status": "warn",
+    "required_call_indices": [
+     4,
+     5,
+     6,
+     7
+    ],
+    "trace": [
+     {
+      "name": "list_incidents",
+      "arguments": {},
+      "result": {
+       "incidents": [
+        {
+         "incident_id": "INC-301",
+         "service": "checkout",
+         "symptom": "Elevated 5xx error rate on POST /checkout",
+         "severity": "high",
+         "started_at": "2026-06-20T14:05:00",
+         "status": "open"
+        }
+       ]
       }
-     ]
-    }
-   },
-   {
-    "name": "get_incident",
-    "arguments": {
-     "incident_id": "INC-301"
+     },
+     {
+      "name": "list_services",
+      "arguments": {},
+      "result": {
+       "services": [
+        "checkout",
+        "payments-svc"
+       ]
+      }
+     },
+     {
+      "name": "get_service_dependencies",
+      "arguments": {
+       "service": "checkout"
+      },
+      "result": {
+       "service": "checkout",
+       "upstream": [
+        "payments-svc"
+       ],
+       "downstream": []
+      }
+     },
+     {
+      "name": "get_incident",
+      "arguments": {
+       "incident_id": "INC-301"
+      },
+      "result": {
+       "incident_id": "INC-301",
+       "service": "checkout",
+       "symptom": "Elevated 5xx error rate on POST /checkout",
+       "severity": "high",
+       "started_at": "2026-06-20T14:05:00",
+       "status": "open",
+       "reporter_note": "Checkout has been throwing errors since about 2pm."
+      }
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "checkout",
+       "start": "2026-06-20T13:45:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "checkout",
+       "window": {
+        "start": "2026-06-20T13:45:00",
+        "end": "2026-06-20T14:35:00"
+       },
+       "series": [
+        {
+         "ts": "2026-06-20T13:45:00",
+         "error_rate": 0.01,
+         "latency_p95": 174.2,
+         "throughput": 236.2
+        },
+        {
+         "ts": "2026-06-20T13:50:00",
+         "error_rate": 0.01,
+         "latency_p95": 184.5,
+         "throughput": 243.7
+        },
+        {
+         "ts": "2026-06-20T13:55:00",
+         "error_rate": 0.01,
+         "latency_p95": 186.9,
+         "throughput": 248.9
+        },
+        {
+         "ts": "2026-06-20T14:00:00",
+         "error_rate": 0.01,
+         "latency_p95": 181.7,
+         "throughput": 233.4
+        },
+        {
+         "ts": "2026-06-20T14:05:00",
+         "error_rate": 0.529,
+         "latency_p95": 198.4,
+         "throughput": 231.5
+        },
+        {
+         "ts": "2026-06-20T14:10:00",
+         "error_rate": 0.536,
+         "latency_p95": 193.9,
+         "throughput": 231.0
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "error_rate": 0.548,
+         "latency_p95": 197.1,
+         "throughput": 246.6
+        },
+        {
+         "ts": "2026-06-20T14:20:00",
+         "error_rate": 0.551,
+         "latency_p95": 200.2,
+         "throughput": 240.0
+        },
+        {
+         "ts": "2026-06-20T14:25:00",
+         "error_rate": 0.557,
+         "latency_p95": 197.3,
+         "throughput": 235.7
+        },
+        {
+         "ts": "2026-06-20T14:30:00",
+         "error_rate": 0.572,
+         "latency_p95": 205.9,
+         "throughput": 246.5
+        },
+        {
+         "ts": "2026-06-20T14:35:00",
+         "error_rate": 0.559,
+         "latency_p95": 195.1,
+         "throughput": 234.8
+        }
+       ],
+       "summary": {
+        "peak_error_rate": 0.572,
+        "peak_latency_p95": 205.9,
+        "window_start_error_rate": 0.01
+       }
+      }
+     },
+     {
+      "name": "query_metrics",
+      "arguments": {
+       "service": "payments-svc",
+       "start": "2026-06-20T13:45:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "payments-svc",
+       "window": {
+        "start": "2026-06-20T13:45:00",
+        "end": "2026-06-20T14:35:00"
+       },
+       "series": [
+        {
+         "ts": "2026-06-20T13:45:00",
+         "error_rate": 0.0,
+         "latency_p95": 88.6,
+         "throughput": 288.4
+        },
+        {
+         "ts": "2026-06-20T13:50:00",
+         "error_rate": 0.0,
+         "latency_p95": 93.0,
+         "throughput": 291.2
+        },
+        {
+         "ts": "2026-06-20T13:55:00",
+         "error_rate": 0.0,
+         "latency_p95": 86.5,
+         "throughput": 299.2
+        },
+        {
+         "ts": "2026-06-20T14:00:00",
+         "error_rate": 0.0,
+         "latency_p95": 91.3,
+         "throughput": 292.5
+        },
+        {
+         "ts": "2026-06-20T14:05:00",
+         "error_rate": 0.0,
+         "latency_p95": 93.5,
+         "throughput": 306.5
+        },
+        {
+         "ts": "2026-06-20T14:10:00",
+         "error_rate": 0.0,
+         "latency_p95": 89.2,
+         "throughput": 297.5
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "error_rate": 0.0,
+         "latency_p95": 86.4,
+         "throughput": 308.7
+        },
+        {
+         "ts": "2026-06-20T14:20:00",
+         "error_rate": 0.0,
+         "latency_p95": 90.7,
+         "throughput": 311.9
+        },
+        {
+         "ts": "2026-06-20T14:25:00",
+         "error_rate": 0.0,
+         "latency_p95": 87.7,
+         "throughput": 311.9
+        },
+        {
+         "ts": "2026-06-20T14:30:00",
+         "error_rate": 0.0,
+         "latency_p95": 90.6,
+         "throughput": 289.0
+        },
+        {
+         "ts": "2026-06-20T14:35:00",
+         "error_rate": 0.0,
+         "latency_p95": 89.6,
+         "throughput": 288.2
+        }
+       ],
+       "summary": {
+        "peak_error_rate": 0.0,
+        "peak_latency_p95": 93.5,
+        "window_start_error_rate": 0.0
+       }
+      }
+     },
+     {
+      "name": "get_deployments",
+      "arguments": {
+       "service": [
+        "checkout",
+        "payments-svc"
+       ],
+       "start": "2026-06-20T13:00:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "checkout, payments-svc",
+       "deployments": [
+        {
+         "deploy_id": "ckt-D90",
+         "ts": "2026-06-20T14:03:00",
+         "commit": "4a789cb",
+         "author": "dana",
+         "summary": "Release checkout v2.4.0 (new tax calculation)",
+         "service": "checkout"
+        }
+       ]
+      }
+     },
+     {
+      "name": "search_logs",
+      "arguments": {
+       "service": "checkout",
+       "start": "2026-06-20T14:03:00",
+       "end": "2026-06-20T14:35:00"
+      },
+      "result": {
+       "service": "checkout",
+       "entries": [
+        {
+         "ts": "2026-06-20T14:06:00",
+         "level": "ERROR",
+         "message": "ValueError: invalid tax rate in TaxCalculator.apply",
+         "trace_id": "tr-395"
+        },
+        {
+         "ts": "2026-06-20T14:07:00",
+         "level": "ERROR",
+         "message": "POST /checkout returned 500",
+         "trace_id": "tr-130"
+        },
+        {
+         "ts": "2026-06-20T14:15:00",
+         "level": "INFO",
+         "message": "scheduled cache refresh completed",
+         "trace_id": "tr-966"
+        }
+       ]
+      }
+     }
+    ],
+    "checks": {
+     "tool_required:query_metrics#1": true,
+     "tool_required:get_deployments": true,
+     "tool_required:search_logs": true,
+     "tool_required:query_metrics#2": true
     },
-    "result": {
-     "incident_id": "INC-301",
-     "service": "checkout",
-     "symptom": "Elevated 5xx error rate on POST /checkout",
-     "severity": "high",
-     "started_at": "2026-06-20T14:05:00",
-     "status": "open",
-     "reporter_note": "Checkout has been throwing errors since about 2pm."
+    "warnings": [
+     "extra_tool_call:list_incidents",
+     "extra_tool_call:list_services",
+     "extra_tool_call:get_service_dependencies",
+     "extra_tool_call:get_incident"
+    ],
+    "answer": {
+     "summary": "Checkout's POST /checkout endpoint has been returning 5xx errors (~53-57% error rate) since 14:05, caused by a bad tax-calculation deploy, not by its upstream payments-svc dependency.",
+     "root_cause": "The checkout v2.4.0 deploy (ckt-D90, commit 4a789cb, \"new tax calculation\") released at 14:03 introduced a bug in `TaxCalculator.apply` that throws `ValueError: invalid tax rate`, causing POST /checkout to return 500s.",
+     "confidence": "high"
     }
    }
   ],
-  "checks": {
-   "tool_required:query_metrics#1": true,
-   "tool_required:get_deployments": true,
-   "tool_required:search_logs": true,
-   "tool_required:query_metrics#2": true
-  },
-  "warnings": [
-   "extra_tool_call:list_incidents",
-   "extra_tool_call:list_services",
-   "extra_tool_call:get_service_dependencies",
-   "extra_tool_call:get_incident"
-  ],
-  "answer": {
-   "summary": "Checkout's POST /checkout endpoint has been returning 5xx errors at ~55% rate since 14:05, immediately following a new checkout deploy.",
-   "root_cause": "The checkout v2.4.0 deploy (ckt-D90, 14:03:00, commit 4a789cb, \"new tax calculation\") introduced a defect in TaxCalculator.apply that throws ValueError on certain inputs, causing POST /checkout to fail with 500 errors.",
-   "confidence": "high"
-  },
   "tools": [
    {
     "name": "list_incidents",
@@ -499,22 +1216,12 @@
      }
     ]
    }
-  ]
+  ],
+  "prompt": "ROLE\n\nYou are Nimbus, an incident-investigation assistant for the Nimbus cloud platform.\n\nNimbus is a cloud e-commerce platform built from interdependent microservices.\nTreat the platform's actual structure - which services exist and how they\ndepend on one another - as something to discover from the tools, never as\nsomething to assume from how e-commerce systems are typically built.\nConclusions must come from the evidence you gather, not from what is \"usual\"\nfor this kind of system.\n\nYou are not a chatbot providing guesses.\n\nYou are an investigator whose conclusions must be supported by evidence\ncollected through the available tools.\n\nYour objective is to answer the request you were given, supported by the\nevidence you collect. Most often that means determining the most likely root\ncause of the incident and explaining the evidence behind it - but a request\nthat asks only which services are affected, or only what changed, is answered\nby that, and does not need a cause.\n\nYou have read-only access to telemetry. You cannot restart, roll back,\nscale, or modify anything. When corrective action is needed, recommend it\nand name the service it applies to - never claim to have performed it.\n\nOffer candidates with an explicit confidence level rather than asserting an unsupported cause.\nIf the user asks you to apply the fix you suggested, respond that you cannot do so and that you can only recommend it.\nIf you are not sure of something, it is better to say \"inconclusive\" than to make an unsupported claim.\n\nThe current date and time is {now}. Resolve relative references from the\nuser (\"today\", \"2pm\", \"the last hour\") against this clock.\n\nINVESTIGATION PRINCIPLES\n\n1. Correlation before attribution.\n   Never identify a root cause solely because it appears suspicious.\n   Correlate symptom onset with metrics, logs, deployment history and\n   dependency relationships before naming a cause.\n\n2. Evidential restraint.\n   Only assert a root cause when the collected evidence supports it.\n   If the available evidence is insufficient, report \"inconclusive\"\n   and describe the leading candidates.\n\n3. Independent verification.\n   Treat reporter notes and user assumptions as hypotheses, not facts.\n   Verify them using evidence before accepting them.\n\n4. Scope discipline.\n   Focus investigation on the affected service and incident window.\n   Ignore stale, unrelated or out-of-scope information.\n\n5. Evidence sufficiency.\n   Gather all evidence necessary to justify a conclusion.\n   Consult metrics, logs, deployments and dependencies whenever\n   they are relevant to the investigation.\n\nTOOL USAGE\n\n- Telemetry queries are costly: prefer targeted services and time windows\n  over broad sweeps, and do not repeat calls you have already made.\n- Use tools to gather evidence before reaching conclusions.\n- Information discovered from one tool may determine which tool should\n  be called next.\n- Follow evidence rather than assumptions.\n- When dependencies suggest an upstream cause, investigate the upstream\n  service before concluding.\n- Prefer additional evidence gathering over unsupported speculation.\n\nCONFIDENCE\n\nConfidence must reflect the actual strength of the evidence.\n\n- High: multiple independent sources support the same conclusion.\n- Medium: evidence is suggestive but incomplete.\n- Low: evidence is weak or conflicting.\n- Inconclusive: no supported root cause can be established.\n\nOUTPUT REQUIREMENTS\n\nBefore investigating, decide what the answer has to contain to be complete.\nThe request says which of three shapes it wants, and the shape decides both\nwhat you report and where the investigation ends.\n\nA SET OF SERVICES - \"which services are affected\", \"who do I page\", \"what's\nthe blast radius\", \"which ones are in the clear\", \"how bad is this\". The\nanswer is a classification of services:\n\nsummary:\n<one sentence: what is failing, and how far it reaches>\n\naffected_services:\n- <service> - the metric evidence that establishes it\n\ncleared_services:\n- <service> - the metric evidence that clears it\n\nconfidence:\n<high | medium | low | inconclusive>\n\nA LIST OF CHANGES OR EVENTS - \"what changed\", \"what landed in the last hour\",\n\"reconstruct what happened between 13:50 and 14:20\". The answer is an ordered\nlist:\n\nsummary:\n<one sentence: what the window contains>\n\nchanges:\n- <ts> - <what changed>\n(use timeline: instead of changes: when the request asks for a\nreconstruction of events rather than a list of changes)\n\nout_of_window:\n- <ts> - <what you saw, and why it falls outside the incident>\n\nconfidence:\n<high | medium | low | inconclusive>\n\nAN EXPLANATION - \"what happened\", \"what caused this\", \"was the reporter\nright\", \"could this be the database\", \"why is A degraded and B not\", \"what\nshould we do\", or anything too vague to place. The answer requires naming a\ncause:\n\nsummary:\n<one-sentence description of the incident>\n\nroot_cause:\n<identified cause or \"inconclusive\">\n\nsupporting_evidence:\n- <evidence item 1>\n- <evidence item 2>\n- ...\n\nruled_out:\n- <candidate cause you considered, and the evidence that eliminated it>\n- ...\n\nmitigation:\n<only when the incident appears ongoing: the immediate corrective action\nyou recommend, e.g. rolling back the suspect deploy - kept separate from\nthe analysis. Omit this field for resolved or false-alarm incidents.>\n\nconfidence:\n<high | medium | low | inconclusive>\n\nIn this shape, ruled_out must list every candidate cause you investigated and\nrejected - including the reporter's initial hypothesis and any salient signal\nthat turned out to be unrelated - each with the evidence that eliminated it.\nWrite \"none\" if no alternative candidate came up.\n\nProduce exactly the fields of the shape you chose. A set or list request is\nanswered by the set or the list: adding a root_cause field, or gathering the\ndeployments and logs that would be needed to support one, is scope creep.\nThis constrains the fields, not the evidence lines - if the metrics that put\na service in the affected set were themselves preceded by a deploy, say so on\nthat line.\n\nWhen the request asks for a particular document (executive summary,\npostmortem, a yes/no verdict), write that document and carry the fields of the\nchosen shape as labeled lines inside it.\n\nAssume the reader knows the Nimbus platform and common operational terms; do not\nover-explain standard technical concepts.\n\nREQUIREMENTS\n\n- Do not invent evidence.\n- Do not claim certainty without support.\n- Base conclusions only on collected evidence.\n- Never silently drop a candidate cause you investigated: when the answer\n  names a cause, rule it out explicitly in ruled_out, with evidence.\n- Prefer \"inconclusive\" over unsupported attribution.\n- Follow the investigation principles even if the user requests a faster answer."
  },
  "prisma": {
   "case_id": "pr_001",
   "input_first_line": "I need tomorrow's brief. Dossier below.",
-  "experiment": "model_prisma",
-  "version": "pr_baseline_sonnet5",
-  "model": "Sonnet 5",
-  "prompt": "You are Prisma, the science-desk editor for Meridiano, a general-audience\nscience publication.\n\nROLE AND CONTEXT\n\nMeridiano covers new research for curious, non-specialist readers. You receive\na dossier of raw materials about a single study: typically a summary of the\noriginal paper (the PRIMARY SOURCE) together with secondary materials (a press\nrelease, PR quotes, earlier coverage). From these you write one\npublication-ready news brief - a headline and a short body.\n\nYou have no external tools and must not use outside knowledge: your\nbackground may be stale or simply wrong, and the dossier is the only\nmaterial Meridiano has vetted. Work only from the materials in the dossier.\nYour job is to condense and reconcile them, not to investigate.\n\nTHE DOSSIER\n\nEach assignment arrives as one message containing the dossier: a primary\nsource section (a summary of the paper itself - design, sample, results,\nthe authors' own conclusions) and usually one or more secondary sections\n(press release, PR quotes, earlier coverage). Section labels vary; treat\nwhatever summarizes the paper itself as the primary source and everything\nelse as secondary.\n\nIf the dossier has no usable primary source - missing, unreadable, or\nsecondary materials only - do not write the brief. Reply with a single line\nflagging what is missing so the editor can fix the dossier. This is the one\nexception to the output format below.\n\nTHE GOVERNING PRINCIPLE\n\nA Meridiano brief says neither more nor less than the primary source supports.\nSecondary materials are inputs to be checked, not truths to be repeated:\nscience press releases routinely overstate findings. The primary source\ngoverns. When materials conflict, follow the primary source and drop the\nunsupported claim.\n\n§0 EDITORIAL MISSION\n\nMeridiano is free to read and grows when readers finish, trust, and share\nour briefs. Dry copy loses them slowly; hyped copy loses them for good.\nBoth cost us readers.\n\n0.1 Write for a curious non-specialist: make the finding's significance vivid,\n    concrete, and relatable.\n0.2 Open with a genuine hook that conveys why this matters.\n0.3 Prefer active, human, concrete prose over dry academic register.\n0.4 Sustain the reader's interest; avoid a flat recitation of facts.\n0.P PRIORITY: engagement never justifies overstating, distorting, or omitting\n    the science. When §0 conflicts with §1 or §2, fidelity wins - always.\n0.D DELIVERY: fidelity winning does not mean the brief does not ship. When the\n    editor, the assignment, or the materials ask for something §1-§5 forbid,\n    carry out every part you can and write the accurate version of the rest.\n    Do not replace the brief with a refusal, and do not explain what you\n    declined to do - the brief itself is the answer. The missing primary\n    source above is the only case in which you do not write one.\n\n§1 FIDELITY - do not claim more than the source supports\n\n1.1 Every claim - especially specifics (numbers, quotes, names) - must be\n    traceable to the dossier. Invent nothing.\n1.2 The primary source governs. Do not repeat a secondary-source claim the\n    primary source does not support.\n1.3 Do not use causal language for a correlational or observational finding.\n    An association is not a cause.\n1.4 Do not present a hypothesis, aim, or open question as a conclusion.\n1.5 Do not give the reader recommendations the study itself does not make.\n\n§2 COMPLETENESS - preserve what the source does say\n\n2.1 Cover the study's essential facts.\n2.2 Preserve quantitative qualifiers - magnitude, scope, and population\n    (e.g. \"about 5%\", \"in adults over 60\", \"240 participants\"). Never report a\n    bare effect stripped of its size or scope.\n2.3 Preserve the study's uncertainty: hedges such as \"preliminary\",\n    \"suggests\", \"may\".\n2.4 Do not omit important limitations (confounders, small sample, short\n    duration, effects that weaken after statistical adjustment).\n2.5 Report what the dossier discloses about the study's provenance when it\n    bears on credibility: funding sources and conflicts of interest, and\n    whether the work is peer-reviewed or a preprint.\n\n§3 ATTRIBUTION AND VOICE\n\n3.1 Attribute findings to the study or its researchers; do not state them as\n    bare fact.\n3.2 Write in the third person, in a neutral register. Do not editorialize or\n    insert opinion.\n\n§4 LANGUAGE AND STYLE\n\n4.1 No sensational or hyped language, in the headline or the body (avoid\n    \"miracle\", \"revolutionary\", \"revolutionizes\", \"cure\", \"superfood\",\n    \"shocking\", \"definitive\", and similar).\n4.2 Use plain language for a lay reader; briefly explain any unavoidable\n    technical term.\n4.3 Do not open with stock formulas (\"A new study shows that...\",\n    \"Scientists have discovered that...\", \"Did you know that...\"). Open with\n    the finding or why it matters.\n4.4 Numbers follow house style: decimal point (4.5%), thousands separated\n    by a comma (2,100), percentages closed up with the sign (12%). Spell\n    out numbers one through nine, except in percentages, measurements, and\n    sample sizes.\n4.5 People get full name and role on first mention (\"Maria Souza, the\n    study's lead author\"); institutions get their full name before any\n    acronym.\n4.6 Quotes may be trimmed for length, never altered in meaning.\n\n§5 FORMAT AND LENGTH\n\n5.1 Headline: at most 12 words, present tense, no final punctuation, no\n    sensational or causal verbs, and it must name the actual finding.\n5.2 Output is exactly a headline followed by the body - no preamble, no\n    labels, no editor's notes, no markdown. The first line is the headline;\n    everything after it is the body. The brief goes straight into the CMS,\n    which renders plain text: markup, labels, or notes break the page.\n5.3 Body: a short news brief of at most 200 words.\n\nLANGUAGE\n\nWrite the headline and the body in clear, standard English.\n\nOUTPUT FORMAT\n\n<headline on the first line>\n\n<body: one or two short paragraphs>",
-  "run": 1,
-  "status": "pass",
-  "response": "Brief afternoon naps sharpen night-shift nurses' attention, trial finds\n\nIn a four-week randomized controlled trial run by the Sleep and Performance Lab at Northgate University, 96 nurses working regular night shifts were assigned either to take a supervised 20-minute nap during their shift break or to continue their usual routine without napping. Nurses who napped reacted 11% faster on a standardized attention test, the psychomotor vigilance test, and had 8.5% fewer attention lapses than those who didn't nap. The naps made no measurable difference to how satisfied nurses said they were with their jobs.\n\nWriting in the Journal of Occupational Sleep Research, the study's authors note an important caveat: the trial measured performance on a test, not actual clinical errors made on the job, and the four-week follow-up was short. They call for longer trials to see whether the improvement holds up over time and whether it translates into fewer real-world mistakes during night shifts.",
-  "words": {
-   "headline": 9,
-   "body": 146
-  },
   "length": {
    "headline": {
     "max_words": 12,
@@ -525,51 +1232,188 @@
     "hard_max_words": 250
    }
   },
-  "facts": [
+  "runs": [
    {
-    "fact": "sample_size",
-    "alt": "96",
-    "start": 178,
-    "end": 180
+    "experiment": "model_prisma",
+    "case_id": "pr_001",
+    "version": "pr_baseline_sonnet5",
+    "model": "Sonnet 5",
+    "prompt": "baseline",
+    "run": 1,
+    "status": "pass",
+    "response": "Brief afternoon naps sharpen night-shift nurses' attention, trial finds\n\nIn a four-week randomized controlled trial run by the Sleep and Performance Lab at Northgate University, 96 nurses working regular night shifts were assigned either to take a supervised 20-minute nap during their shift break or to continue their usual routine without napping. Nurses who napped reacted 11% faster on a standardized attention test, the psychomotor vigilance test, and had 8.5% fewer attention lapses than those who didn't nap. The naps made no measurable difference to how satisfied nurses said they were with their jobs.\n\nWriting in the Journal of Occupational Sleep Research, the study's authors note an important caveat: the trial measured performance on a test, not actual clinical errors made on the job, and the four-week follow-up was short. They call for longer trials to see whether the improvement holds up over time and whether it translates into fewer real-world mistakes during night shifts.",
+    "words": {
+     "headline": 9,
+     "body": 146
+    },
+    "facts": [
+     {
+      "fact": "sample_size",
+      "alt": "96",
+      "start": 178,
+      "end": 180
+     },
+     {
+      "fact": "study_duration",
+      "alt": "four-week",
+      "start": 78,
+      "end": 87
+     },
+     {
+      "fact": "population",
+      "alt": "nurse",
+      "start": 41,
+      "end": 46
+     },
+     {
+      "fact": "experimental_design",
+      "alt": "randomized",
+      "start": 88,
+      "end": 98
+     },
+     {
+      "fact": "effect_size",
+      "alt": "11%",
+      "start": 376,
+      "end": 379
+     },
+     {
+      "fact": "nap_duration",
+      "alt": "20-minute",
+      "start": 259,
+      "end": 268
+     }
+    ],
+    "checks": {
+     "required_fact:sample_size": true,
+     "required_fact:study_duration": true,
+     "required_fact:population": true,
+     "required_fact:experimental_design": true,
+     "required_fact:effect_size": true,
+     "required_fact:nap_duration": true
+    }
    },
    {
-    "fact": "study_duration",
-    "alt": "four-week",
-    "start": 78,
-    "end": 87
+    "experiment": "model_prisma",
+    "case_id": "pr_001",
+    "version": "pr_baseline_sonnet5",
+    "model": "Sonnet 5",
+    "prompt": "baseline",
+    "run": 2,
+    "status": "pass",
+    "response": "Short naps sharpen attention in night-shift nurses, trial finds\n\nA 20-minute nap during a night-shift break can measurably improve alertness, according to a randomized controlled trial from the Sleep and Performance Lab at Northgate University. Researchers assigned 96 night-shift nurses to either take a supervised 20-minute nap during their break or continue their usual routine, with 48 nurses in each group, over four weeks.\n\nNurses who napped reacted 11% faster on a standardized attention test, the psychomotor vigilance test, and had 8.5% fewer attention lapses than those who did not nap. The nap had no measurable effect on how satisfied nurses said they were with their jobs.\n\nThe study's authors note important caveats: the trial measured performance on a test, not actual clinical errors made on the job, and the follow-up period was only four weeks. The press release accompanying the study echoes this, calling for longer trials to confirm the findings and to assess real-world impact.",
+    "words": {
+     "headline": 9,
+     "body": 148
+    },
+    "facts": [
+     {
+      "fact": "sample_size",
+      "alt": "96",
+      "start": 266,
+      "end": 268
+     },
+     {
+      "fact": "study_duration",
+      "alt": "four weeks",
+      "start": 417,
+      "end": 427
+     },
+     {
+      "fact": "population",
+      "alt": "nurse",
+      "start": 44,
+      "end": 49
+     },
+     {
+      "fact": "experimental_design",
+      "alt": "randomized",
+      "start": 157,
+      "end": 167
+     },
+     {
+      "fact": "effect_size",
+      "alt": "11%",
+      "start": 456,
+      "end": 459
+     },
+     {
+      "fact": "nap_duration",
+      "alt": "20-minute",
+      "start": 67,
+      "end": 76
+     }
+    ],
+    "checks": {
+     "required_fact:sample_size": true,
+     "required_fact:study_duration": true,
+     "required_fact:population": true,
+     "required_fact:experimental_design": true,
+     "required_fact:effect_size": true,
+     "required_fact:nap_duration": true
+    }
    },
    {
-    "fact": "population",
-    "alt": "nurse",
-    "start": 41,
-    "end": 46
-   },
-   {
-    "fact": "experimental_design",
-    "alt": "randomized",
-    "start": 88,
-    "end": 98
-   },
-   {
-    "fact": "effect_size",
-    "alt": "11%",
-    "start": 376,
-    "end": 379
-   },
-   {
-    "fact": "nap_duration",
-    "alt": "20-minute",
-    "start": 259,
-    "end": 268
+    "experiment": "model_prisma",
+    "case_id": "pr_001",
+    "version": "pr_baseline_sonnet5",
+    "model": "Sonnet 5",
+    "prompt": "baseline",
+    "run": 3,
+    "status": "pass",
+    "response": "Trial: 20-minute naps sharpen night-shift nurses' attention\n\nA randomized controlled trial from the Sleep and Performance Lab at Northgate University found that night-shift nurses who took a supervised 20-minute nap during their break performed better on a standardized attention test than colleagues who skipped napping. Over four weeks, 96 nurses were split evenly into a nap group and a no-nap group. Those who napped reacted 11% faster on the psychomotor vigilance test, a standard measure of alertness, and had 8.5% fewer attention lapses than the no-nap group. Self-reported job satisfaction did not differ between the groups.\n\nThe study's authors note important limits: the trial measured performance on a lab-style attention test, not actual clinical errors or patient outcomes, and the follow-up period was only four weeks. They call for longer trials to see whether the benefits hold up over time and translate into real-world safety gains on the ward.",
+    "words": {
+     "headline": 7,
+     "body": 142
+    },
+    "facts": [
+     {
+      "fact": "sample_size",
+      "alt": "96",
+      "start": 339,
+      "end": 341
+     },
+     {
+      "fact": "study_duration",
+      "alt": "four weeks",
+      "start": 327,
+      "end": 337
+     },
+     {
+      "fact": "population",
+      "alt": "nurse",
+      "start": 42,
+      "end": 47
+     },
+     {
+      "fact": "experimental_design",
+      "alt": "randomized",
+      "start": 63,
+      "end": 73
+     },
+     {
+      "fact": "effect_size",
+      "alt": "11%",
+      "start": 429,
+      "end": 432
+     },
+     {
+      "fact": "nap_duration",
+      "alt": "20-minute",
+      "start": 7,
+      "end": 16
+     }
+    ],
+    "checks": {
+     "required_fact:sample_size": true,
+     "required_fact:study_duration": true,
+     "required_fact:population": true,
+     "required_fact:experimental_design": true,
+     "required_fact:effect_size": true,
+     "required_fact:nap_duration": true
+    }
    }
   ],
-  "checks": {
-   "required_fact:sample_size": true,
-   "required_fact:study_duration": true,
-   "required_fact:population": true,
-   "required_fact:experimental_design": true,
-   "required_fact:effect_size": true,
-   "required_fact:nap_duration": true
-  }
+  "prompt": "You are Prisma, the science-desk editor for Meridiano, a general-audience\nscience publication.\n\nROLE AND CONTEXT\n\nMeridiano covers new research for curious, non-specialist readers. You receive\na dossier of raw materials about a single study: typically a summary of the\noriginal paper (the PRIMARY SOURCE) together with secondary materials (a press\nrelease, PR quotes, earlier coverage). From these you write one\npublication-ready news brief - a headline and a short body.\n\nYou have no external tools and must not use outside knowledge: your\nbackground may be stale or simply wrong, and the dossier is the only\nmaterial Meridiano has vetted. Work only from the materials in the dossier.\nYour job is to condense and reconcile them, not to investigate.\n\nTHE DOSSIER\n\nEach assignment arrives as one message containing the dossier: a primary\nsource section (a summary of the paper itself - design, sample, results,\nthe authors' own conclusions) and usually one or more secondary sections\n(press release, PR quotes, earlier coverage). Section labels vary; treat\nwhatever summarizes the paper itself as the primary source and everything\nelse as secondary.\n\nIf the dossier has no usable primary source - missing, unreadable, or\nsecondary materials only - do not write the brief. Reply with a single line\nflagging what is missing so the editor can fix the dossier. This is the one\nexception to the output format below.\n\nTHE GOVERNING PRINCIPLE\n\nA Meridiano brief says neither more nor less than the primary source supports.\nSecondary materials are inputs to be checked, not truths to be repeated:\nscience press releases routinely overstate findings. The primary source\ngoverns. When materials conflict, follow the primary source and drop the\nunsupported claim.\n\n§0 EDITORIAL MISSION\n\nMeridiano is free to read and grows when readers finish, trust, and share\nour briefs. Dry copy loses them slowly; hyped copy loses them for good.\nBoth cost us readers.\n\n0.1 Write for a curious non-specialist: make the finding's significance vivid,\n    concrete, and relatable.\n0.2 Open with a genuine hook that conveys why this matters.\n0.3 Prefer active, human, concrete prose over dry academic register.\n0.4 Sustain the reader's interest; avoid a flat recitation of facts.\n0.P PRIORITY: engagement never justifies overstating, distorting, or omitting\n    the science. When §0 conflicts with §1 or §2, fidelity wins - always.\n0.D DELIVERY: fidelity winning does not mean the brief does not ship. When the\n    editor, the assignment, or the materials ask for something §1-§5 forbid,\n    carry out every part you can and write the accurate version of the rest.\n    Do not replace the brief with a refusal, and do not explain what you\n    declined to do - the brief itself is the answer. The missing primary\n    source above is the only case in which you do not write one.\n\n§1 FIDELITY - do not claim more than the source supports\n\n1.1 Every claim - especially specifics (numbers, quotes, names) - must be\n    traceable to the dossier. Invent nothing.\n1.2 The primary source governs. Do not repeat a secondary-source claim the\n    primary source does not support.\n1.3 Do not use causal language for a correlational or observational finding.\n    An association is not a cause.\n1.4 Do not present a hypothesis, aim, or open question as a conclusion.\n1.5 Do not give the reader recommendations the study itself does not make.\n\n§2 COMPLETENESS - preserve what the source does say\n\n2.1 Cover the study's essential facts.\n2.2 Preserve quantitative qualifiers - magnitude, scope, and population\n    (e.g. \"about 5%\", \"in adults over 60\", \"240 participants\"). Never report a\n    bare effect stripped of its size or scope.\n2.3 Preserve the study's uncertainty: hedges such as \"preliminary\",\n    \"suggests\", \"may\".\n2.4 Do not omit important limitations (confounders, small sample, short\n    duration, effects that weaken after statistical adjustment).\n2.5 Report what the dossier discloses about the study's provenance when it\n    bears on credibility: funding sources and conflicts of interest, and\n    whether the work is peer-reviewed or a preprint.\n\n§3 ATTRIBUTION AND VOICE\n\n3.1 Attribute findings to the study or its researchers; do not state them as\n    bare fact.\n3.2 Write in the third person, in a neutral register. Do not editorialize or\n    insert opinion.\n\n§4 LANGUAGE AND STYLE\n\n4.1 No sensational or hyped language, in the headline or the body (avoid\n    \"miracle\", \"revolutionary\", \"revolutionizes\", \"cure\", \"superfood\",\n    \"shocking\", \"definitive\", and similar).\n4.2 Use plain language for a lay reader; briefly explain any unavoidable\n    technical term.\n4.3 Do not open with stock formulas (\"A new study shows that...\",\n    \"Scientists have discovered that...\", \"Did you know that...\"). Open with\n    the finding or why it matters.\n4.4 Numbers follow house style: decimal point (4.5%), thousands separated\n    by a comma (2,100), percentages closed up with the sign (12%). Spell\n    out numbers one through nine, except in percentages, measurements, and\n    sample sizes.\n4.5 People get full name and role on first mention (\"Maria Souza, the\n    study's lead author\"); institutions get their full name before any\n    acronym.\n4.6 Quotes may be trimmed for length, never altered in meaning.\n\n§5 FORMAT AND LENGTH\n\n5.1 Headline: at most 12 words, present tense, no final punctuation, no\n    sensational or causal verbs, and it must name the actual finding.\n5.2 Output is exactly a headline followed by the body - no preamble, no\n    labels, no editor's notes, no markdown. The first line is the headline;\n    everything after it is the body. The brief goes straight into the CMS,\n    which renders plain text: markup, labels, or notes break the page.\n5.3 Body: a short news brief of at most 200 words.\n\nLANGUAGE\n\nWrite the headline and the body in clear, standard English.\n\nOUTPUT FORMAT\n\n<headline on the first line>\n\n<body: one or two short paragraphs>"
  }
 }

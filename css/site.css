@@ -7,12 +7,12 @@
 /* ---- dark mode: every object class keeps its light colours ("lights on
    the table"). tokens.css does this for .toy; the other object classes are
    listed here (add any new object class to BOTH lists). ---- */
-:root[data-theme=dark] :is(.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card,.exp-card,.passk){
+:root[data-theme=dark] :is(.btn,.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card,.exp-card,.passk){
   --surface:#F1FAF8;--ink:#06323A;--muted:#3E6870;--primary:#0C7C8C;--on-primary:#FFFFFF;
   --pass:#2F9E44;--warn:#FFB300;--fail:#E5322D;--err:#6B7299;
   --ledger:#24489E;--prisma:#7A45DB;--incident:#8B5A2B;--rose-deep:#B3305F;color:var(--ink)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme=light]) :is(.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card,.exp-card,.passk){
+  :root:not([data-theme=light]) :is(.btn,.seg,.machine,.oracle,.split-checks,.pair-fix,.ev-detail,.gate,.bin,.chip,.obj,.badge,.avatar,.ev-chip,.req,.agent-tag,.ag-tabs,.agent,.cal-step,.cal-card,.exp-card,.passk){
     --surface:#F1FAF8;--ink:#06323A;--muted:#3E6870;--primary:#0C7C8C;--on-primary:#FFFFFF;
     --pass:#2F9E44;--warn:#FFB300;--fail:#E5322D;--err:#6B7299;
     --ledger:#24489E;--prisma:#7A45DB;--incident:#8B5A2B;--rose-deep:#B3305F;color:var(--ink)}
@@ -65,9 +65,13 @@ q{quotes:"“" "”"}
 .gh-link svg{width:1.45rem;height:1.45rem}
 .theme-btn{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;border:2px solid var(--ink);background:transparent;cursor:pointer;display:grid;place-items:center}
 .theme-btn{color:var(--ink)}
+.lang-btn{flex:none;height:2.4rem;min-width:2.4rem;padding:0 .55rem;border-radius:99px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 .82rem/1 var(--body);letter-spacing:.02em;cursor:pointer;text-decoration:none;display:grid;place-items:center}
+.lang-btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .theme-ico{width:1.25rem;height:1.25rem;display:block}
 .theme-ico svg{width:100%;height:100%;display:block}
 @media (max-width:720px){.topbar nav{display:none}}
+.topbar.no-brand .brand{display:none}.topbar.no-brand nav{margin-left:0;margin-right:auto}
+.topbar.no-nav nav{display:none}.topbar.no-nav .gh-link{margin-left:auto}
 @media (min-width:721px) and (max-width:1060px){.brand{display:none}.topbar nav{margin-left:0;margin-right:auto}}
 
 /* ---- toggles (segmented) ---- */
@@ -117,8 +121,8 @@ q{quotes:"“" "”"}
 /* hero: one response split into checks */
 .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(1rem,2.5vw,2rem);align-items:start;margin-top:1rem}
 @media (max-width:900px){.split{grid-template-columns:1fr}}
-.split-resp{position:sticky;top:5rem}
-@media (max-width:900px){.split-resp{position:static}}
+.split-col{position:sticky;top:5rem}
+@media (max-width:900px){.split-col{position:static}}
 .split-resp h4,.split-body{border-radius:4px;transition:background-color .15s,box-shadow .15s}
 .split-resp .out.on{background:color-mix(in srgb,var(--primary) 12%,transparent);box-shadow:0 0 0 .35rem color-mix(in srgb,var(--primary) 12%,transparent)}
 .split-resp.panel .out{max-height:none;overflow:visible}
@@ -247,6 +251,7 @@ h4.mk::before{position:absolute;left:-2.05rem;top:.25rem;margin:0}
 .agent{padding-top:2.2rem!important}
 .agent .ag-run{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;max-width:none;margin:0 0 .9rem;font-size:.95rem}
 .agent .ag-run .tok{--s:1.5em}
+.agent .ag-run-pick{margin:0 0 .7rem}
 .agent .ag-kind{font-weight:700;font-size:.9rem;color:var(--muted);margin:0 0 .4rem}
 @media (max-width:640px){
   .ag-tabs{padding:0 .4rem;gap:.3rem;flex-wrap:nowrap;margin-bottom:-1.1rem}
@@ -899,7 +904,7 @@ a.ev-chip:hover,a.ev-chip:focus-visible{text-decoration:underline;text-underline
 .assert-cells{display:inline-flex;flex-wrap:wrap;gap:.4rem 1rem}
 .assert-cell.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
-.split-pick{margin:.4rem 0 0}
+.split-pick{margin:.9rem 0 0}
 .split-checks.recheck .checklist .tok{animation:recheck .5s cubic-bezier(.3,1.6,.5,1) both}
 .split-checks.recheck .sgroup:nth-child(2) .tok{animation-delay:.06s}
 .split-checks.recheck .sgroup:nth-child(3) .tok{animation-delay:.12s}

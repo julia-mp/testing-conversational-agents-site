@@ -6,7 +6,7 @@
 // corrections are explained in the limitations (limits.items).
 import { load, isMock } from "../data.js";
 import { t } from "../i18n.js";
-import { el, mockBadge, seg, countUp } from "../ui.js";
+import { el, mockBadge, seg, countUp, num, usd } from "../ui.js";
 
 const AGENTS = ["ledgercore", "incident_investigator", "prisma"];
 const COLOR = { ledgercore: "var(--ledger)", incident_investigator: "var(--incident)", prisma: "var(--prisma)" };
@@ -36,12 +36,6 @@ export async function mount(host) {
     confirmed(r),
     passk(r.passk));
   countUp(host);
-  // a link straight to something inside a closed <details> (e.g. #capable) opens it
-  const target = location.hash && document.getElementById(location.hash.slice(1));
-  if (target && host.contains(target)) {
-    for (let d = target.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
-    target.scrollIntoView();
-  }
 }
 
 /* ---------- 1. the experiment: model grid + prompt lists ---------- */
@@ -173,7 +167,7 @@ function promptCard(v, rows) {
   if (rows[0].baseline.tool_calls_mean != null) {
     const calls = p => {
       const a = p.baseline.tool_calls_mean, b = p.variant.tool_calls_mean, d = Math.round((b - a) / a * 100);
-      return el("span.what", {}, el("b", {}, `${a.toFixed(1)} → ${b.toFixed(1)}`), ` (${t(`results.${d < 0 ? "fewer" : "more"}`, { n: Math.abs(d) })})`);
+      return el("span.what", {}, el("b", {}, `${num(a)} → ${num(b)}`), ` (${t(`results.${d < 0 ? "fewer" : "more"}`, { n: Math.abs(d) })})`);
     };
     tools = el("div.extra", {}, el("p.q3", {}, t("results.tool_calls")),
       el("div.dl", {}, ...rows.flatMap(p => [el("span.who", {}, short(p.anchor)), calls(p)])));
@@ -199,7 +193,7 @@ function modelCard(a, d) {
     const ca = A.cost_usd_total, cb = B.cost_usd_total;
     cost.append(el("span.who", {}, famName(p.a)), ca == null || cb == null
       ? el("span.what.none", {}, t("results.cost_na"))
-      : el("span.what", {}, el("b", {}, `$${ca.toFixed(2)} → $${cb.toFixed(2)}`),
+      : el("span.what", {}, el("b", {}, `${usd(ca)} → ${usd(cb)}`),
           ` (${ca >= cb ? t("results.cheaper", { x: Math.round(ca / cb) }) : t("results.pricier", { x: Math.round(cb / ca) })})`));
   }
   db.append(...axis());
@@ -267,7 +261,7 @@ function eachAgent(r) {
 function confirmed(r) {
   const which = r.headline.pass_rate_significant_model_pairs.which[0];
   return el("div", {},
-    el("p.confirmed", {}, t("results.confirmed_one", { a: M[which.a].label, b: M[which.b].label, p: which.p_holm.toFixed(3) })),
+    el("p.confirmed", {}, t("results.confirmed_one", { a: M[which.a].label, b: M[which.b].label, p: num(which.p_holm, 3) })),
     el("details.table-toggle", {}, el("summary", {}, t("results.table_toggle")),
       el("p.caption", {}, t("results.no_rank")), ...AGENTS.map(a => modelTable(a, r.agents[a]))));
 }
@@ -282,8 +276,8 @@ function modelTable(agent, d) {
       el("th", { scope: "row" }, m.label),
       el("td", {}, pct(m.pass_rate)), el("td", {}, pct(m.pass_hat_2)), el("td", {}, pct(m.pass_hat_3)), el("td", {}, pct(m.pass_at_3)),
       el("td", {}, String(Math.round(m.words_mean))),
-      tools ? el("td", {}, m.tool_calls_mean.toFixed(1)) : null,
-      el("td", {}, m.cost_usd_total == null ? t("results.na") : `$${m.cost_usd_total.toFixed(2)}`))))));
+      tools ? el("td", {}, num(m.tool_calls_mean)) : null,
+      el("td", {}, m.cost_usd_total == null ? t("results.na") : usd(m.cost_usd_total)))))));
 }
 
 /* ---------- 5. pass@k vs pass^k ---------- */

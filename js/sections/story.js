@@ -71,7 +71,9 @@ function againButton() {
 function stream(node, text, done) {
   const words = text.split(/(\s+)/);
   if (reduceMotion()) { node.textContent = text; done?.(); return () => {}; }
+  // aria-busy: screen readers wait for the whole reply instead of reading each chunk
   node.textContent = "";
+  node.setAttribute("aria-busy", "true");
   node.classList.add("streaming");
   let i = 0;
   const id = setInterval(() => {
@@ -83,7 +85,8 @@ function stream(node, text, done) {
   function finish() {
     if (over) return;
     over = true;
-    clearInterval(id); node.textContent = text; node.classList.remove("streaming"); done?.();
+    clearInterval(id); node.textContent = text; node.classList.remove("streaming");
+    node.removeAttribute("aria-busy"); done?.();
   }
   return finish;
 }
@@ -190,6 +193,7 @@ export function mountSplit(host) {
   stack.querySelectorAll("li[data-id]").forEach(bind);
 
   runBus.addEventListener("run", e => show(e.detail));
-  host.append(el("div.split-pick", {}, againButton()), el("div.split", {}, response, stack));
+  // the button sits right under the reply it rewrites (on phones too: before the checks)
+  host.append(el("div.split", {}, el("div.split-col", {}, response, el("div.split-pick", {}, againButton())), stack));
   show(current);
 }

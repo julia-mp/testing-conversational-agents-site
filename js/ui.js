@@ -100,7 +100,12 @@ export function sequence(steps, delay = 380) {
 }
 
 export const fmtPct = v => `${Math.round(v * 100)}%`;
-export const nf = n => new Intl.NumberFormat(document.documentElement.lang || "en").format(n);
+const LANG = () => document.documentElement.lang || "en";
+export const nf = n => new Intl.NumberFormat(LANG()).format(n);
+/** A number with a fixed count of decimals, in the page's language (0.5 / 0,5). */
+export const num = (n, d = 1) => new Intl.NumberFormat(LANG(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+/** US dollars, in the page's language ($1.23 / US$ 1,23). */
+export const usd = n => new Intl.NumberFormat(LANG(), { style: "currency", currency: "USD" }).format(n);
 
 /** Fold statuses with the framework's precedence. */
 export function foldStatus({ failed, errored, warned }) {
@@ -150,12 +155,14 @@ export function countUp(root) {
   nodes.forEach(n => io.observe(n));
   function run(node) {
     const final = node.textContent;
-    // only the first number moves ("25 of 27": the 27 is the total, it stays put)
-    const target = +final.match(/\d[\d,]*/)[0].replace(/,/g, "");
+    // only the first number moves ("25 of 27": the 27 is the total, it stays put);
+    // thousands may be grouped with "," (en) or "." (pt): "1,110" / "1.110"
+    const NUM = /\d+(?:[.,\u00a0\u202f]\d{3})*(?!\d)/;
+    const target = +final.match(NUM)[0].replace(/\D/g, "");
     const t0 = performance.now(), dur = 900;
     const frame = now => {
       const k = Math.min(1, (now - t0) / dur), ease = 1 - (1 - k) ** 3;
-      node.textContent = k < 1 ? final.replace(/\d[\d,]*/, nf(Math.round(target * ease))) : final;
+      node.textContent = k < 1 ? final.replace(NUM, nf(Math.round(target * ease))) : final;
       if (k < 1) requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);

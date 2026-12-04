@@ -41,10 +41,43 @@ function setupTheme() {
   label();
 }
 
+// the button names the other language; it saves the choice and reloads, since
+// every section renders its copy once
+function setupLang() {
+  const a = $("#lang-btn"), other = t("nav.lang_other");
+  a.href = `?lang=${other}`;
+  a.hreflang = a.lang = other === "pt" ? "pt-BR" : "en";
+  a.addEventListener("click", e => {
+    e.preventDefault();
+    try { localStorage.setItem("lang", other); } catch {}
+    const u = new URL(location.href);
+    u.searchParams.delete("lang");
+    // a URL that only differs by its #hash (or not at all) would just scroll, not reload
+    if (u.pathname + u.search === location.pathname + location.search) location.reload();
+    else location.replace(u.href);
+  });
+}
+
+// the top bar drops the site name, then the section links, when they don't fit
+// (labels differ in length between languages, so a fixed breakpoint can't do it)
+function fitTopbar() {
+  const bar = $(".topbar"), nav = bar.querySelector("nav");
+  const fit = () => {
+    bar.classList.remove("no-brand", "no-nav");
+    if (nav.scrollWidth > nav.clientWidth + 1) bar.classList.add("no-brand");
+    if (nav.scrollWidth > nav.clientWidth + 1) bar.classList.add("no-nav");
+  };
+  new ResizeObserver(fit).observe(bar);
+  document.fonts?.ready.then(fit);
+}
+
 async function boot() {
   await loadStrings();
   document.title = t("meta.title");
+  document.querySelector('meta[name="description"]')?.setAttribute("content", t("meta.description"));
   applyStrings();
+  setupLang();
+  fitTopbar();
   setupTheme();
   hero();
   const map = $("#map");
@@ -71,14 +104,18 @@ async function boot() {
     if (n.nodeType === 1) supPass(n); else if (n.nodeType === 3 && n.parentElement) supPass(n.parentElement);
   }))).observe(main, { childList: true, subtree: true });
 
-  readingAids();
+  const openTo = readingAids();
 
   // every section mounts on its own: one failing never blocks the others
-  for (const [id, loader, fn = "mount"] of SECTIONS) {
+  const mounts = SECTIONS.map(([id, loader, fn = "mount"]) => {
     const host = document.getElementById(id);
-    if (!host) continue;
-    loader().then(m => m[fn](host)).catch(err => loadFailed(host, err));
-  }
+    return host && loader().then(m => m[fn](host)).catch(err => loadFailed(host, err));
+  });
+  // a link from outside to something inside a closed <details> (e.g. #capable):
+  // the target only exists once its section has mounted, so open it then
+  await Promise.allSettled(mounts);
+  const id = location.hash.slice(1), target = id && document.getElementById(id);
+  if (target && openTo(id)) target.scrollIntoView();
 }
 
 /* Hero: the request and what happened to three versions of it. Each row opens
@@ -98,7 +135,7 @@ function hero() {
         btn.setAttribute("aria-expanded", String(open));
         reply.hidden = !open;
       } },
-      tok(r.s, { label: false }), el("span.hv-name", {}, r.name), el("span.hv-verdict", {}, t(`status_meaning.${r.s}`)),
+      tok(r.s, { label: false }), el("span.hv-name", {}, r.name), el("span.hv-verdict", {}, r.verdict ?? t(`status_meaning.${r.s}`)),
       el("span.hv-chev", { "aria-hidden": "true" }));
     return el("li", {}, btn, reply);
   });
@@ -135,11 +172,15 @@ function readingAids() {
     $$("main > section[id]").forEach(sec => io.observe(sec));
   }
 
+  // opens every closed <details> around (or at) the target; true if any was closed
   const openTo = id => {
     const target = id && document.getElementById(id);
-    if (!target) return;
-    for (let d = target.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
-    if (target.tagName === "DETAILS") target.open = true;
+    if (!target) return false;
+    let opened = false;
+    const open = d => { if (!d.open) { d.open = true; opened = true; } };
+    for (let d = target.closest("details"); d; d = d.parentElement.closest("details")) open(d);
+    if (target.tagName === "DETAILS") open(target);
+    return opened;
   };
   document.addEventListener("click", e => {
     const a = e.target.closest('a[href^="#"]');
@@ -152,6 +193,7 @@ function readingAids() {
     history.pushState(null, "", `#${id}`);
   });
   addEventListener("hashchange", () => openTo(location.hash.slice(1)));
+  return openTo;
 }
 
 boot();
