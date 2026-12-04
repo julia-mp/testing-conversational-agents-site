@@ -240,7 +240,7 @@ h4.mk::before{position:absolute;left:-2.05rem;top:.25rem;margin:0}
 /* =====================================================================
    AGENT CARDS
    ===================================================================== */
-/* tinted card + solid name tag stuck over the top edge (design/agent-cards.html, option 5) */
+/* tinted card + solid name tag stuck over the top edge */
 .agents{margin-top:2.4rem}
 /* tabs: each agent's name tag sits on the card's top edge; the open one is filled and raised */
 .ag-tabs{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:0 1.2rem;position:relative;z-index:1;margin-bottom:-1.35rem}

@@ -1,9 +1,8 @@
 # Visual identity: thesis website
 
 Decided 2026-12-01 after several rounds of exploration. Values live in
-[`tokens.css`](tokens.css). The approved prototype is [`blend.html`](blend.html):
-use the hero, machine, reading section and kit there as the visual reference.
-Ignore its top bar, which only holds comparison switches.
+[`tokens.css`](tokens.css). The prototypes have been removed: the site itself
+(`index.html`, `css/site.css`) is now the visual reference.
 
 ## Concept
 

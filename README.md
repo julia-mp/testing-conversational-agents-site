@@ -50,7 +50,7 @@ python3 -m http.server 8000    # then open http://localhost:8000
 | path | what |
 |---|---|
 | `index.html` | page structure; copy is filled in from the strings file |
-| `design/` | visual identity (`IDENTITY.md`, `tokens.css`, prototypes). Only `tokens.css` is deployed |
+| `design/` | visual identity (`IDENTITY.md`, `tokens.css`). Only `tokens.css` is deployed |
 | `css/site.css` | site styles on top of the tokens |
 | `js/i18n/en.js`, `js/i18n/pt.js` | **all copy**, same keys in both. Language: `?lang=`, then the saved choice, then Portuguese (head of `index.html`) |
 | `js/data.js` | the only module that loads `data/*.json` |
