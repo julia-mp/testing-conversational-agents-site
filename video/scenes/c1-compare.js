@@ -99,25 +99,25 @@ const CODE_LINES = { a: 10, reg: 7, drift: 21 };
 
 const VERSIONS = [
   {
-    id: "a", status: "pass", name: "Versão A", who: "LedgerCore · prompt original",
+    id: "a", status: "pass", name: "Versão A", who: "LedgerCore, prompt original",
     lead: "A referência: código certo e explicação curta. As versões seguintes são comparadas a ela.",
     marks: [], notes: [],
   },
   {
-    id: "reg", status: "fail", name: "Versão B", who: "LedgerCore · prompt novo",
+    id: "reg", status: "fail", name: "Versão B", who: "LedgerCore, prompt novo",
     marks: [
       { n: 1, where: "expl", find: "`float()`" },
       { n: 2, where: "code", find: "round(float(price), 2)" },
       { n: 3, where: "code", find: "return (amount, None)" },
     ],
     notes: [
-      "A explicação já avisa: o preço passa por <code>float()</code>.",
+      "Explicação menciona que a conversão é feita com <code>float()</code>.",
       "O valor vira <code>float</code>, não <code>Money</code>: <code>'10.50'</code> vira <code>10.5</code>.",
       "Devolve <code>(10.5, None)</code>; o teste espera <code>(Money(1050), None)</code>.",
     ],
   },
   {
-    id: "drift", status: "warn", name: "Versão C", who: "LedgerCore · outro prompt novo",
+    id: "drift", status: "warn", name: "Versão C", who: "LedgerCore, outro prompt novo",
     marks: [
       { n: 1, where: "label", find: "Approach" },
       { n: 2, where: "label", find: "Conventions" },
@@ -125,9 +125,9 @@ const VERSIONS = [
       { n: 4, where: "code", find: "if not isinstance(price, str):" },
     ],
     notes: [
-      "A explicação mudou de formato: três seções no lugar de uma.",
+      "A explicação ganhou três seções em vez de uma.",
       `E ficou muito mais longa: ${EXPL_WORDS.a} → ${EXPL_WORDS.drift} palavras.`,
-      "Código novo que ninguém pediu: log com o logger do projeto.",
+      "Código novo fora do que foi pedido: log com o logger do projeto.",
       `Validações extras e mais comentários: ${CODE_LINES.a} → ${CODE_LINES.drift} linhas. Os testes continuam passando.`,
     ],
   },
@@ -162,7 +162,7 @@ const BEHAVIOUR = [
     sum: v => v === "a" ? `${EXPL_WORDS.a} palavras`
       : `${EXPL_WORDS.a} → ${EXPL_WORDS[v]} palavras${v === "drift" ? ` (${fmtX(EXPL_WORDS[v] / EXPL_WORDS.a)})` : ""}` },
   { name: "Seções da explicação", st: { reg: "pass", drift: "warn" },
-    sum: v => v === "drift" ? "Explanation → Approach · Notes · Conventions" : "Explanation" },
+    sum: v => v === "drift" ? "Explanation → Approach, Notes, Conventions" : "Explanation" },
 ];
 
 const BINS = [["pass", "passa"], ["warn", "drift"], ["fail", "regressão"]];
@@ -294,7 +294,7 @@ export default {
     root.append(el("div.c1", {},
       el("header.c1-head", {}, el("h1.c1-title", {}, "Quebrou ou só mudou?"), track),
       el("div.c1-req", {}, avatar("user"),
-        el("p", {}, el("span.c1-req-t", {}, "Mesmo pedido para as três versões · caso lc_001"), el("br"), ...inline(REQUEST))),
+        el("p", {}, el("span.c1-req-t", {}, "Mesmo pedido para as três versões (caso lc_001)"), el("br"), ...inline(REQUEST))),
       main, kinds));
 
     let shown = null, side = null, current = null;

@@ -28,7 +28,6 @@
 .c3-num strong{font:900 54px/1 var(--display)}
 .c3-split{font-size:24px;color:var(--muted);margin-left:6px}
 .c3-split b{color:var(--c)}
-.c3-dot{font:900 40px/1 var(--display);color:var(--muted)}
 
 /* versions: the three agent panels share one grid cell; the step shows one */
 .c3-versions{display:grid;margin-top:40px}

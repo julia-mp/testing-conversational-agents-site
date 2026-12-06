@@ -78,7 +78,7 @@ async function boot() {
     render?.(k);
     stage.querySelectorAll("[data-from]").forEach(n => n.classList.toggle("shown", k >= +n.dataset.from));
     history.replaceState(null, "", `${location.search}#${sc.id}/${k}`);
-    hud.textContent = `${sc.id} · ${k + 1}/${sc.steps}`;
+    hud.textContent = `${sc.id} ${k + 1}/${sc.steps}`;
   };
 
   const next = () => (step + 1 < scenes[si].steps ? show(si, step + 1) : si + 1 < scenes.length && show(si + 1, 0));

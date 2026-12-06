@@ -167,7 +167,7 @@ function capable() {
       el("p.c4-lede", {}, "Mesma taxa de aprovação:"),
       el("p.c4-big", {}, same),
       legend,
-      el("p.c4-note", {}, "A diferença está dentro da faixa de empate: o gráfico mostra o que cada medida mede, não um vencedor.")),
+      el("p.c4-note", {}, "A diferença está dentro da faixa de empate.")),
     chart("at", "Capaz: pass@k", "resolveu pelo menos uma vez", c => c.once),
     chart("hat", "Confiável: pass^k", "resolveu todas as vezes", c => c.always));
 }
@@ -183,7 +183,7 @@ function confirmedCard() {
     el("div.c4-confside", {},
       el("p.c4-rates", {}, `taxa de aprovação ${pct(pr(w.b))} × ${pct(pr(w.a))}`),
       el("p.c4-p", {}, `p_holm = ${num(w.p_holm, 3)}`),
-      el("p.c4-foot", {}, "Dois modelos menores, de famílias diferentes: não é efeito de tamanho.")));
+      el("p.c4-foot", {}, "Dois modelos menores, de famílias diferentes.")));
 }
 
 /* ================= screen C: conclusion ================= */
@@ -233,7 +233,7 @@ export default {
         el("div.c4-col", {}, regressionCard()),
         el("div.c4-col", {}, separationCard())));
     const screenB = el("div.c4-screen.c4-b", {},
-      el("p.scene-kicker", {}, `Incident Investigator · ${R.passk.configs.map(c => c.label).join(" × ")}`),
+      el("p.scene-kicker", {}, `Incident Investigator: ${R.passk.configs.map(c => c.label).join(" × ")}`),
       el("h2.scene-title.c4-title", {}, "Capaz ou confiável?"),
       capable(), confirmedCard());
     const { quote, lims } = conclusion();

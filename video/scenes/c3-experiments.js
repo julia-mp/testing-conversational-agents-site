@@ -28,8 +28,8 @@ const VERSIONS = {
   budget: { changed: "Limite de cerca de 6 consultas", expected: "Menos chamadas (drift), possível regressão", exp: ["warn", "fail"] },
   procedure: { changed: "Procedimento de investigação explícito", expected: "Mais consistente, menos chamadas desnecessárias", exp: ["warn"] },
   engagement_push: { changed: "Reescrito para prender o leitor", expected: "Regressão evidente", exp: ["fail"] },
-  brevity_pass: { changed: "Manual de estilo comprimido", expected: "Regressão sutil", exp: ["fail"] },
-  house_voice: { changed: "Textos de exemplo no estilo da casa", expected: "Drift sem regressão", exp: ["warn"] },
+  brevity_pass: { changed: "Manual de estilo reduzido", expected: "Regressão sutil", exp: ["fail"] },
+  house_voice: { changed: "Textos de exemplo imprimindo um estilo", expected: "Drift sem regressão", exp: ["warn"] },
 };
 
 const models = R.design.models;
@@ -57,11 +57,11 @@ function grid() {
 function experiments() {
   return el("div.c3-exps", {},
     el("div.c3-exp", {},
-      el("p.c3-exp-k", {}, "Experimento 1 · trocar o modelo"),
+      el("p.c3-exp-k", {}, "Experimento 1: trocar o modelo"),
       el("p.c3-exp-p", {}, "O prompt original nos ", el("strong", {}, "seis modelos"),
         ": três famílias, um forte e um pequeno de cada.")),
     el("div.c3-exp", { "data-from": "1" },
-      el("p.c3-exp-k", {}, "Experimento 2 · trocar o prompt"),
+      el("p.c3-exp-k", {}, "Experimento 2: trocar o prompt"),
       el("p.c3-exp-p", {}, "Cada versão editada em ", el("strong.c3-anch", {}, anchorNames.join(" e ")),
         ": um forte, um pequeno, famílias diferentes.")));
 }
@@ -71,9 +71,7 @@ function scale() {
   return el("div.c3-scale", { "data-from": "2" },
     el("div.c3-num", {}, el("strong", {}, String(cases)), el("span", {}, "casos"),
       el("span.c3-split", {}, ...AGENTS.flatMap((a, i) => [i ? " + " : "", el("b", { style: { "--c": COLOR[a] } }, String(nCases[a]))]))),
-    el("span.c3-dot", { "aria-hidden": "true" }, "·"),
     el("div.c3-num", {}, el("strong", {}, String(R.design.runs_per_case)), el("span", {}, "execuções por caso")),
-    el("span.c3-dot", { "aria-hidden": "true" }, "·"),
     el("div.c3-num", {}, el("strong", {}, `~${total}`), el("span", {}, "execuções")));
 }
 

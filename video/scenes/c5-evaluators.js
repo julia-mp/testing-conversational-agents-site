@@ -38,8 +38,8 @@ const DET = [
 const DRIFT = [
   ["Tamanho", "palavras por resposta", ALL],
   ["Formato", "seções da resposta vs. as declaradas", ["ledgercore", "incident_investigator"]],
-  ["Truncamento", "cortadas pelo limite de passos", ["incident_investigator"]],
-  ["Estabilidade semântica", "respostas repetidas parecidas (embeddings)", ALL],
+  ["Truncamento", "cortadas pelo limite de turnos", ["incident_investigator"]],
+  ["Estabilidade semântica", "respostas parecidas entre execuções (embeddings)", ALL],
   ["Estabilidade das chamadas", "mesmas chamadas entre execuções", ["incident_investigator"]],
   ["Estabilidade do código", "mesma estrutura (AST) entre execuções", ["ledgercore"]],
 ];
