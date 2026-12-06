@@ -653,12 +653,12 @@ export default {
 
     takeaway: {
       ledgercore: "Removing the context kept the code correct but broke what only that context said; a fixed explanation format changed the explanations without touching correctness.",
-      incident_investigator: "A tool-call budget cut those calls by about a third and cost correct investigations; model size mattered most here, giving the study's only confirmed difference.",
+      incident_investigator: "A tool-call budget cut those calls by about 30% and cost correct investigations. The smaller Claude and GPT models lost a lot of reliability, and the study's only confirmed difference came from comparing two smaller models from different families.",
       prisma: "The models rarely repeated the distortion planted in the secondary source: they left things out or embellished, and the fact checks and judges caught it. The smaller model of each family wrote differently, with no drop in pass^2.",
     },
     model_take: {
       ledgercore: "The smaller models kept the code correct; what changed was how they wrote.",
-      incident_investigator: "The smaller Claude and GPT lost a lot of reliability; the smaller Qwen lost nothing.",
+      incident_investigator: "The smaller Claude and GPT lost a lot of reliability; the smaller Qwen stayed close to the larger one, too close to call.",
       prisma: "The smaller models changed how they wrote; pass^2 did not drop.",
     },
 
@@ -709,7 +709,7 @@ export default {
       { q: "Are these real agents?", ch: 3, href: "#agents", minor: true,
         p: "They are real agents in fictional worlds. Nimbus, Meridiano and LedgerCore were built so that the right answer is always known." },
       { q: "Did the models fall for the traps?", ch: 3, href: "#agents",
-        p: "Almost never. Many test cases hide a trap: a decoy service or the reporter's wrong guess for Incident Investigator, a distortion planted in the dossier for Prisma, a forbidden shortcut such as building SQL from strings for LedgerCore. There were 9 failures in 1,110 trap checks on Incident Investigator, 13 in 4,212 on Prisma, and none in 1,230 runs on LedgerCore. The models failed in other ways instead, by leaving out a qualifier or adding a detail of their own, so the traps reflect the failures that were expected more than the ones current models make." },
+        p: "Almost never. Many test cases hide a trap: a decoy service or the reporter's wrong guess for Incident Investigator, a distortion planted in the dossier for Prisma, a forbidden shortcut such as building SQL from strings for LedgerCore. There were 9 failures in 1,110 trap checks on Incident Investigator and 13 in 4,212 on Prisma, and on LedgerCore none of the 1,230 runs fell into one. The models failed in other ways instead, by leaving out a qualifier or adding a detail of their own, so the traps reflect the failures that were expected more than the ones current models make." },
       { q: "Why did tool-call consistency never move?", ch: 5, href: "#results",
         p: "It compares the runs with each other. When the tool-call budget cut them by about 30%, every run lost them alike, so the measure stayed the same." },
       { q: "What else is missing?", ch: 5, href: "#results", minor: true,

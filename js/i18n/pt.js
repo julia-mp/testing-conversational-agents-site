@@ -637,12 +637,12 @@ export default {
 
     takeaway: {
       ledgercore: "Sem o contexto, o código continuou correto, mas o agente deixou de seguir o que só o contexto explicava; um formato fixo de explicação mudou as explicações sem afetar a correção.",
-      incident_investigator: "Um limite de chamadas de ferramentas cortou cerca de um terço dessas chamadas e fez o agente acertar menos investigações; aqui o tamanho do modelo foi o que mais pesou, e veio daí a única diferença confirmada do estudo.",
+      incident_investigator: "Um limite de chamadas de ferramentas cortou cerca de 30% dessas chamadas e fez o agente acertar menos investigações. Os modelos menores do Claude e do GPT perderam muita confiabilidade, e a única diferença confirmada do estudo veio da comparação entre dois modelos menores de famílias diferentes.",
       prisma: "Os modelos raramente repetiram a distorção plantada na fonte secundária: eles deixaram coisas de fora ou enfeitaram, e as verificações de fatos e os juízes pegaram isso. O modelo menor de cada família mudou o jeito de escrever, sem queda no pass^2.",
     },
     model_take: {
       ledgercore: "Os modelos menores mantiveram o código correto; o que mudou foi o jeito de escrever.",
-      incident_investigator: "Os modelos menores do Claude e do GPT perderam muita confiabilidade; o Qwen menor não perdeu nada.",
+      incident_investigator: "Os modelos menores do Claude e do GPT perderam muita confiabilidade; o Qwen menor ficou perto do maior, perto demais para distinguir os dois.",
       prisma: "Os modelos menores mudaram o jeito de escrever; o pass^2 não caiu.",
     },
 
@@ -692,7 +692,7 @@ export default {
       { q: "Esses agentes são reais?", ch: 3, href: "#agents", minor: true,
         p: "São agentes reais em mundos fictícios. A Nimbus, a Meridiano e o LedgerCore foram construídos para que a resposta certa seja sempre conhecida." },
       { q: "Os modelos caíram nas armadilhas?", ch: 3, href: "#agents",
-        p: "Quase nunca. Muitos casos de teste escondem uma armadilha: um serviço que serve de isca ou o palpite errado de quem reportou o problema, no Incident Investigator; uma distorção plantada no dossiê, no Prisma; um atalho proibido, como montar SQL com strings, no LedgerCore. Foram 9 falhas em 1.110 verificações de armadilha no Incident Investigator, 13 em 4.212 no Prisma e nenhuma em 1.230 execuções no LedgerCore. Os modelos erraram de outras formas, deixando de fora um qualificador ou acrescentando um detalhe por conta própria, então as armadilhas refletem mais as falhas que eram esperadas do que as que os modelos atuais cometem." },
+        p: "Quase nunca. Muitos casos de teste escondem uma armadilha: um serviço que serve de isca ou o palpite errado de quem reportou o problema, no Incident Investigator; uma distorção plantada no dossiê, no Prisma; um atalho proibido, como montar SQL com strings, no LedgerCore. Foram 9 falhas em 1.110 verificações de armadilha no Incident Investigator e 13 em 4.212 no Prisma, e no LedgerCore nenhuma das 1.230 execuções caiu em uma delas. Os modelos erraram de outras formas, deixando de fora um qualificador ou acrescentando um detalhe por conta própria, então as armadilhas refletem mais as falhas que eram esperadas do que as que os modelos atuais cometem." },
       { q: "Por que a consistência das chamadas de ferramenta nunca mudou?", ch: 5, href: "#results",
         p: "Ela compara as execuções entre si. Quando o limite de chamadas de ferramentas cortou cerca de 30% delas, todas as execuções perderam chamadas do mesmo jeito, então a medida ficou igual." },
       { q: "O que mais ficou faltando?", ch: 5, href: "#results", minor: true,
