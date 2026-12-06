@@ -1,0 +1,23 @@
+/* A fixed 1920x1080 stage, scaled to fit the window (letterboxed), so a recording at any
+   window size frames the same picture. Scenes lay out in stage pixels. */
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg)}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{
+  position:absolute;left:50%;top:50%;width:1920px;height:1080px;
+  transform:translate(-50%,-50%) scale(var(--scale,1));
+  background:var(--bg);overflow:hidden;
+  font-size:28px;line-height:1.45;
+  box-sizing:border-box;padding:72px 96px;
+}
+#stage *,#stage *::before,#stage *::after{box-sizing:border-box}
+/* scene title band, shared so every scene opens the same way */
+#stage .scene-kicker{font:700 22px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+#stage .scene-title{font:900 60px/1.05 var(--display);margin:0 0 40px;max-width:1500px}
+/* anything a step reveals: hidden until its step, then fades and rises in */
+#stage [data-from]{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+#stage [data-from].shown{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){#stage [data-from]{transition:none}}
+/* recording aid, off unless ?hud=1: scene id and step in a corner */
+#hud{position:fixed;right:12px;bottom:10px;font:600 13px/1 var(--mono);color:var(--muted);
+  background:var(--surface);border:2px solid var(--ink);border-radius:8px;padding:6px 9px;z-index:9}

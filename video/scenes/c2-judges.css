@@ -1,0 +1,66 @@
+/* C2 - judges and calibration. Stage pixels (1920x1080, 28px base). Rose = the testing
+   side (the judge); judge statuses use the site's shapes: filled disc = trusted,
+   hollow ring = exploratory, dotted ring = not assessable. */
+.scene-c2 .scene-title{margin-bottom:24px}
+.c2-top{display:grid;grid-template-columns:640px minmax(0,1fr);gap:40px;align-items:stretch}
+.c2-card{border-radius:var(--r-lg);padding:22px 30px;display:flex;flex-direction:column;gap:12px}
+.c2-label{margin:0;font:700 22px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* the judge: a robot in rose with dark ink, never white on rose */
+.c2-judge-av .avatar{width:84px;height:84px;border-width:3px;background:var(--machine);color:var(--ink);box-shadow:4px 4px 0 var(--shadow-c)}
+.c2-judge-av .avatar svg{width:52px;height:52px}
+.c2-judge-head{display:flex;gap:22px;align-items:center}
+.c2-model{margin:4px 0 0;font:900 40px/1.05 var(--display)}
+.c2-fams{display:grid;gap:10px}
+.c2-fams p{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.c2-fam-k{min-width:230px;font-size:24px;color:var(--muted)}
+.c2-chip{font:700 24px/1 var(--body);padding:8px 16px;border:2px solid var(--line);border-radius:var(--r-pill);background:var(--surface)}
+.c2-chip.rose{background:var(--machine);color:var(--machine-ink)}
+.c2-note{margin:0;font-size:22px;line-height:1.35;color:var(--muted)}
+.c2-types{display:grid;gap:10px;margin-top:2px;padding-top:12px;border-top:2px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+.c2-type{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;font-size:24px;line-height:1.25}
+.c2-type strong{font-size:27px}
+.c2-yn{display:flex;gap:8px}
+.c2-yn b{font:700 22px/1 var(--body);padding:7px 11px;border:2px solid var(--line);border-radius:var(--r-pill);background:var(--rose-soft)}
+.c2-ladder{display:flex;gap:6px;align-items:flex-end;height:48px}
+.c2-ladder i{width:28px;border:2px solid var(--line);border-radius:5px;background:var(--surface)}
+.c2-ladder i:nth-child(1){height:30%}.c2-ladder i:nth-child(2){height:55%}
+.c2-ladder i:nth-child(3){height:78%}.c2-ladder i:nth-child(4){height:100%}
+.c2-ladder i.on{background:var(--machine)}
+
+/* calibration: the same item, five people and the judge */
+.c2-calib{background:var(--surface)}
+.c2-item{border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:var(--r-md);padding:12px 18px}
+.c2-item-k{font:700 22px/1.2 var(--body);color:var(--muted)}
+.c2-q{margin:4px 0 0;font-size:25px;line-height:1.3;font-style:italic}
+.c2-raters{display:flex;align-items:flex-end;gap:22px;margin-top:4px}
+.c2-rater{display:flex;flex-direction:column;align-items:center;gap:10px}
+.c2-rater .avatar{width:72px;height:72px;border-width:3px}
+.c2-rater .avatar svg{width:44px;height:44px}
+.c2-rater.judge .avatar{width:72px;height:72px}
+.c2-rater.judge .avatar svg{width:44px;height:44px}
+.c2-ans{font:700 24px/1 var(--body);padding:7px 14px;border:2px solid var(--line);border-radius:var(--r-pill);background:var(--surface)}
+.c2-ans[data-a=no]{background:var(--ink);color:var(--surface)}
+.c2-rater.judge .c2-ans{background:var(--machine);color:var(--machine-ink)}
+.c2-vs{align-self:stretch;width:0;border-left:3px dashed color-mix(in srgb,var(--ink) 35%,transparent);margin:0 6px}
+.c2-rule{margin:10px 0 0;font-size:30px;line-height:1.3}
+
+/* scoreboard */
+.c2-board{margin-top:24px}
+.c2-board-t{margin:0 0 28px;font-size:30px}
+.c2-board-t strong{font:900 34px/1 var(--display)}
+.c2-agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.c2-agent{position:relative;border-radius:var(--r-lg);padding:26px 26px 10px;background:color-mix(in srgb,var(--c) 10%,var(--surface))}
+.c2-tag{position:absolute;top:0;left:22px;transform:translateY(-55%);margin:0;font:900 22px/1.2 var(--display);background:var(--c);color:#fff;padding:8px 18px;border:var(--bw) solid var(--line);border-radius:var(--r-pill)}
+.c2-row{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;padding:6px 0}
+.c2-row + .c2-row{border-top:2px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.c2-jname{font-weight:700;font-size:26px}
+.c2-status{justify-self:end;display:inline-flex;align-items:center;gap:10px;font:700 24px/1 var(--body);padding:8px 16px;border:2px solid var(--line);border-radius:var(--r-pill);background:var(--surface)}
+.c2-status i{width:20px;height:20px;border-radius:50%;background:var(--ink);flex:none}
+.c2-status.explo{border-style:dashed}
+.c2-status.explo i{background:transparent;border:3px solid var(--ink)}
+.c2-status.na{border-style:dotted}
+.c2-status.na i{background:transparent;border:3px dotted var(--ink)}
+.c2-status.ok{background:var(--ink);color:var(--surface)}
+.c2-status.ok i{background:var(--surface)}
+.c2-why{grid-column:1 / -1;font-size:21px;line-height:1.25;color:var(--muted)}

@@ -1,0 +1,48 @@
+/* C3 - the experiments. Stage pixels (1920x1080, 28px base). Teal marks the selected
+   models (the anchors); the expected effect uses the status shapes (✕ regression,
+   ! drift), as on the site. */
+.scene-c3 .scene-title{margin-bottom:26px}
+.c3-top{display:grid;grid-template-columns:960px minmax(0,1fr);gap:44px;align-items:center}
+.c3-card{border-radius:var(--r-lg);padding:20px 28px 24px}
+
+/* model grid */
+.c3-grid{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:12px 16px;align-items:center}
+.c3-hd{font:700 26px/1.2 var(--body);color:var(--muted);text-align:center}
+.c3-rh{font:700 24px/1.2 var(--body);color:var(--muted);text-align:right;padding-right:4px}
+.c3-cell{border:3px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:14px 6px;text-align:center;white-space:nowrap;
+  font:700 28px/1.15 var(--body);transition:opacity .4s ease,background .4s ease,color .4s ease,box-shadow .4s ease}
+.scene-c3.c3-anchors .c3-cell{opacity:.45}
+.scene-c3.c3-anchors .c3-cell.anchor{opacity:1;background:var(--primary);color:var(--on-primary);box-shadow:4px 4px 0 var(--shadow-c)}
+@media (prefers-reduced-motion:reduce){.c3-cell{transition:none}}
+
+/* the two experiments */
+.c3-exps{display:grid;gap:22px}
+.c3-exp{padding:4px 0}
+.c3-exp-k{margin:0;font:700 22px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.c3-exp-p{margin:6px 0 0;font-size:28px;line-height:1.3}
+.c3-anch{background:var(--primary);color:var(--on-primary);padding:0 10px;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* scale */
+.c3-scale{display:flex;align-items:center;gap:30px;margin:26px 0 0;padding:16px 0;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.c3-num{display:flex;align-items:baseline;gap:14px;font-size:30px}
+.c3-num strong{font:900 54px/1 var(--display)}
+.c3-split{font-size:24px;color:var(--muted);margin-left:6px}
+.c3-split b{color:var(--c)}
+.c3-dot{font:900 40px/1 var(--display);color:var(--muted)}
+
+/* versions: the three agent panels share one grid cell; the step shows one */
+.c3-versions{display:grid;margin-top:40px}
+.c3-agent{grid-area:1 / 1;position:relative;border-radius:var(--r-lg);padding:30px 30px 14px;
+  background:color-mix(in srgb,var(--c) 8%,var(--surface));opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+.c3-agent.on{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.c3-agent{transition:none}}
+.c3-tag{position:absolute;top:0;left:26px;transform:translateY(-55%);margin:0;font:900 24px/1.2 var(--display);background:var(--c);color:#fff;
+  padding:8px 20px;border:var(--bw) solid var(--line);border-radius:var(--r-pill)}
+.c3-table{display:grid;grid-template-columns:340px minmax(0,1fr) 660px;column-gap:30px;align-items:center}
+.c3-th{font:700 21px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:4px 0 8px}
+.c3-table > :nth-child(n+4){padding:11px 0;border-top:2px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.c3-v{font:600 27px/1.2 var(--mono);color:var(--ink)}
+.c3-changed{font-size:28px;line-height:1.25}
+.c3-expected{display:flex;align-items:center;gap:16px;font-size:28px;line-height:1.25;font-weight:700}
+.c3-toks{display:flex;gap:6px;flex:none;width:86px}
+.c3-toks .tok{--s:38px;font-size:22px}

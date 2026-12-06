@@ -1,0 +1,101 @@
+/* C1 - "Quebrou ou só mudou?": the site's chapter 2 laid out for a 1920x1080 frame.
+   Reply panel on the left, notes + checks on the right; the definitions replace both. */
+#stage[data-scene=c1]{padding:34px 56px 28px}
+.scene-c1{height:100%}
+.c1{height:100%;display:flex;flex-direction:column;gap:14px}
+
+.c1-head{display:flex;align-items:center;justify-content:space-between;gap:32px}
+.c1-title{font:900 42px/1.05 var(--display);margin:0}
+.c1-track{display:flex;gap:14px}
+.c1-chip{display:inline-flex;align-items:center;gap:10px;font:700 20px/1 var(--body);padding:8px 16px 8px 10px;
+  border:var(--bw) solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:var(--r-pill);background:var(--surface);color:var(--muted);transition:all .3s}
+.c1-chip .tok{--s:30px;font-size:15px}
+.c1-chip.on{border-color:var(--line);color:var(--ink);box-shadow:4px 4px 0 var(--shadow-c)}
+
+.c1-req{display:flex;gap:14px;align-items:flex-start;font-size:19px;line-height:1.38}
+.c1-req .avatar{width:44px;height:44px;margin-top:2px}
+.c1-req .avatar svg{width:26px;height:26px}
+.c1-req p{margin:0;max-width:1700px}
+.c1-req-t{font:700 16px/1.3 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.c1 code{font:.9em var(--mono);font-variant-ligatures:none}
+.c1-req code,.c1-expl code,.c1-notes code,.c1-kind code{background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:4px;padding:0 .2em}
+
+.c1-main{flex:1;min-height:0;display:grid;grid-template-columns:1000px minmax(0,1fr);gap:36px;align-items:start}
+.c1.defs .c1-main{display:none}
+
+/* the reply */
+.c1-panel{padding:12px 24px 18px 52px}
+.c1-panel.panel header{font-size:18px;margin:0 0 12px -38px;padding-bottom:10px}
+.c1-panel.panel header .ver{display:inline;margin-right:12px}
+.c1-panel.panel header .ver{font-size:22px}
+.c1-panel .avatar{width:42px;height:42px}
+.c1-panel .avatar svg{width:25px;height:25px}
+.c1-panel .pstatus{font-size:20px;gap:10px}
+.c1-panel .pstatus .tok{--s:36px;font-size:18px}
+.c1 .panel .out{max-height:none;overflow:visible;font-size:18.5px;line-height:1.38;padding:0}
+.c1-expl{margin:0 0 14px}
+.c1 .panel .out .c1-expl p,.c1-sec{margin:0 0 5px}
+.c1-expl ul{margin:2px 0 0;padding-left:26px}
+.c1-label{font-weight:700}
+.c1-sec > .c1-label{display:inline-block}
+.c1 pre.c1-code{font-size:18px;line-height:1.32;padding:12px 18px;margin:0;overflow:visible;white-space:pre}
+.c1-code .ln{display:block;min-height:1lh}
+.c1-code .ln.blank{min-height:.5lh;height:.5lh}
+
+/* marks, larger than the site's for a 1080p frame */
+.c1 .mk::before{width:26px;height:26px;font:700 15px/1 var(--body);margin-right:6px;vertical-align:2px}
+.c1-code .mk{--tint:30%;box-shadow:inset 0 -3px 0 var(--mark);color:#fff;padding:1px 4px}
+.c1-code .mk::before{width:22px;height:22px;font-size:13px;margin-right:6px;vertical-align:1px}
+.c1-code .mk .kw,.c1-code .mk .str{color:inherit}
+[data-status=warn] .c1-code .mk{--tint:40%}
+
+/* right column: notes, then the machine */
+.c1-side{display:flex;flex-direction:column;gap:18px;min-width:0}
+.c1-notes{font-size:19px;line-height:1.38;padding:4px 2px 0}
+.c1-notes-t{font:900 20px/1.2 var(--display);margin:0 0 8px}
+.c1-notes .notes{margin:0;gap:6px;font-size:19px;max-width:none}
+.c1-notes .notes b{min-width:26px;height:26px;font:700 15px/1 var(--body)}
+.c1-notes .notes li{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--n) * .16s)}
+.c1-lead p{margin:0;font-size:20px;color:var(--ink)}
+
+.c1-machine{margin:0;padding:16px 18px 18px;gap:14px}
+.c1-machine .label{font-size:17px}
+.c1-groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.c1-col{display:flex;flex-direction:column;gap:12px}
+.c1-group{background:var(--surface);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r-md);padding:10px 12px}
+.c1-group h4{font:700 17px/1.2 var(--body);margin:0 0 6px}
+.c1-group h4 span{font-weight:400;color:var(--muted)}
+.c1-group ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.c1-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px}
+.c1-rname{font-size:17px;line-height:1.25;min-width:0}
+.c1-rname code{font-size:15.5px}
+.c1-rname small{display:block;font-size:15px;color:var(--muted);margin-top:2px}
+.c1-row[data-s=fail] .c1-rname small{color:var(--ink);font-family:var(--mono);font-size:14px}
+.c1-row .tok{--s:28px;font-size:14px}
+.c1-ref{font:700 13px/1 var(--body);color:var(--muted);border:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);border-radius:var(--r-pill);padding:5px 8px;flex:none}
+.c1-row[data-s=warn],.c1-row[data-s=fail]{background:color-mix(in srgb,var(--st-c) 16%,transparent);border-radius:8px;margin:0 -6px;padding:2px 6px}
+.c1-row[data-s=warn]{--st-c:var(--warn)}
+.c1-row[data-s=fail]{--st-c:var(--fail)}
+/* the checks run in turn, then the result drops into its bin */
+.c1-machine[data-lit=true] .c1-row > :last-child{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * .09s)}
+.c1-machine[data-lit=true] .c1-row small{animation:fadein .3s both;animation-delay:calc(var(--i) * .09s)}
+.c1-bins{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c1-bins .bin{font-size:19px;padding:8px 12px}
+.c1-bins .bin .tok{--s:30px;font-size:15px}
+.c1-machine[data-lit=true] .bin.hit{transition-delay:calc(var(--last) * .09s + .1s)}
+.c1-verdict{font-size:20px;min-height:1.3em}
+.c1-machine[data-lit=true] .c1-verdict{animation:fadein .35s both;animation-delay:calc(var(--last) * .09s + .3s)}
+@keyframes fadein{from{opacity:0}}
+
+/* the definitions */
+.c1-kinds{display:none}
+.c1.defs .c1-kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;flex:1;align-content:center;align-items:stretch;padding-bottom:40px}
+.c1-kind.kind-card{margin:0;max-width:none;background:var(--surface);border:var(--bw) solid var(--line);box-shadow:var(--shadow);padding:34px 38px;animation:fadein .45s both}
+.c1-kind + .c1-kind{animation-delay:.25s}
+.c1-kind h3{font:900 40px/1.15 var(--display);gap:18px;margin:0 0 24px}
+.c1-kind h3 .tok{--s:52px;font-size:24px}
+.c1-kind p{font-size:32px;line-height:1.45}
+.c1-kind[data-k=fail]{border-top:12px solid var(--fail)}
+.c1-kind[data-k=warn]{border-top:12px solid var(--warn)}
+.c1-kind .c1-ex{margin-top:26px;padding-top:20px;border-top:2px solid color-mix(in srgb,var(--ink) 15%,transparent);font-size:23px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.c1 *{animation:none!important;transition:none!important}}

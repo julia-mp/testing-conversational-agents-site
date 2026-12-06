@@ -1,0 +1,7 @@
+.c0{height:100%;display:flex;flex-direction:column;justify-content:center;gap:28px;max-width:1700px}
+.c0-logo{width:120px;height:120px}
+.c0-title{font:900 46px/1.15 var(--display);margin:0;letter-spacing:-.01em;max-width:1500px}
+.c0-sub{font-size:30px;color:var(--muted);margin:0;max-width:1350px}
+.c0-meta{margin-top:30px;border-top:3px solid var(--ink);padding-top:26px;font-size:26px}
+.c0-meta p{margin:0 0 6px}
+.c0-author{font-weight:700;font-size:32px}

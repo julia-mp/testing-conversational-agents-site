@@ -1,0 +1,52 @@
+/* C5 - every evaluator. Stage pixels (1920x1080, 28px base). Rose = the testing side:
+   every evaluator card sits on soft rose. Gates and drift differ by status shape (✕ square
+   vs ! triangle in each group header) and by outline: checks that can fail a run are
+   solid toys with a hard shadow; drift measures are dashed and flat, since they only
+   measure. Agents are lettered dots in their colours, with a legend in the title band. */
+.scene-aval .scene-title{margin-bottom:0}
+.av-band{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+.av-legend{display:flex;gap:28px;font:700 24px/1 var(--body)}
+.av-leg{display:inline-flex;align-items:center;gap:10px}
+.av-leg .av-ag{width:34px;height:34px;font-size:16px}
+
+/* agent dots */
+.av-dots{display:inline-flex;gap:4px;flex:none}
+/* on a card, the dots sit on its top edge, like a tab */
+.av-card .av-dots{position:absolute;top:0;right:16px;transform:translateY(-55%)}
+.av-ag{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;
+  border:2px solid var(--line);font:900 14px/1 var(--display)}
+
+/* group header: status shape + name + what a hit means */
+.av-head{display:flex;align-items:center;gap:16px;margin:0 0 8px}
+.av-head > .tok{--s:46px;font-size:24px}
+.av-h{margin:0;font:900 32px/1.1 var(--display)}
+.av-claim{font:700 25px/1 var(--body);padding:9px 18px;border:2px solid var(--line);border-radius:var(--r-pill);background:var(--surface)}
+.av-claim[data-s=fail]{background:color-mix(in srgb,var(--fail) 14%,var(--surface))}
+.av-claim[data-s=warn]{background:color-mix(in srgb,var(--warn) 30%,var(--surface))}
+
+/* cards */
+.av-card{position:relative;border-radius:var(--r-md);padding:14px 16px 12px;background:var(--rose-soft);display:flex;flex-direction:column;gap:4px;min-width:0}
+.av-card.gate{border:var(--bw) solid var(--line);box-shadow:4px 4px 0 var(--shadow-c)}
+.av-card.drift{border:var(--bw) dashed var(--line)}
+.av-card-top{display:flex;align-items:center;gap:22px}
+.av-card-low{display:block}
+.av-name{margin:0;font:900 22px/1.2 var(--display)}
+.av-short{margin:0;font-size:23px;line-height:1.22;color:var(--muted)}
+.av-marks{margin:2px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font:700 21px/1.2 var(--body)}
+.av-mark{display:inline-flex;align-items:center;gap:8px}
+.av-mark .tok{--s:28px;font-size:15px}
+.av-marks.top{margin:0 0 0 auto}
+.av-card-top .badge{margin-left:auto;font-size:20px;padding:6px 12px;gap:8px}
+.av-card-top .badge::before{width:14px;height:14px}
+.av-card.explo{border-style:dashed}
+
+/* step 1: three sub-groups side by side (2 + 2 + 1 card columns) */
+.av-det-cols{display:grid;grid-template-columns:2fr 2fr 1fr;gap:30px}
+.av-sub-k{margin:0 0 8px;font:700 21px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.av-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px;padding-top:8px}
+.av-sub[data-n="1"] .av-cards{grid-template-columns:1fr}
+
+/* steps 2-3 share the bottom row */
+.av-row{display:grid;grid-template-columns:600px minmax(0,1fr);gap:40px;margin-top:14px}
+.av-jcards{display:grid;gap:22px;padding-top:8px}
+.av-dcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 14px;padding-top:8px}
