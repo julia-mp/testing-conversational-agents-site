@@ -24,7 +24,7 @@ conta essa história para quem nunca teve contato com o projeto.
 |---|---|
 | Código do framework e dos experimentos | [julia-mp/testing-conversational-agents](https://github.com/julia-mp/testing-conversational-agents) |
 | Banner | [assets/Banner_PCS3860_QUADRIMESTRAL_2026_Grupo_C13.pdf](assets/Banner_PCS3860_QUADRIMESTRAL_2026_Grupo_C13.pdf) |
-| Monografia (PDF) | em breve |
+| Monografia (PDF) | [Monografia_PCS3860_COOP_2026_Grupo_C13.pdf](https://pcs.usp.br/pcspf/wp-content/uploads/sites/8/2026/12/Monografia_PCS3860_COOP_2026_Grupo_C13.pdf) |
 
 **Integrante:** Julia Motta Coelho de Cerqueira Paes
 **Orientador:** Prof. Dr. Higor Amario de Souza
